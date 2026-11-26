@@ -93,3 +93,4 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-11-26] kabul | KV-006@1 Üyelik
 ## [2026-11-26] kabul | KV-007@1 Yasak
 ## [2026-11-26] kabul | KV-008@1 Öncelik
+## [2026-11-26] taslak | TS-010 Deneme sınırı: sır sınayan uçların kaba kuvvete karşı korunması
