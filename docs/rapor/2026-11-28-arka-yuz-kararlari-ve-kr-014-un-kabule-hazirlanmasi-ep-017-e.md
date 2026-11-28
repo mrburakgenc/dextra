@@ -16,7 +16,7 @@ Bu rapor PR #22'den sonraki işi kapsar: arka yüz denetiminin bulguları için 
 4. **Tetik teli testi** (GV-184; KR-008 Seçim 47 eki): tohumda `Kullanici:parola_baglantisi_uret` iznini taşıyan canlı yetenek tek satırdır ve (Kök, SuperAdmin) kümesindedir. Sınır: test yalnız tohumu görür.
 5. **Şema taşımayan gövde, sorgu ve yol parametresi artık yapı denetiminde kalıyor** (GV-186; KR-014 Yükümlülük 2). Yeni `u` maddesi push kapısında koşar (DN-002); bugün 45 parametre sınanıyor, ihlal yok.
 6. **Eşlik matrisi tamamlandı ve gerçek bir ayrışma buldu** (GV-187; KR-014 Seçim 12 ve 13). Ortak veri 14 durumdan 30'a çıktı. Şarttaki zaman kayıttan farklı yazıldığında (saat dilimli ya da milisaniyesiz) sunucu anı, ekran metni karşılaştırıyordu. Senin kararınla sunucu artık şartı derlerken zamanı tek yazıma çeviriyor (`zamaniTekYaz`); 30 durumda iki taraf aynı kararı veriyor.
-7. **KR-014 kabule yaklaştı** (taslak; kabul senin): tek yönlüye çekildi, 11.–13. seçimler ve dört bölüm (Ölçütler, Varsayımlar, Geri dönüş, İstisna yolu) yazıldı; on iki bulgunun dokuzu kapandı, ikisi yarım (5 ve 11), biri açık uca bağlı (8) (9. bölüm madde 3).
+7. **KR-014 kabule yaklaştı** (taslak; kabul senin): tek yönlüye çekildi, 11.–13. seçimler ve dört bölüm (Ölçütler, Varsayımlar, Geri dönüş, İstisna yolu) yazıldı; on iki bulgunun onu kapandı, biri yarım (11), biri açık uca bağlı (8) (9. bölüm madde 3).
 8. **Canlı öncesi listesi** yedi açık uç olarak ilgili taslaklara yazıldı (`python3 harness/h.py acik-uc` çıktısında "Canlı öncesi:" ile başlayanlar).
 9. **Kendi ölçümüm** (birleşmiş dalda; her alımdan sonra): yapı denetimi 145 test; hata özeti, derleyici ve çevirici birim testleri; değişen e2e dosyaları tek tek (EP-017'den sonra 5 dosya 92 test, GV-187'den sonra 4 dosya 123 test); ön yüz eşlik testi 32 test; arka yüz lint'i ve tip denetimi 0. `denetle --dal` yalnız raporun eksikliğini gösterdi. Bütün e2e takımını yerelde koşturmadım; sunucu tarafı kapı koşturur.
 10. **Dalın büyüklüğü** (`git diff --shortstat origin/main..HEAD`, rapordan önce): 28 dosya, 1606 satır eklendi, 56 satır silindi; 860 satırı eşlik verisidir. Araç kayıtlarına göre 4 görev, 17,61 dolar; keşif ajanı ayrıca koştu (araç kaydında yok).
@@ -70,6 +70,9 @@ Hepsi 2026-11-28, soru penceresinden; kayıtları bu oturumun konuşması ve aş
 8. Eşlik testi: "Matrisi tamamla" (KR-014 Seçim 12).
 9. KR-014'ün ağırlığı: "Tek yönlü say, bölümleri ajan yazsın".
 10. Zaman eşliği (GV-187'nin bulduğu ayrışma): "Derlerken tek yazıma çevir" (KR-014 Seçim 13).
+11. Bu dal: "Gönder ve PR aç". Birleştirme için ayrıca sorulacak.
+12. Komut satırı çıktısı: "Kapsamasın, metin kalsın": kurulum ve yasak taraması komutları hata metnini yazmaya devam eder (KR-013 Seçim 9'un kapsam cümlesi). Kod değişmedi.
+13. "Yetkilerim" cevabının yenilenmesi: "Bugünkü gibi, her istekte": sürüm damgası ve ekranda önbellek yok (KR-010 Seçim 38'in eki; KR-014 bulgu 5). Kod değişmedi.
 
 **5xx ölçümünün dökümü** (madde 6'nın dayanağı; geçici bir e2e testiyle, Prisma 7.10.1; test ölçümden sonra silindi, depoda yok). Her durumda girdiye bir işaret değeri kondu ve `hata.stack` içinde arandı.
 
@@ -132,13 +135,15 @@ Uygulamanın davranışında değişenler (araç değil; bilmen için):
 2. **Kabul ve açık uç kapatma bu oturumdan çalışmıyor** (izin modu soruyu göstermiyor); senin terminalinden ya da izin modu değişince:
    - `python3 harness/h.py acik-uc kapat KR-017 AU-1 --karar "PR ve dört kontrol zorunlu; onay zorunlu değil (2026-11-28)"`
    - `python3 harness/h.py kabul KR-017 KU-022`
+   - `python3 harness/h.py acik-uc kapat KR-013 AU-1 --karar "Kapsamaz; komut satırı çıktısında hata metni kalır (2026-11-28)"`
+   - `python3 harness/h.py acik-uc kapat KR-010 AU-1 --karar "Bugünkü gibi: her panel isteğinde yeniden çekilir; sürüm damgası ve önbellek yok (2026-11-28)"`
    - Dört kabul edilmiş kuralın (KU-007, KU-010, KU-011, KU-013) mekanik düzeye çekilmiş ikinci sürümü hâlâ uygulanmadı; yaması geçici klasördedir, silinirse yeniden üretirim.
 3. **KR-014'te sana kalanlar** (kabulden önce):
-   - Bulgu 5: "yetkilerim" cevabı sürüm damgası taşısın ve ekran yalnız sürüm değişince mi çeksin, yoksa bugünkü gibi her panel isteğinde mi (KR-010 açık ucu).
+   - Bulgu 5 kapandı (4. bölüm madde 13); yalnız açık ucun kapatma komutu kaldı (madde 2).
    - Bulgu 8: sahte istek koruması; TS-010 kabul edilince kapanır (KR-014 açık ucu).
    - Bulgu 11: incelemenin "ara yol" dediği şey kayıtta kısaltılmış; ne olduğunu hatırlıyorsan yazarım, yoksa bulgu bu hâliyle kapatılabilir.
    - Dört yeni bölümün ve AK-1 … AK-6'nın gözden geçirilmesi.
-4. **KR-013 açık ucu:** kurulum ve yasak taraması komutları hata metnini komut satırına yazıyor; "metin yazılmaz" kararın komut satırı çıktısını da kapsıyor mu?
+4. **KR-013 açık ucu cevaplandı** (4. bölüm madde 12): komut satırı çıktısı kapsam dışı; yalnız kapatma komutu kaldı (madde 2).
 5. **"Başka bir şey kastettim" hâlâ cevapsız** (lint sorusundaki dördüncü kutu).
 
 **Senin elinle yapılacaklar**
