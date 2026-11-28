@@ -21,6 +21,7 @@ import { Dongu } from '../src/shared/messaging/infrastructure/aktarim/dongu.js';
 import {
   BOS_BEKLEME_MS,
   IzAktarici,
+  PARTI_BOYU,
   PartiHatasi,
 } from '../src/shared/observability/iz/iz-aktarici.js';
 import { outboxIzRepoKaydet } from '../src/shared/observability/iz/outbox-iz.prisma-repository.js';
@@ -677,6 +678,7 @@ describe('f) ölçüler', () => {
     expect(await aktarici.olculer()).toEqual({
       enEskiDenenmemisYasSn: null,
       denenmisBekleyenSayisi: 0,
+      karantinadakiSayisi: 0,
     });
 
     // 1 saat önceki bozuk not denenip ertelenir; 2 saat önceki sağlam not aktarılır.
@@ -698,5 +700,112 @@ describe('f) ölçüler', () => {
     expect(olculer.denenmisBekleyenSayisi).toBe(1);
     expect(olculer.enEskiDenenmemisYasSn).toBeGreaterThanOrEqual(600);
     expect(olculer.enEskiDenenmemisYasSn).toBeLessThan(660);
+  });
+});
+
+describe('g) karantina', () => {
+  // Notun deneme sayısını ve sonraki deneme zamanını doğrudan yazar (SQL ifadesi ya da null).
+  async function denemeYaz(
+    kimlikler: readonly string[],
+    denemeSayisi: number,
+    sonraki: string | null,
+  ): Promise<void> {
+    await asilSql.query(
+      `update outbox_iz set deneme_sayisi = $2,
+              sonraki_deneme_zamani = ${sonraki ?? 'null'}
+        where id = any($1::uuid[])`,
+      [kimlikler, denemeSayisi],
+    );
+  }
+
+  it('deneme sayısı 29 olan bozuk not alınır ve 30 olur; sonraki geçişte, ertelemesi geçmişe çekilse bile alınmaz ve alanları değişmez', async () => {
+    const [bozuk = ''] = await notEkle([
+      { govde: govdeUret({ kullanici_id: 'bozuk' }) },
+    ]);
+    await denemeYaz([bozuk], 29, null);
+
+    expect(await aktarici.gecis()).toBe(1);
+    await asilSql.query(
+      `update outbox_iz set sonraki_deneme_zamani = clock_timestamp() - interval '1 second'
+        where id = $1`,
+      [bozuk],
+    );
+    const once = await notAlanlari();
+    expect(once).toEqual([
+      expect.objectContaining({
+        aktarim_zamani: null,
+        deneme_sayisi: 30,
+        son_hata: 'SQLSTATE 22P02',
+      }),
+    ]);
+
+    expect(await aktarici.gecis()).toBe(0);
+    expect(await notAlanlari()).toEqual(once);
+  });
+
+  it('deneme sayısı 30 olan not verisi düzgün olsa da alınmaz; deneme sayısı 0 yapılıp ertelemesi boşaltılınca aktarılır', async () => {
+    const [karantinada = ''] = await notEkle([{}]);
+    await denemeYaz([karantinada], 30, "clock_timestamp() - interval '1 hour'");
+
+    expect(await aktarici.gecis()).toBe(0);
+    expect(await aktarilmislar()).toEqual([]);
+
+    // Elle geri alma: tek SQL güncellemesi.
+    await denemeYaz([karantinada], 0, null);
+    expect(await aktarici.gecis()).toBe(1);
+    expect(await aktarilmislar()).toEqual([karantinada]);
+    expect(await izKimlikleri()).toEqual([karantinada]);
+  });
+
+  it('karantinadaki not temizlikte silinmez', async () => {
+    const [karantinada = ''] = await notEkle([
+      {
+        govde: govdeUret({ kullanici_id: 'bozuk' }),
+        olusturma: "clock_timestamp() - interval '10 days'",
+      },
+    ]);
+    await denemeYaz([karantinada], 30, "clock_timestamp() - interval '9 days'");
+
+    expect(await aktarici.temizle()).toBe(0);
+    const kalan = await asilSql.query('select 1 from outbox_iz where id = $1', [
+      karantinada,
+    ]);
+    expect(kalan.rows).toHaveLength(1);
+  });
+
+  it('ölçüler: deneme sayıları 0, 1, 29, 30 ve 45 iken denenmiş bekleyen 2, karantinadaki 2; yaş yalnız denenmemiş nottan', async () => {
+    const [, bir = '', yirmiDokuz = '', otuz = '', kirkBes = ''] =
+      await notEkle([
+        { olusturma: "clock_timestamp() - interval '10 minutes'" },
+        { olusturma: "clock_timestamp() - interval '2 hours'" },
+        { olusturma: "clock_timestamp() - interval '2 hours'" },
+        { olusturma: "clock_timestamp() - interval '2 hours'" },
+        { olusturma: "clock_timestamp() - interval '2 hours'" },
+      ]);
+    await denemeYaz([bir], 1, null);
+    await denemeYaz([yirmiDokuz], 29, null);
+    await denemeYaz([otuz], 30, null);
+    await denemeYaz([kirkBes], 45, null);
+
+    const olculer = await aktarici.olculer();
+    expect(olculer.denenmisBekleyenSayisi).toBe(2);
+    expect(olculer.karantinadakiSayisi).toBe(2);
+    expect(olculer.enEskiDenenmemisYasSn).toBeGreaterThanOrEqual(600);
+    expect(olculer.enEskiDenenmemisYasSn).toBeLessThan(660);
+  });
+
+  it('bir partiyi dolduracak kadar karantinadaki not beklerken sağlam notların hepsi bir geçişte aktarılır', async () => {
+    // Karantinadakiler önce eklenir: sıra güvencesi olmasa da okuma önce onlara rastlar.
+    await asilSql.query(
+      `insert into outbox_iz (id, surum, govde, deneme_sayisi, sonraki_deneme_zamani, son_hata)
+       select gen_random_uuid(), 1, $1::jsonb, 30,
+              clock_timestamp() - interval '1 hour', 'SQLSTATE 22P02'
+         from generate_series(1, $2::int)`,
+      [JSON.stringify(govdeUret({ kullanici_id: 'bozuk' })), PARTI_BOYU],
+    );
+    const saglamlar = await notEkle([{}, {}, {}]);
+
+    expect(await aktarici.gecis()).toBe(3);
+    expect(await aktarilmislar()).toEqual([...saglamlar].sort());
   });
 });
