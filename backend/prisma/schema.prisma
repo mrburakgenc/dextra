@@ -69,6 +69,21 @@ model TohumGocu {
   @@map("tohum_gocu")
 }
 
+// Deneme sınırının sayacı (TS-010 "Yapı" A 2–5): sır sınayan uçta ayrılan hakları sabit pencereyle
+// sayar. Anahtar türü 'cift' (hesap, adres) ya da 'hesap'tır (yalnız hesap; adres boş). Hesap,
+// denenen kullanıcı adıdır; var olmayan hesap da sayılır. Penceresi geçmiş satırlar dönemsel silinir.
+// Anahtar türü ile adresin uyumu göç dosyasının sonunda elle yazılıdır.
+model DenemeSayaci {
+  tur               String
+  hesap             String
+  adres             String
+  sayi              Int
+  pencereBaslangici DateTime @map("pencere_baslangici") @db.Timestamptz
+
+  @@id([tur, hesap, adres], map: "deneme_sayaci_ba")
+  @@map("deneme_sayaci")
+}
+
 // Kimlik feature'ının tabloları (TS-002 "Veri modeli"). Kimlikler uygulamada üretilir; veritabanı
 // varsayılanı yoktur. Bütün yabancı anahtarlarda silme kuralı RESTRICT'tir. Şema dilinde yazılamayan
 // nesneler (denetim kısıtları, kök grubun tekilliği) göç dosyasının sonunda elle yazılıdır.
