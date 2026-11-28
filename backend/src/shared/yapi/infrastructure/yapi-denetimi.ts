@@ -7,7 +7,8 @@
 // kural m ile de ihlaldir (TS-007 "Adlar, denetim ve geçiş"). featureKokunuDenetle feature'ın kökünde
 // doğrudan duran dosyalara n ve o'yu uygular; testIceAktarmasiniDenetle src'nin bütün dosyalarına p'yi.
 // guardSirasiniDenetle, ucIsaretleriniDenetle, isteyenAlaniniDenetle ve caprazKesenKopyayiDenetle
-// KU-010, KU-011, KU-013 ve KU-009'u (q, r, s, t) kaynak metniyle sınar.
+// KU-010, KU-011, KU-013 ve KU-009'u (q, r, s, t) kaynak metniyle sınar; parametreSemasiniDenetle
+// denetleyici parametrelerinin şemasını (u; KR-014).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
@@ -19,7 +20,8 @@ import { join, posix } from 'node:path';
 // İkisinde ve feature'ın kökünde, feature altında: n .kapi-repository.ts adı, o test kodunun ya da eski
 // yüzün adının içe aktarılması. src'nin her yerinde: p test klasörünün içe aktarılması.
 // Uygulama ve feature'lar: q genel guard'ların sırası (KU-010), r ucun işareti (KU-011), s isteği yapanı
-// gösteren alan (KU-013), t çapraz kesen yeteneğin feature'daki kopyası (KU-009).
+// gösteren alan (KU-013), t çapraz kesen yeteneğin feature'daki kopyası (KU-009). src'nin denetleyicileri:
+// u gövde, sorgu ve yol parametresinin şeması (KR-014).
 export type YapiKurali =
   | 'a'
   | 'b'
@@ -40,7 +42,8 @@ export type YapiKurali =
   | 'q'
   | 'r'
   | 's'
-  | 't';
+  | 't'
+  | 'u';
 
 export interface Ihlal {
   readonly kural: YapiKurali;
@@ -705,7 +708,10 @@ export function ortakKoduDenetle(srcKlasoru: string): KonuRaporu[] {
 // dizge çıktıda kalır (yalnız yorumlar silinir) ve satır sonunda biter; yalnız aynı satırda sonra
 // gelen bir dizgenin içindeki `/*` ya da `//` o zaman yorum sayılabilir. Şablon dizgesinin `${…}`
 // bölümü dizge sayılır; içinde iç içe şablon dizgesi varsa eşleşme kayar.
-function yorumsuz(metin: string): string {
+// dizgeIciBos verilince dizgeler (tırnaklarıyla) boşluğa çevrilir ve blok yorumun yerinde satır sonları
+// kalır: satır numaraları korunur. O zaman düzenli ifade değişmezinin açtığı sahte dizge de satır sonuna
+// kadar boşalır.
+function yorumsuz(metin: string, dizgeIciBos = false): string {
   let cikti = '';
   let i = 0;
   while (i < metin.length) {
@@ -716,7 +722,11 @@ function yorumsuz(metin: string): string {
       i = son === -1 ? metin.length : son;
     } else if (iki === '/*') {
       const son = metin.indexOf('*/', i + 2);
-      i = son === -1 ? metin.length : son + 2;
+      const bitis = son === -1 ? metin.length : son + 2;
+      if (dizgeIciBos) {
+        cikti += metin.slice(i, bitis).replace(/[^\n]/g, '');
+      }
+      i = bitis;
     } else if (ilk === "'" || ilk === '"' || ilk === '`') {
       let j = i + 1;
       while (
@@ -726,7 +736,8 @@ function yorumsuz(metin: string): string {
       ) {
         j += metin[j] === '\\' ? 2 : 1;
       }
-      cikti += metin.slice(i, j + 1);
+      const dizge = metin.slice(i, j + 1);
+      cikti += dizgeIciBos ? dizge.replace(/[^\n]/g, ' ') : dizge;
       i = j + 1;
     } else {
       const uzunluk = ilk === '\\' ? 2 : 1;
@@ -918,4 +929,40 @@ export function caprazKesenKopyayiDenetle(srcKlasoru: string): Ihlal[] {
       neden: `feature çapraz kesen yeteneğin kopyasını kurar: ${ne}; yalnız shared altında yaşar`,
     })),
   );
+}
+
+// Gövde, sorgu ve yol parametresinin işareti.
+const PARAMETRE_ISARETI = /@(Body|Query|Param)\s*\(/g;
+// Bağımsız değişkenlerde boş bırakılmamış schema anahtarı: schema: <değer> ya da kısaltılmış { schema }.
+// undefined ve null şema değildir.
+const SEMA_ANAHTARI =
+  /[{,]\s*schema\s*(?:[,}]|:\s*(?!(?:undefined|null)\b)[^\s,}])/;
+
+// u) src altındaki denetleyici dosyalarında (adı .controller.ts ile biten) @Body, @Query ve @Param ile
+// işaretli her parametre şema taşır (KR-014 Yükümlülük 2): şema verilmeyen parametre doğrulama
+// borusundan doğrulanmadan geçer. Yorum ve dizge içindeki metin sınanmaz; @Headers, @Req, @Res ve özel
+// parametre işaretleri kapsam dışıdır. parametreler sınanan parametrelerin sayısıdır.
+export function parametreSemasiniDenetle(srcKlasoru: string): {
+  parametreler: number;
+  ihlaller: Ihlal[];
+} {
+  let parametreler = 0;
+  const ihlaller: Ihlal[] = [];
+  for (const yol of kaynaklar(srcKlasoru).filter((y) =>
+    y.endsWith('.controller.ts'),
+  )) {
+    const metin = yorumsuz(readFileSync(join(srcKlasoru, yol), 'utf8'), true);
+    for (const { ad, bas, acilis, son } of cagrilar(metin, PARAMETRE_ISARETI)) {
+      parametreler += 1;
+      if (!SEMA_ANAHTARI.test(metin.slice(acilis, son))) {
+        const satir = metin.slice(0, bas).split('\n').length;
+        ihlaller.push({
+          kural: 'u',
+          yol,
+          neden: `satır ${String(satir)}: @${ad} şema taşımıyor; şemasız parametre doğrulanmadan geçer`,
+        });
+      }
+    }
+  }
+  return { parametreler, ihlaller };
 }

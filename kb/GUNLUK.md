@@ -95,3 +95,9 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-11-26] kabul | KV-008@1 Öncelik
 ## [2026-11-27] taslak | KR-017 Kapılar sunucuda da koşar: denetimler ve testler ajanın makinesinin dışında yinelenir
 ## [2026-11-27] taslak | KU-022 Ana dala sunucu tarafı kapı geçmeden birleştirilmez
+## [2026-11-28] kabul | KR-017@1 Kapılar sunucuda da koşar: denetimler ve testler ajanın makinesinin dışında yinelenir
+## [2026-11-28] kabul | KU-022@1 Ana dala sunucu tarafı kapı geçmeden birleştirilmez
+## [2026-11-28] kabul | KU-007@2 Feature'lar birbirini doğrudan içe aktarmaz
+## [2026-11-28] kabul | KU-010@2 Guard zincirinin sırası sabittir
+## [2026-11-28] kabul | KU-011@2 Her endpoint tam bir yetki dekoratörü taşır
+## [2026-11-28] kabul | KU-013@2 requesterId istek gövdesinden okunmaz

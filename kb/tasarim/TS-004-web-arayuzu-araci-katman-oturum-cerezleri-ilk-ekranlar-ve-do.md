@@ -157,3 +157,6 @@ Ajan kararı (2026-11-25 gecesi); backend sözleşmesi TS-002 AK-50 ve AK-51'ded
 
 ## Çürütme
 Bağımsız inceleme yapılmadı: iş çift yönlüdür ve gece koşusunda zaman koda ayrıldı. Bilinen zayıf yerler yukarıda "Açık" diye işaretlidir (istemci adresinin vekil arkasında okunması; mobilin geçiş yolu; yenileme olmadan 15 dakikalık oturum).
+
+## Açık uçlar
+- AU-1: Canlı öncesi: aracı katman istemci adresini kişinin gönderdiği x-forwarded-for başlığının ilk değerinden okuyor ve arka yüz bütün ağ arayüzlerini dinliyor; güvenilen vekil, adresin okunacağı başlık ve dinlenen adres dağıtım ortamı belli olunca seçilir (2026-11-27 denetimi, rapor 9. bölüm B madde 4; kullanıcı 2026-11-28: canlı öncesi listesine).

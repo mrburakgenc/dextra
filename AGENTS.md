@@ -84,6 +84,7 @@ Bilgi tabanının günlüğü (`kb/GUNLUK.md`) elle yazılmaz; taslak açılınc
 - KU-005@1 [gözden geçirme] İstenen işi karşılayan en az kod yazılır: istenmemiş özellik, tek yerde kullanılan soyutlama, istenmemiş ayar ya da esneklik ve olamayacak durum için hata yönetimi eklenmez. (KR-003)
 - KU-006@1 [gözden geçirme] Yalnız işin gerektirdiği satırlar değiştirilir: komşu kod, yorum ve biçim "iyileştirilmez", çalışan kod yeniden düzenlenmez; değişen her satır hedefe bağlanabilmelidir. (KR-003)
 - KU-016@1 [mekanik DN-001] Bu dalda alınan her görev, dal gönderilmeden önce `docs/rapor/` altındaki bir raporda yer alır; raporun görev tablosunu araç üretir, kısa özet ile kullanıcıdan beklenenler elle yazılır ve boş bırakılmaz. (KR-015)
+- KU-022@1 [gözden geçirme] Ana dala giren her değişiklik PR'dan geçer ve sunucu tarafı kapının dört işi (zincir, arac-testleri, arka-yuz, on-yuz) geçmeden birleştirilmez; kapı kırmızıysa ya da koşmadıysa iş akışı, test ya da denetim gevşetilmez, nedeni düzeltilir. (KR-017)
 
 ### Yapı haritası
 

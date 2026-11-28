@@ -53,13 +53,13 @@ describe('eşlik verisinin okunması', () => {
 });
 
 describe('eşlik verisi (backend/test/veri/yetki-eslik.json): ekran her durumda sunucunun kararını verir', () => {
-  it('veri 14 durum ve 210 kayıt-kolon kararı taşır', () => {
-    expect(ESLIK.durumlar).toHaveLength(14);
+  it('veri 30 durum ve 450 kayıt-kolon kararı taşır', () => {
+    expect(ESLIK.durumlar).toHaveLength(30);
     expect(
       ESLIK.durumlar.flatMap((d) =>
         Object.values(d.beklenen).flatMap((k) => Object.keys(k)),
       ),
-    ).toHaveLength(210);
+    ).toHaveLength(450);
   });
 
   it.each(ESLIK.durumlar.map((durum) => [durum.ad, durum] as const))(
