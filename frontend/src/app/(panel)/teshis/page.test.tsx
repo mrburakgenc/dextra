@@ -434,6 +434,30 @@ describe('TeshisSayfasi sorgu ve sonuç', () => {
     );
   });
 
+  it('alanları birebir aynı iki ret kaydı iki satır olarak cevaptaki sırayla çizilir; aynı anahtar uyarısı çıkmaz', async () => {
+    const hata = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const ayni = {
+      zaman: RET_ZAMANI,
+      eylem: 'kapat',
+      kaynak: 'Oturum',
+      kayitId: KAYIT,
+      kararVerenYasakId: YASAK,
+    };
+    const baska = { ...ayni, eylem: 'olustur', kaynak: 'Kullanici', kayitId: null };
+    backend(() =>
+      jsonCevap({ ...CEVAP, retKayitlari: [ayni, baska, { ...ayni }] }, 200),
+    );
+
+    await goster(TAM_SORGU);
+
+    expect(satirlar('Son ret kayıtları')).toEqual([
+      [tarihSaat(RET_ZAMANI), 'kapat', 'Oturum', '…22222222', '…bbbb0002'],
+      [tarihSaat(RET_ZAMANI), 'olustur', 'Kullanici', '—', '…bbbb0002'],
+      [tarihSaat(RET_ZAMANI), 'kapat', 'Oturum', '…22222222', '…bbbb0002'],
+    ]);
+    expect(hata).not.toHaveBeenCalled();
+  });
+
   it('kaydın bütünü kararı belirsiz ve kararı veren yoksa öyle yazılır; tutan kural yoksa ileti görünür', async () => {
     backend(() =>
       jsonCevap(

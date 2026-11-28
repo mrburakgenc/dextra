@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, type SubmitEvent, useActionState, useRef, useState } from 'react';
+import { icerikAnahtarli } from '../../../shared/liste/icerik-anahtari';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 import { BOS_FORM_DURUMU } from '../form-durumu';
@@ -373,8 +374,8 @@ function IcerikAlanlari({
         // Değiştir boş bir girdiyle baştan yazdırır.
         <div className="flex flex-col gap-1">
           <p className="font-medium">Kolonlar</p>
-          {sakliKolonlar.map((kolon, sira) => (
-            <input key={sira} type="hidden" name="sakliKolon" value={kolon} />
+          {icerikAnahtarli(sakliKolonlar, (kolon) => kolon).map(({ anahtar, oge: kolon }) => (
+            <input key={anahtar} type="hidden" name="sakliKolon" value={kolon} />
           ))}
           <code className="break-all">{JSON.stringify(sakliKolonlar)}</code>
           <p className="text-sm">Bu kolon listesi formda düzenlenemez; değiştirirsen baştan yazılır</p>
