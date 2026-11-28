@@ -9,15 +9,15 @@ import {
   type FormDurumu,
   gonderilenDegerler,
   type KullaniciIsDurumu,
-} from '../form-durumu';
-import { isHatasi, KAYIT_BULUNAMADI } from '../is-hatasi';
+} from '../_shared/form-durumu';
+import { isHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
 import {
   KayitKimligi,
   KullaniciKimligi,
   semaAlanHatalari,
   UyelikVerSemasi,
-} from '../semalar';
-import { uygulamaAdresi } from '../uygulama-adresi';
+} from '../_shared/semalar';
+import { uygulamaAdresi } from '../_shared/uygulama-adresi';
 
 // Üyelik işlerinin Server Action'ları (TS-004 Değişmez 4 ve "Yönetim ekranları"): girdi önce
 // şemayla doğrulanır, sonra backend çağrılır. Başarıdan sonra sayfa tazelenir ve güncel üyelikleri

@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { Alan } from '../../../shared/ui/alan';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
 import { GenelHata } from '../../../shared/ui/hata-iletisi';
-import { BOS_FORM_DURUMU } from '../form-durumu';
+import { BOS_FORM_DURUMU } from '../_shared/form-durumu';
 import { grupOlustur } from './grup-eylemleri';
 import type { UstGrupSecenekleri } from './grup-listesi';
 import { UstGrupAlani } from './ust-grup-alani';

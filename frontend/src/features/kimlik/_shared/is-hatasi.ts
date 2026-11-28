@@ -1,5 +1,5 @@
 import 'server-only';
-import { alanHatalari, type BackendHatasi, kimlikGerekliyseGiriseDon } from '../../shared/backend/hata';
+import { alanHatalari, type BackendHatasi, kimlikGerekliyseGiriseDon } from '../../../shared/backend/hata';
 import type { FormDurumu } from './form-durumu';
 
 // Yönetim işlerinin backend hatasının ekran iletisine çevrildiği tek yer (TS-004 "Yönetim

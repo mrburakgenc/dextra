@@ -1,9 +1,9 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
-import { GenelHata } from '../../shared/ui/hata-iletisi';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { BOS_FORM_DURUMU, type FormDurumu } from './form-durumu';
 
 // Rol ve grup işlerinin ortak parçaları (TS-004 "Yönetim ekranları" ve form kuralları): genel hata

@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ParolaBelirleSayfasi from './page';
 
-vi.mock('../../../features/kimlik/eylemler', () => ({ parolaBelirle: vi.fn() }));
+vi.mock('../../../features/kimlik/parola/eylemler', () => ({ parolaBelirle: vi.fn() }));
 
 afterEach(cleanup);
 

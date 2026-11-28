@@ -2,8 +2,8 @@ import Link from 'next/link';
 import {
   KullaniciListesiSorgusu,
   kullanicilariListele,
-} from '../../../features/kimlik/kullanici-listesi';
-import { KullaniciTablosu } from '../../../features/kimlik/kullanici-tablosu';
+} from '../../../features/kimlik/kullanici/kullanici-listesi';
+import { KullaniciTablosu } from '../../../features/kimlik/kullanici/kullanici-tablosu';
 import { BAGLANTI, listeHatasi } from '../../../shared/liste/liste-parcalari';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 

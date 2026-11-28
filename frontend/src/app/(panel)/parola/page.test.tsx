@@ -2,8 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parolaDegistir } from '../../../features/kimlik/eylemler';
-import { BOS_FORM_DURUMU } from '../../../features/kimlik/form-durumu';
+import { BOS_FORM_DURUMU } from '../../../features/kimlik/_shared/form-durumu';
+import { parolaDegistir } from '../../../features/kimlik/parola/eylemler';
 import ParolaSayfasi from './page';
 
 vi.mock('server-only', () => ({}));

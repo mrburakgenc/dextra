@@ -5,8 +5,8 @@ import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
 import { AlanHatasi, GenelHata } from '../../../shared/ui/hata-iletisi';
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
-import { BOS_FORM_DURUMU, BOS_KULLANICI_IS_DURUMU } from '../form-durumu';
-import { ParolaAdresi } from '../parola-adresi';
+import { BOS_FORM_DURUMU, BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
+import { ParolaAdresi } from '../parola/parola-adresi';
 import { uyelikKaldir, uyelikVer } from './uyelik-eylemleri';
 import type { Secenekler, UyelikKaydi } from './uyelik-listesi';
 

@@ -4,9 +4,9 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { backendIstegi } from '../../../shared/backend/istek';
-import { BOS_FORM_DURUMU, type FormDurumu, gonderilenDegerler } from '../form-durumu';
-import { isHatasi, KAYIT_BULUNAMADI } from '../is-hatasi';
-import { AdSemasi, KayitKimligi, semaAlanHatalari } from '../semalar';
+import { BOS_FORM_DURUMU, type FormDurumu, gonderilenDegerler } from '../_shared/form-durumu';
+import { isHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
+import { AdSemasi, KayitKimligi, semaAlanHatalari } from '../_shared/semalar';
 
 // Rol işlerinin Server Action'ları (TS-004 Değişmez 4 ve "Yönetim ekranları"): girdi önce
 // şemayla doğrulanır, sonra backend çağrılır. Oluşturma kayıt sayfasına, silme listeye gider; ad

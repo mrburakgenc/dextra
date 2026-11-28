@@ -7,8 +7,8 @@ import {
 } from '../../../shared/liste/liste-istegi';
 import { sorguMetni } from '../../../shared/liste/sorgu';
 import { IzinKaydi } from '../izin/izin-listesi';
-import type { KayitSonucu } from '../kayit-istegi';
-import type { TeshisSemasi } from '../semalar';
+import type { KayitSonucu } from '../_shared/kayit-istegi';
+import type { TeshisSemasi } from '../_shared/semalar';
 import type { Secenekler } from '../uyelik/uyelik-listesi';
 
 // Yetenek teşhisi (TS-008 "Yönetim, izinler ve teşhis"; kapanan AU-32 ve AU-35): backend'in GET

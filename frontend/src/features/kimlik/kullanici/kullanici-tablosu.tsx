@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { tarihSaat } from '../../shared/bicim/bicim';
-import type { Liste } from '../../shared/liste/liste-istegi';
+import { tarihSaat } from '../../../shared/bicim/bicim';
+import type { Liste } from '../../../shared/liste/liste-istegi';
 import {
   BAGLANTI,
   BOS,
@@ -8,9 +8,9 @@ import {
   ListeTablosu,
   Sayfalama,
   SiralamaBasligi,
-} from '../../shared/liste/liste-parcalari';
-import { sorguMetni } from '../../shared/liste/sorgu';
-import { Kolon } from '../../shared/yetki/yetki-saglayici';
+} from '../../../shared/liste/liste-parcalari';
+import { sorguMetni } from '../../../shared/liste/sorgu';
+import { Kolon } from '../../../shared/yetki/yetki-saglayici';
 import type { KullaniciKaydi, KullaniciListesiSorgusu } from './kullanici-listesi';
 
 // Kullanıcı listesinin tablosu, süzgeci ve sayfalaması (TS-004 "Yönetim ekranları"). Bütün

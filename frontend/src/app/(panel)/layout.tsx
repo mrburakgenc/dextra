@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
-import { cikisYap } from '../../features/kimlik/eylemler';
+import { cikisYap } from '../../features/kimlik/oturum/eylemler';
 import { kimlikGerekliyseOturumuBitir } from '../../shared/backend/hata';
 import { backendIstegi, ULASILAMIYOR } from '../../shared/backend/istek';
 import { BAGLANTI } from '../../shared/liste/liste-parcalari';

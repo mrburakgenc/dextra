@@ -1,6 +1,6 @@
-import { tarihSaat } from '../../shared/bicim/bicim';
-import { BOS } from '../../shared/liste/liste-parcalari';
-import { KayitSatirlari } from './kayit-satirlari';
+import { tarihSaat } from '../../../shared/bicim/bicim';
+import { BOS } from '../../../shared/liste/liste-parcalari';
+import { KayitSatirlari } from '../_shared/kayit-satirlari';
 import type { KullaniciKaydi } from './kullanici-kaydi';
 
 // Kaydın kolonları (TS-004 "Yönetim ekranları"): gelmeyen (kişinin göremediği) kolonun satırı

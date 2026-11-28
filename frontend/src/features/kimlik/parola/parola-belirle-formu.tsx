@@ -1,11 +1,11 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
-import { GenelHata } from '../../shared/ui/hata-iletisi';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { parolaBelirle } from './eylemler';
-import { BOS_FORM_DURUMU } from './form-durumu';
+import { BOS_FORM_DURUMU } from '../_shared/form-durumu';
 
 // Kod adresten okunur ve formla Server Action'a gider; form verisi tarayıcının kalıcı
 // deposuna yazılmaz (KR-014).

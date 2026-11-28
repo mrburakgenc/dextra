@@ -1,7 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
-import { type ListeSonucu, listeyiGetir } from '../../shared/liste/liste-istegi';
-import { sayfaSemasi, siralamaSemasi } from '../../shared/liste/sorgu';
+import { type ListeSonucu, listeyiGetir } from '../../../shared/liste/liste-istegi';
+import { sayfaSemasi, siralamaSemasi } from '../../../shared/liste/sorgu';
 
 // Kullanıcı listesi (TS-004 "Yönetim ekranları"): sayfa, sıralama ve pasif süzgeci adresin
 // sorgusunda durur; backend'in GET kimlik/kullanici sözleşmesi ön yüzde ayrı yazılır (KR-014).

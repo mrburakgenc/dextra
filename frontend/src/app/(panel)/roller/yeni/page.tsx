@@ -1,4 +1,4 @@
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
 import { RolOlusturFormu } from '../../../../features/kimlik/rol/rol-olustur-formu';
 import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';

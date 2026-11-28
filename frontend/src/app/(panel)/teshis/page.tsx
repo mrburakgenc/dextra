@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { AlinamayanListeler } from '../../../features/kimlik/alinamayan-listeler';
-import { KAYIT_BULUNAMADI } from '../../../features/kimlik/is-hatasi';
+import { AlinamayanListeler } from '../../../features/kimlik/_shared/alinamayan-listeler';
+import { KAYIT_BULUNAMADI } from '../../../features/kimlik/_shared/is-hatasi';
 import {
   semaAlanHatalari,
   TeshisSemasi,
-} from '../../../features/kimlik/semalar';
+} from '../../../features/kimlik/_shared/semalar';
 import {
   teshisIzinleri,
   yetenekTeshisi,

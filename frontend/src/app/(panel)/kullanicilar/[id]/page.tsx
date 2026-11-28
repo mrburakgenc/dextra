@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { KullaniciIsleri } from '../../../../features/kimlik/kullanici-isleri';
-import { kullaniciyiGetir } from '../../../../features/kimlik/kullanici-kaydi';
-import { KullaniciKaydiGorunumu } from '../../../../features/kimlik/kullanici-kaydi-gorunumu';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { KullaniciIsleri } from '../../../../features/kimlik/kullanici/kullanici-isleri';
+import { kullaniciyiGetir } from '../../../../features/kimlik/kullanici/kullanici-kaydi';
+import { KullaniciKaydiGorunumu } from '../../../../features/kimlik/kullanici/kullanici-kaydi-gorunumu';
 import { uyelikleriGetir } from '../../../../features/kimlik/uyelik/uyelik-listesi';
 import { Uyelikler } from '../../../../features/kimlik/uyelik/uyelikler';
 import { BAGLANTI, listeHatasi } from '../../../../shared/liste/liste-parcalari';

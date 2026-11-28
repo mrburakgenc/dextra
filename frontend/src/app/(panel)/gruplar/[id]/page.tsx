@@ -1,8 +1,8 @@
 import { GrupIsleri } from '../../../../features/kimlik/grup/grup-isleri';
 import { GrupKaydi, ustGrupSecenekleri } from '../../../../features/kimlik/grup/grup-listesi';
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import { kimlikGerekliyseOturumuBitir } from '../../../../shared/backend/hata';
 import { tarihSaat } from '../../../../shared/bicim/bicim';
 import { BOS, kimliginAdi, listeHatasi } from '../../../../shared/liste/liste-parcalari';

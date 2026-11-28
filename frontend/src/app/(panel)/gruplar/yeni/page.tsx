@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { GrupOlusturFormu } from '../../../../features/kimlik/grup/grup-olustur-formu';
 import { ustGrupSecenekleri } from '../../../../features/kimlik/grup/grup-listesi';
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
 import { listeHatasi } from '../../../../shared/liste/liste-parcalari';
 import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';

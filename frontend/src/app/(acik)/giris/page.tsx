@@ -1,4 +1,4 @@
-import { GirisFormu } from '../../../features/kimlik/giris-formu';
+import { GirisFormu } from '../../../features/kimlik/oturum/giris-formu';
 
 // Parola değişince gelinen adres ?parola=degisti taşır (TS-004 "Parola değiştirme ve oturumlar
 // ekranları"); not yalnız bu tam değerle çıkar, sorgudaki hiçbir metin ekrana yazılmaz.

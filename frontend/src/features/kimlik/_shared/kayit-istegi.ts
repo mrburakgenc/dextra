@@ -1,7 +1,7 @@
 import 'server-only';
 import type { z } from 'zod';
-import type { BackendHatasi } from '../../shared/backend/hata';
-import { backendIstegi } from '../../shared/backend/istek';
+import type { BackendHatasi } from '../../../shared/backend/hata';
+import { backendIstegi } from '../../../shared/backend/istek';
 import { KAYIT_BULUNAMADI } from './is-hatasi';
 import { KayitKimligi } from './semalar';
 
