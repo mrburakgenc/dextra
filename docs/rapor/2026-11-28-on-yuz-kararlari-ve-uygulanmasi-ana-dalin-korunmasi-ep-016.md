@@ -21,7 +21,7 @@ Bu rapor PR #21'den sonraki işi kapsar: ön yüz için verdiğin kararlar, onla
 
 **Önce bakman gerekenler**
 
-- 9. bölüm madde 1: dal gönderilmedi; `main` artık yalnız PR ile giriyor.
+- 9. bölüm madde 1: dal senin sözünle gönderildi ve PR #22 açıldı; birleştirme senin kararın.
 - 9. bölüm madde 2: senin terminalinden çalışması gereken kabul ve kapatma komutları.
 - 8. bölüm: yeni ortam değişkeni; ön yüzü çalıştıran her ortamda tanımlanmalı.
 
@@ -66,6 +66,10 @@ Hepsi 2026-11-28; kayıtları bu oturumun konuşması, KR-014 (Seçim 4–9), KU
 8. Adlar (soru penceresi): "Bugünkü adlar kalsın".
 9. Bağlantı adresi (soru penceresi): "Ortam değişkeninden".
 10. Hata izleme, iz kimliği ve paket bütçesi (soru penceresi): "Canlıya çıkmadan önce, şimdi değil".
+11. Bu dal (soru penceresi): "Gönder ve PR aç". Birleştirme için ayrıca sorulacak.
+12. Hesap devralma sınırı (önceki rapor 9. bölüm B madde 1; soru penceresi): "Tetik teli testi": tohumda parola bağlantısı üretme izninin yalnız SuperAdmin'de olduğunu sınayan test; izin başka role verilirse kırılır. Bu dalda yapılmadı; sıradaki iş.
+13. Aktarılamayan iz ve olay notları (önceki rapor B madde 2; soru penceresi): "Üst deneme ve karantina". Deneme sayısı henüz seçilmedi; bu dalda yapılmadı.
+14. Kalan arka yüz maddeleri (önceki rapor B madde 4–11; soru penceresi): "Canlı öncesi listesine". Bu dalda yazılmadı; sıradaki iş.
 
 ## 5. Ajanın verdiği kararlar
 
@@ -109,7 +113,7 @@ Yok: üç görev de ilk koşuda incelemeden geçti; yürütme durmadı.
 
 **Senin sözünü bekleyenler**
 
-1. **Dal gönderilmedi.** `worktree-on-yuz-kararlari` yereldedir (`0b885ff` üstünde 8 commit ve bu raporun commit'i). `main` artık yalnız PR ile ve dört kontrol geçince giriyor; göndermek, PR açmak ve birleştirmek için sözün gerekir.
+1. **PR #22'nin birleştirilmesi.** Dal senin sözünle gönderildi ve PR açıldı (10. bölüm); birleştirme senin kararın. `main` artık yalnız PR ile ve dört kontrol geçince giriyor; kontroller kırmızı çıkarsa PR birleştirilemez.
 2. **Kabul ve açık uç kapatma bu oturumdan çalışmıyor** (izin modu soruyu göstermiyor); senin terminalinden ya da izin modu değişince:
    - `python3 harness/h.py acik-uc kapat KR-017 AU-1 --karar "PR ve dört kontrol zorunlu; onay zorunlu değil (2026-11-28)"`: cevabını verdin, kural kümesi kurulu.
    - `python3 harness/h.py kabul KR-017 KU-022`: KR-017'nin ikinci açık ucu (ajanın GitHub kimliği) ve KU-022'nin açık ucu (GitHub ayarı bir denetim düğümüyle gösterilecek mi) hâlâ cevapsız; kabul onlara rağmen verilebilir mi, araç söyler.
@@ -134,7 +138,7 @@ Yok: üç görev de ilk koşuda incelemeden geçti; yürütme durmadı.
 ## 10. PR'lar
 
 - PR #21 (kod tabanı denetimi, EP-015): senin sözünle birleştirildi (`0b885ff`).
-- Bu dal için PR yok: gönderme ve PR açma senin sözünü bekliyor (9. bölüm madde 1).
+- PR #22 (bu dal): senin sözünle açıldı (https://github.com/mrburakgenc/dextra/pull/22); bu satır yazılırken kontroller koşuyordu, birleştirilmedi.
 
 ## 11. Günlük
 
@@ -151,3 +155,5 @@ Hepsi 2026-11-28.
 9. TS-004'ün dosya düzeni ve ortam değişkenleri uygulanan hâle çekildi (`cd15858`).
 10. Uygulama geçici veritabanıyla yerelde açıldı, tarayıcıda denendi, kapatıldı.
 11. Bu rapor yazıldı.
+12. Üçüncü soru penceresi: dalın gönderilmesi ve arka yüzün üç konusu (4. bölüm madde 11–14).
+13. Dal gönderildi (push kapısı temiz), PR #22 açıldı.
