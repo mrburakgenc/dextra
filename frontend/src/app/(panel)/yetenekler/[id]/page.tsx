@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import {
   adHaritasi,
   etkiYazimi,

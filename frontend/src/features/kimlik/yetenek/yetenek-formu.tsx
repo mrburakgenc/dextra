@@ -5,7 +5,7 @@ import { icerikAnahtarli } from '../../../shared/liste/icerik-anahtari';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
 import { AlanHatasi, GenelHata } from '../../../shared/ui/hata-iletisi';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
-import { BOS_FORM_DURUMU } from '../form-durumu';
+import { BOS_FORM_DURUMU } from '../_shared/form-durumu';
 import { SecimAlani } from '../uyelik/uyelik-isleri';
 import type { YetenekSecenekleri } from './yetenek-listesi';
 import { yetenekYaz, yetenekYenile } from './yetenek-eylemleri';

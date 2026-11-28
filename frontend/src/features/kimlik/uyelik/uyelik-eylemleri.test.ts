@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOS_KULLANICI_IS_DURUMU } from '../form-durumu';
+import { BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
 import { uyelikVer } from './uyelik-eylemleri';
 
 vi.mock('server-only', () => ({}));

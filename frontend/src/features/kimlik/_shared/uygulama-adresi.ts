@@ -1,5 +1,5 @@
 import 'server-only';
-import { ortamDegiskeni } from '../../shared/backend/istek';
+import { ortamDegiskeni } from '../../../shared/backend/istek';
 
 // Uygulamanın tarayıcıdan görünen kök adresi (KR-014 Seçim 8); parola belirleme bağlantısı bununla
 // kurulur, isteğin Origin başlığı okunmaz. Yalnız sunucuda okunur; değeri depoya yazılmaz.

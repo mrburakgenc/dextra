@@ -10,7 +10,7 @@ import {
   SiralamaBasligi,
 } from '../../../shared/liste/liste-parcalari';
 import { Kolon } from '../../../shared/yetki/yetki-saglayici';
-import { AlinamayanListeler } from '../alinamayan-listeler';
+import { AlinamayanListeler } from '../_shared/alinamayan-listeler';
 import type { Secenekler } from '../uyelik/uyelik-listesi';
 import {
   adHaritasi,

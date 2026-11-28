@@ -4,9 +4,9 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { backendIstegi } from '../../../shared/backend/istek';
 import { oturumCerezleriniSil } from '../../../shared/oturum/cerezler';
-import { BOS_FORM_DURUMU, type FormDurumu } from '../form-durumu';
-import { isHatasi, KAYIT_BULUNAMADI } from '../is-hatasi';
-import { KayitKimligi } from '../semalar';
+import { BOS_FORM_DURUMU, type FormDurumu } from '../_shared/form-durumu';
+import { isHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
+import { KayitKimligi } from '../_shared/semalar';
 
 // Oturum kapatma (TS-004 "Parola değiştirme ve oturumlar ekranları"): kimlik önce şemayla doğrulanır,
 // sonra backend çağrılır. Kapatılan isteği yapan oturumsa backend onu da kapatmıştır: çerezler

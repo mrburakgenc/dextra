@@ -1,4 +1,4 @@
-import { tarihSaat } from '../../shared/bicim/bicim';
+import { tarihSaat } from '../../../shared/bicim/bicim';
 
 // Kayıt sayfasının başlığı. Silinme zamanı dolu kayıtta başlığın yanında 'Silinmiş' işareti ve
 // silinme zamanı görünür (TS-004 "Yönetim formlarının sertleştirilmesi"); kolon gelmediyse ya da

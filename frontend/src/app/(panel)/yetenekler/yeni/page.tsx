@@ -1,5 +1,5 @@
-import { AlinamayanListeler } from '../../../../features/kimlik/alinamayan-listeler';
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
+import { AlinamayanListeler } from '../../../../features/kimlik/_shared/alinamayan-listeler';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
 import { YetenekYazFormu } from '../../../../features/kimlik/yetenek/yetenek-formu';
 import { yetenekSecenekleri } from '../../../../features/kimlik/yetenek/yetenek-listesi';
 import { GenelHata } from '../../../../shared/ui/hata-iletisi';

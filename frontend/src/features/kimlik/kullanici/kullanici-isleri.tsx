@@ -1,12 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
-import { GenelHata } from '../../shared/ui/hata-iletisi';
-import { kaydiEtiketle } from '../../shared/yetki/yetki';
-import { Can } from '../../shared/yetki/yetki-saglayici';
-import { BOS_KULLANICI_IS_DURUMU } from './form-durumu';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
+import { kaydiEtiketle } from '../../../shared/yetki/yetki';
+import { Can } from '../../../shared/yetki/yetki-saglayici';
+import { BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
 import {
   gorunenAdiDegistir,
   parolaKoduUret,
@@ -14,7 +14,7 @@ import {
   yenidenAc,
 } from './kullanici-eylemleri';
 import type { KullaniciKaydi } from './kullanici-kaydi';
-import { ParolaAdresi } from './parola-adresi';
+import { ParolaAdresi } from '../parola/parola-adresi';
 
 // Kayıt sayfasındaki işler (TS-004 "Yönetim ekranları" ve "Yetki kurallarının ekrana
 // taşınması"): her iş kayıt düzeyinde, kayıt türüyle etiketlenerek sorulur; görünen ad formu

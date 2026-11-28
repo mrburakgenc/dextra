@@ -1,7 +1,7 @@
 import { tarihSaat } from '../../../shared/bicim/bicim';
 import { BOS, kimliginAdi, ListeTablosu } from '../../../shared/liste/liste-parcalari';
 import { Can, Kolon } from '../../../shared/yetki/yetki-saglayici';
-import { AlinamayanListeler } from '../alinamayan-listeler';
+import { AlinamayanListeler } from '../_shared/alinamayan-listeler';
 import { adHaritasi } from '../yetenek/yetenek-bicimi';
 import { UyelikKaldir, UyelikVerFormu } from './uyelik-isleri';
 import type { Uyelikler as UyeliklerVerisi } from './uyelik-listesi';

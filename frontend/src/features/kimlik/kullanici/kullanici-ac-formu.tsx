@@ -1,12 +1,12 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
-import { GenelHata } from '../../shared/ui/hata-iletisi';
-import { BOS_KULLANICI_IS_DURUMU } from './form-durumu';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
+import { BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
 import { kullaniciAc } from './kullanici-eylemleri';
-import { ParolaAdresi } from './parola-adresi';
+import { ParolaAdresi } from '../parola/parola-adresi';
 
 // Başarıda yeni kullanıcının parola belirleme adresi formun üstünde bir kez gösterilir; form
 // verisi ve kod tarayıcının kalıcı deposuna yazılmaz (KR-014).

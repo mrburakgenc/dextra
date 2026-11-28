@@ -2,7 +2,7 @@
 
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
-import { AdFormu, SilmeIsi } from '../is-parcalari';
+import { AdFormu, SilmeIsi } from '../_shared/is-parcalari';
 import { rolAdiniDegistir, rolSil } from './rol-eylemleri';
 import type { RolKaydi } from './rol-listesi';
 

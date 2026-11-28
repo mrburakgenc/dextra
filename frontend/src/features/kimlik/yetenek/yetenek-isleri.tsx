@@ -2,7 +2,7 @@
 
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
-import { SilmeIsi } from '../is-parcalari';
+import { SilmeIsi } from '../_shared/is-parcalari';
 import { yetenekSil } from './yetenek-eylemleri';
 import { YetenekYenileFormu } from './yetenek-formu';
 import type { YetenekKaydi } from './yetenek-listesi';

@@ -2,17 +2,17 @@
 
 import { refresh } from 'next/cache';
 import { z } from 'zod';
-import type { BackendHatasi } from '../../shared/backend/hata';
-import { backendIstegi } from '../../shared/backend/istek';
-import { gonderilenDegerler, type KullaniciIsDurumu } from './form-durumu';
-import { isHatasi as ortakIsHatasi, KAYIT_BULUNAMADI } from './is-hatasi';
+import type { BackendHatasi } from '../../../shared/backend/hata';
+import { backendIstegi } from '../../../shared/backend/istek';
+import { gonderilenDegerler, type KullaniciIsDurumu } from '../_shared/form-durumu';
+import { isHatasi as ortakIsHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
 import {
   GorunenAdSemasi,
   KullaniciAcSemasi,
   KullaniciKimligi,
   semaAlanHatalari,
-} from './semalar';
-import { uygulamaAdresi } from './uygulama-adresi';
+} from '../_shared/semalar';
+import { uygulamaAdresi } from '../_shared/uygulama-adresi';
 
 // Kullanıcı işlerinin Server Action'ları (TS-004 Değişmez 4 ve "Yönetim ekranları"): girdi önce
 // şemayla doğrulanır, sonra backend çağrılır. Kaydı değiştiren iş başarıdan sonra sayfayı

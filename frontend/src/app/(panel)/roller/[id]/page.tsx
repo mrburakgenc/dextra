@@ -1,6 +1,6 @@
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import { RolIsleri } from '../../../../features/kimlik/rol/rol-isleri';
 import { RolKaydi } from '../../../../features/kimlik/rol/rol-listesi';
 import { BOS, listeHatasi } from '../../../../shared/liste/liste-parcalari';

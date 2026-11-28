@@ -1,5 +1,5 @@
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
-import { KullaniciAcFormu } from '../../../../features/kimlik/kullanici-ac-formu';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
+import { KullaniciAcFormu } from '../../../../features/kimlik/kullanici/kullanici-ac-formu';
 import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';
 
