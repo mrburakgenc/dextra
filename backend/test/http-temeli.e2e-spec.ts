@@ -38,6 +38,7 @@ import {
   type HataKodu,
   KodluHata,
 } from '../src/shared/http/domain/kodlu-hata.js';
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 
@@ -226,6 +227,12 @@ describe('HTTP temeli', () => {
     return app.getHttpServer();
   }
 
+  // Sağlık ucu dışındaki her istek aracı katmanın adres imzasını taşır (GV-190; TS-010 "Yapı" C 13):
+  // sınama uçlarına giden her istek imzalı adres başlıklarıyla gider.
+  function istek(): request.Agent {
+    return request.agent(sunucu()).set(imzaliAdresBasliklari());
+  }
+
   beforeAll(async () => {
     databases = await createAppDatabases({ migrations: true });
     try {
@@ -255,7 +262,7 @@ describe('HTTP temeli', () => {
     const gecerliId = yeniKimlik();
 
     it('geçerli gövde, sorgu ve yol parametresi şemanın ürettiği tiple uca ulaşır', async () => {
-      const cevap = await request(sunucu())
+      const cevap = await istek()
         .post(`/sinama/dogrulama/${gecerliId}?sayi=42`)
         .send({ ad: 'Ada', fazla: 'atılır' });
 
@@ -285,7 +292,7 @@ describe('HTTP temeli', () => {
     ])(
       'geçersiz %s 400 dogrulama_hatasi döner; ayrıntıda alanın yolu ve nedeni vardır',
       async (_ad, yol, govde, alan) => {
-        const cevap = await request(sunucu()).post(yol).send(govde);
+        const cevap = await istek().post(yol).send(govde);
 
         expect(cevap.status).toBe(400);
         expect(cevap.body).toEqual({
@@ -301,7 +308,7 @@ describe('HTTP temeli', () => {
     it.each(AK_11_TABLOSU)(
       '%s kodu %i durumunu ve { kod, ileti, ayrinti } gövdesini üretir',
       async (kod, durum) => {
-        const cevap = await request(sunucu()).get(`/sinama/kodlu/${kod}`);
+        const cevap = await istek().get(`/sinama/kodlu/${kod}`);
 
         expect(cevap.status).toBe(durum);
         expect(cevap.body).toEqual({
@@ -313,7 +320,7 @@ describe('HTTP temeli', () => {
     );
 
     it('ayrıntısız kodlu hatada ayrinti null olur', async () => {
-      const cevap = await request(sunucu()).get('/sinama/ayrintisiz');
+      const cevap = await istek().get('/sinama/ayrintisiz');
 
       expect(cevap.status).toBe(404);
       expect(cevap.body).toEqual({
@@ -324,7 +331,7 @@ describe('HTTP temeli', () => {
     });
 
     it('eşleşmeyen yol 404 bulunamadi döner', async () => {
-      const cevap = await request(sunucu()).get('/yok');
+      const cevap = await istek().get('/yok');
 
       expect(cevap.status).toBe(404);
       expect(cevap.body).toMatchObject({ kod: 'bulunamadi', ayrinti: null });
@@ -336,7 +343,7 @@ describe('HTTP temeli', () => {
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
     try {
-      const cevap = await request(sunucu()).get('/sinama/beklenmeyen');
+      const cevap = await istek().get('/sinama/beklenmeyen');
 
       expect(cevap.status).toBe(500);
       expect(cevap.body).toEqual({
@@ -377,7 +384,7 @@ describe('HTTP temeli', () => {
     async (_ad, yol, sinif) => {
       const gunluk = hataGunluguGozle();
       try {
-        const cevap = await request(sunucu()).post(yol);
+        const cevap = await istek().post(yol);
 
         expect(cevap.status).toBe(500);
         expect(cevap.body).toEqual({
@@ -399,7 +406,7 @@ describe('HTTP temeli', () => {
 
   describe('d) veritabanı hataları', () => {
     it('tekil kısıt hatası 409 cakisma olur', async () => {
-      const cevap = await request(sunucu()).post('/sinama/tekil');
+      const cevap = await istek().post('/sinama/tekil');
 
       expect(cevap.status).toBe(409);
       expect(cevap.body).toEqual({
@@ -412,7 +419,7 @@ describe('HTTP temeli', () => {
     it('yabancı anahtar ihlali 409 cakisma olur; gövde kısıt ya da tablo adı taşımaz, hata günlüğüne yazılmaz (AK-45)', async () => {
       const gunluk = hataGunluguGozle();
       try {
-        const cevap = await request(sunucu()).post('/sinama/yabanci-anahtar');
+        const cevap = await istek().post('/sinama/yabanci-anahtar');
 
         expect(cevap.status).toBe(409);
         expect(cevap.body).toEqual({
@@ -432,7 +439,7 @@ describe('HTTP temeli', () => {
     it('kayıt yok hatası 404 bulunamadi olur; gövde tablo ya da model adı taşımaz, hata günlüğüne yazılmaz (AK-48)', async () => {
       const gunluk = hataGunluguGozle();
       try {
-        const cevap = await request(sunucu()).post('/sinama/kayit-yok');
+        const cevap = await istek().post('/sinama/kayit-yok');
 
         expect(cevap.status).toBe(404);
         expect(cevap.body).toEqual({
@@ -451,7 +458,7 @@ describe('HTTP temeli', () => {
       const hataGunlugu = hataGunluguGozle();
       const uyariGunlugu = uyariGunluguGozle();
       try {
-        const cevap = await request(sunucu()).post('/sinama/kayit-yok');
+        const cevap = await istek().post('/sinama/kayit-yok');
 
         expect(cevap.status).toBe(404);
         const istekKimligi = String(cevap.headers[ISTEK_KIMLIGI_BASLIGI]);
@@ -476,7 +483,7 @@ describe('HTTP temeli', () => {
         const hataGunlugu = hataGunluguGozle();
         const uyariGunlugu = uyariGunluguGozle();
         try {
-          const cevap = await request(sunucu()).post(yol);
+          const cevap = await istek().post(yol);
 
           expect(cevap.status).toBe(409);
           expect(uyariGunlugu).not.toHaveBeenCalled();
@@ -489,7 +496,7 @@ describe('HTTP temeli', () => {
     );
 
     it('işlem süre aşımı 503 yeniden_dene olur', async () => {
-      const cevap = await request(sunucu()).get('/sinama/sure-asimi');
+      const cevap = await istek().get('/sinama/sure-asimi');
 
       expect(cevap.status).toBe(503);
       expect(cevap.body).toEqual({
@@ -500,7 +507,7 @@ describe('HTTP temeli', () => {
     });
 
     it('kilitlenme döngüsü (P2034) 503 yeniden_dene olur', async () => {
-      const cevap = await request(sunucu()).get('/sinama/kilitlenme');
+      const cevap = await istek().get('/sinama/kilitlenme');
 
       expect(cevap.status).toBe(503);
       expect(cevap.body).toMatchObject({ kod: 'yeniden_dene' });
@@ -509,8 +516,8 @@ describe('HTTP temeli', () => {
 
   describe('e) istek kimliği ve bağlam', () => {
     it('başarılı ve hatalı cevap x-istek-kimligi başlığını taşır; değer UUID v7 dir ve iki istekte farklıdır', async () => {
-      const birinci = await request(sunucu()).get('/health');
-      const ikinci = await request(sunucu()).get('/yok');
+      const birinci = await istek().get('/health');
+      const ikinci = await istek().get('/yok');
 
       const a = birinci.headers[ISTEK_KIMLIGI_BASLIGI];
       const b = ikinci.headers[ISTEK_KIMLIGI_BASLIGI];
@@ -520,7 +527,7 @@ describe('HTTP temeli', () => {
     });
 
     it('ucun içinden okunan istek kimliği başlıktakiyle aynıdır', async () => {
-      const cevap = await request(sunucu()).get('/sinama/kimlik');
+      const cevap = await istek().get('/sinama/kimlik');
 
       expect(cevap.status).toBe(200);
       expect(cevap.body).toEqual({
@@ -531,7 +538,7 @@ describe('HTTP temeli', () => {
     it('eşzamanlı yirmi istekte her uç kendi kimliğini okur; kimlikler karışmaz', async () => {
       const cevaplar = await Promise.all(
         Array.from({ length: 20 }, () =>
-          request(sunucu()).get('/sinama/kimlik'),
+          istek().get('/sinama/kimlik'),
         ),
       );
 
@@ -546,7 +553,7 @@ describe('HTTP temeli', () => {
 
     it('bozuk JSON gövdesi 400 dogrulama_hatasi döner ve cevap kimlik başlığını taşır', async () => {
       // Gövde ayrıştırıcısı istek bağlamı ara katmanından önce koşar; kimliği süzgeç verir.
-      const cevap = await request(sunucu())
+      const cevap = await istek()
         .post(`/sinama/dogrulama/${yeniKimlik()}?sayi=1`)
         .set('content-type', 'application/json')
         .send('{"ad":');
@@ -573,7 +580,7 @@ describe('HTTP temeli', () => {
     });
 
     it("100 kB'tan büyük JSON gövdesi (413) 400 dogrulama_hatasi döner; ileti iç ayrıntı taşımaz, hata günlüğüne yazılmaz", async () => {
-      const cevap = await request(sunucu())
+      const cevap = await istek()
         .post(`/sinama/dogrulama/${yeniKimlik()}?sayi=1`)
         .send({ ad: 'a'.repeat(101 * 1024) });
 
@@ -590,7 +597,7 @@ describe('HTTP temeli', () => {
     it('desteklenmeyen içerik türüyle gönderilen gövde 400 dogrulama_hatasi döner; 500 dönmez', async () => {
       // Ölçülen: hiçbir ayrıştırıcı eşleşmez, gövde tanımsız kalır ve hatayı doğrulama borusu
       // verir (ayrıntıda alan ''); 415 üretilmez.
-      const cevap = await request(sunucu())
+      const cevap = await istek()
         .post(`/sinama/dogrulama/${yeniKimlik()}?sayi=1`)
         .set('content-type', 'application/xml')
         .send('<ad>Ada</ad>');
@@ -607,7 +614,7 @@ describe('HTTP temeli', () => {
     ])(
       '%s (%s) %i döner ve günlüğe istek kimliğini taşıyan bir kayıt düşer',
       async (_dal, yol, durum) => {
-        const cevap = await request(sunucu()).get(yol);
+        const cevap = await istek().get(yol);
 
         expect(cevap.status).toBe(durum);
         const istekKimligi = cevap.headers[ISTEK_KIMLIGI_BASLIGI];
@@ -630,7 +637,7 @@ describe('HTTP temeli', () => {
     ] as const)(
       '%s (%s %s) %i döner ve hata düzeyinde günlüğe yazılmaz',
       async (_dal, yontem, yol, durum) => {
-        const cevap = await request(sunucu())[yontem](yol);
+        const cevap = await istek()[yontem](yol);
 
         expect(cevap.status).toBe(durum);
         expect(hataGunlugu).not.toHaveBeenCalled();
@@ -638,7 +645,7 @@ describe('HTTP temeli', () => {
     );
 
     it('bozuk JSON gövdesi 400 döner ve hata düzeyinde günlüğe yazılmaz', async () => {
-      const cevap = await request(sunucu())
+      const cevap = await istek()
         .post(`/sinama/dogrulama/${yeniKimlik()}?sayi=1`)
         .set('content-type', 'application/json')
         .send('{"ad":');

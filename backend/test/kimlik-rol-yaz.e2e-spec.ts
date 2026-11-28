@@ -9,7 +9,11 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const OLUSTUR = 'kimlik:rol-olustur';
@@ -48,9 +52,11 @@ function istek(
   govde?: object,
 ): request.Test {
   let ist = request(ortam.app.getHttpServer())[yontem](yol);
-  if (belirtec !== undefined) {
-    ist = ist.set(ortam.basliklar(belirtec));
-  }
+  ist = ist.set(
+    belirtec === undefined
+      ? imzaliAdresBasliklari()
+      : ortam.basliklar(belirtec),
+  );
   return govde === undefined ? ist : ist.send(govde);
 }
 

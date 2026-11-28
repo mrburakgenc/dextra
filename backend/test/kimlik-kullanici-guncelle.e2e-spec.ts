@@ -66,7 +66,7 @@ function gonder(
   const istek = request(ortam.app.getHttpServer())[yontem](yol);
   const basli =
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci));
   return govde === undefined ? basli : basli.send(govde as object);
 }

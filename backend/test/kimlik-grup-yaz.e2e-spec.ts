@@ -7,7 +7,11 @@
 // bırakır; reddedilen işte grup satırları, notlar ve genel sayaç değişmez (işlem geri alınır).
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/grup';
@@ -56,7 +60,7 @@ function gonder(
   const istek = request(ortam.app.getHttpServer())[yontem](yol);
   return (
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci))
   ).send(govde as object);
 }

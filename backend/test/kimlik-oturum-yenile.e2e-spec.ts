@@ -469,12 +469,22 @@ describe('f) adres', () => {
     },
   );
 
+  // GV-190 (TS-010 "Yapı" C 13): imzasız istek uca ulaşmaz; guard zincirinin ilk halkası (adres sayacı)
+  // kimlik guard'ının cevabıyla reddeder. Bu cevap ucun tek cevabı (k) değildir, onu uç vermez.
   it('imzasız istek 401 alır ve hiçbir satır değişmez', async () => {
     const a = await girisYap();
     const once = await anlikGoruntu();
 
-    retBekle(await yenile(a.yenilemeBelirteci, a.cihazSirri, {}));
+    const cevap = await yenile(a.yenilemeBelirteci, a.cihazSirri, {});
 
+    expect({ durum: cevap.status, govde: cevap.body as unknown }).toEqual({
+      durum: 401,
+      govde: {
+        kod: 'kimlik_gerekli',
+        ileti: 'Kimlik doğrulanamadı',
+        ayrinti: null,
+      },
+    });
     expect(await anlikGoruntu()).toEqual(once);
   });
 });
@@ -602,7 +612,9 @@ describe('j) tutarsız nesil', () => {
 
 describe('k) tek cevap', () => {
   it('bütün 401 cevaplarının kodu ve iletisi aynıdır; günlükte belirteç, cihaz sırrı ve özet geçmez', () => {
-    expect(retGovdeleri.length).toBeGreaterThanOrEqual(16);
+    // GV-190: imzasız istek (f) artık uca ulaşmadığı için ucun ret cevaplarına girmez; ucun kendi ret
+    // dalları 15'tir.
+    expect(retGovdeleri.length).toBeGreaterThanOrEqual(15);
     for (const govde of retGovdeleri) {
       expect(govde).toEqual(RET);
     }

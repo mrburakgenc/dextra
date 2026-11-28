@@ -11,12 +11,13 @@ import {
   OTURUM_DENETIMI,
   type OturumDenetimi,
 } from '../../kimlik/domain/i-oturum-denetimi.contract.js';
-import { BelirtecServisi } from '../application/belirtec.js';
+import {
+  BelirtecServisi,
+  erisimBelirteciniOku,
+} from '../application/belirtec.js';
+import { GenelHizSiniri } from '../application/genel-hiz-siniri.js';
 import { isaretleriOku } from '../application/isaretler.js';
 import { IstemciAdresiDogrulayici } from '../application/istemci-adresi-imzasi.js';
-
-// Yetkilendirme şeması büyük-küçük harf duyarsızdır (RFC 7235); belirteç boşluk taşımaz.
-const BEARER = /^Bearer (\S+)$/i;
 
 // Kimlik guard'ı (TS-002 AK-12, AK-18): bütün uçlara bağlanır. Herkese açık uçta hiçbir şey istemez.
 // Öbürlerinde sırayla erişim belirtecini, istemci adresi imzasını ve oturumu (OturumDenetimi)
@@ -24,12 +25,15 @@ const BEARER = /^Bearer (\S+)$/i;
 // taşımaz. Adres imzası geçersizse oturuma gidilmez, adres uymazlığında oturumu sözleşmenin
 // uygulaması kapatır (KR-009 Kural 8). İzin işaretli uçta yeteneği ardından çalışan yetki guard'ı
 // sorar. İşaretsiz uç açılışta reddedildiği için burada yalnız kapalı düşer (oturum doğrulanır,
-// sonra yetki_yok).
+// sonra yetki_yok). Genel hız sınırının ikinci adımı (TS-010 AK-6): belirteç taşıyıp doğrulanamayan
+// istek, kimlik_gerekli dönmeden önce adrese göre sayılır; hak dolmuşsa cok_istek döner. Belirteçsiz
+// istek zincirin başında (AdresSayaciGuard) sayıldığı için burada yeniden sayılmaz.
 @Injectable()
 export class KimlikGuard implements CanActivate {
   constructor(
     private readonly belirtecler: BelirtecServisi,
     private readonly adresler: IstemciAdresiDogrulayici,
+    private readonly hiz: GenelHizSiniri,
     @Inject(OTURUM_DENETIMI) private readonly oturumlar: OturumDenetimi,
   ) {}
 
@@ -40,6 +44,7 @@ export class KimlikGuard implements CanActivate {
     }
     const istek = baglam.switchToHttp().getRequest<IncomingMessage>();
     if (!(await this.oturumuDogrula(istek))) {
+      this.dogrulanamayaniSay(istek);
       throw new KodluHata('kimlik_gerekli', 'Kimlik doğrulanamadı');
     }
     if (isaret !== undefined) {
@@ -48,12 +53,22 @@ export class KimlikGuard implements CanActivate {
     throw new KodluHata('yetki_yok', 'Bu işlem için yetki yok');
   }
 
+  private dogrulanamayaniSay(istek: IncomingMessage): void {
+    if (erisimBelirteciniOku(istek.headers.authorization) === undefined) {
+      return;
+    }
+    const adres = this.adresler.dogrula(istek.headers);
+    if (adres.gecerli) {
+      this.hiz.adresSay(adres.istemci.adres);
+    }
+  }
+
   private async oturumuDogrula(istek: IncomingMessage): Promise<boolean> {
-    const eslesme = BEARER.exec(istek.headers.authorization ?? '');
-    if (eslesme?.[1] === undefined) {
+    const erisim = erisimBelirteciniOku(istek.headers.authorization);
+    if (erisim === undefined) {
       return false;
     }
-    const belirtec = await this.belirtecler.erisimBelirteciDogrula(eslesme[1]);
+    const belirtec = await this.belirtecler.erisimBelirteciDogrula(erisim);
     if (!belirtec.gecerli) {
       return false;
     }

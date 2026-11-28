@@ -6,7 +6,11 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 interface ListeCevabi {
@@ -40,7 +44,9 @@ function yeniAd(): string {
 
 function getir(yol: string, belirtec?: string): request.Test {
   const istek = request(ortam.app.getHttpServer()).get(yol);
-  return belirtec === undefined ? istek : istek.set(ortam.basliklar(belirtec));
+  return belirtec === undefined
+    ? istek.set(imzaliAdresBasliklari())
+    : istek.set(ortam.basliklar(belirtec));
 }
 
 async function rolEkle(ad: string, kod: string | null = null): Promise<string> {

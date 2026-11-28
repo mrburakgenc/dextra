@@ -45,6 +45,7 @@ import { TohumKosucusu } from '../src/shared/tohum/infrastructure/tohum-kosucusu
 import type { Kayit } from '../src/shared/yetki/domain/okuma-tipleri.js';
 import { prismaKaynakKatalogu } from '../src/shared/yetki/infrastructure/prisma-kaynak-katalogu.js';
 import { kalanBaglantiSayisi } from './baglanti-sayisi.js';
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 import { EskiOkumaKapisi } from './yardimci/eski-yuz.js';
@@ -596,12 +597,12 @@ describe('c) erişim kaydı yazılmayan istekler', () => {
   });
 
   it('oturumsuz istekte erişim kaydı yoktur: herkese açık uç ve oturum isteyen uca oturumsuz istek', async () => {
-    const acik = await request(uygulama().getHttpServer()).get(
-      '/erisim-sinama/acik',
-    );
-    const reddedilen = await request(uygulama().getHttpServer()).get(
-      '/erisim-sinama/kullanicilar',
-    );
+    const acik = await request(uygulama().getHttpServer())
+      .get('/erisim-sinama/acik')
+      .set(imzaliAdresBasliklari(IP, TARAYICI));
+    const reddedilen = await request(uygulama().getHttpServer())
+      .get('/erisim-sinama/kullanicilar')
+      .set(imzaliAdresBasliklari(IP, TARAYICI));
 
     expect(acik.status).toBe(200);
     expect(reddedilen.status).toBe(401);

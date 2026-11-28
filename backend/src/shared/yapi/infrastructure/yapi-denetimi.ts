@@ -764,9 +764,17 @@ function featureKodu(srcKlasoru: string): { yol: string; metin: string }[] {
 const GENEL_BAGLAMA =
   /provide:\s*(APP_GUARD|APP_FILTER|APP_INTERCEPTOR|APP_PIPE)\b(?:[^}]*?\buse(?:Class|Existing):\s*(\w+))?/g;
 
-// q) app.module'de genel guard'lar önce KimlikGuard, sonra YetkiGuard sırasıyla bağlanır ve YetkiGuard
-// sondadır; kimlikten önce ya da ikisinin arasında başka guard durabilir (KU-010). Feature guard
+// q) app.module'de genel guard zinciri AdresSayaciGuard, KimlikGuard, OturumSayaciGuard, YetkiGuard
+// sırasıyla bağlanır (KU-010; TS-010 "Yapı" B 10, C 13): adres sayacı ilk halkadır, YetkiGuard sondadır;
+// kimlik ile oturum sayacı ve oturum sayacı ile yetki arasında başka guard durabilir. Feature guard
 // bağlamaz: @UseGuards( ve APP_GUARD bağlaması yoktur.
+const GUARD_ZINCIRI = [
+  'AdresSayaciGuard',
+  'KimlikGuard',
+  'OturumSayaciGuard',
+  'YetkiGuard',
+] as const;
+
 export function guardSirasiniDenetle(srcKlasoru: string): Ihlal[] {
   const guardlar = [
     ...yorumsuz(readFileSync(join(srcKlasoru, 'app.module.ts'), 'utf8')).matchAll(
@@ -776,14 +784,14 @@ export function guardSirasiniDenetle(srcKlasoru: string): Ihlal[] {
     .filter(([, tur]) => tur === 'APP_GUARD')
     .map(([, , ad = '']) => ad);
   const sira = `genel guard sırası: ${guardlar.join(', ')}`;
-  const kimlik = guardlar.indexOf('KimlikGuard');
-  const yetki = guardlar.indexOf('YetkiGuard');
-  const nedenler =
-    kimlik === -1 || yetki === -1
-      ? [`KimlikGuard ve YetkiGuard genel guard olarak bağlanır; ${sira}`]
-      : kimlik > yetki
-        ? [`KimlikGuard YetkiGuard'dan önce bağlanır; ${sira}`]
-        : yetki !== guardlar.length - 1
+  const yerler = GUARD_ZINCIRI.map((ad) => guardlar.indexOf(ad));
+  const nedenler = yerler.includes(-1)
+    ? [`${GUARD_ZINCIRI.join(', ')} genel guard olarak bağlanır; ${sira}`]
+    : yerler.some((yer, i) => i > 0 && yer < (yerler[i - 1] ?? 0))
+      ? [`genel guard'lar ${GUARD_ZINCIRI.join(', ')} sırasıyla bağlanır; ${sira}`]
+      : yerler[0] !== 0
+        ? [`AdresSayaciGuard ilk genel guard'dır; ${sira}`]
+        : yerler[yerler.length - 1] !== guardlar.length - 1
           ? [`YetkiGuard son genel guard'dır; ${sira}`]
           : [];
   return [
