@@ -8,7 +8,7 @@
 
 ## 1. Kısa özet
 
-Bu rapor PR #20'den sonraki işi kapsar: kod tabanının kurallara karşı denetimi ve karar gerektirmeyen düzeltmeler (EP-015). 5 görevin 4'ü alındı, 1'i atıldı ve yerine geçeni alındı (tablo 2. bölümde).
+Bu rapor PR #20'den sonraki işi kapsar: kod tabanının kurallara karşı denetimi ve karar gerektirmeyen düzeltmeler (EP-015). 6 görevin 5'i alındı, 1'i atıldı ve yerine geçeni alındı (tablo 2. bölümde). Altıncı görev (GV-180) 2026-11-28'de, üç yeni lint kuralıyla birlikte eklendi.
 
 **Denetimin sonucu**
 
@@ -26,23 +26,25 @@ Bu rapor PR #20'den sonraki işi kapsar: kod tabanının kurallara karşı denet
 3. GV-178: kök, panel ve genel hata ekranı; hata ayrıntısı ekrana yazılmaz.
 4. GV-179: yapı denetiminin yorum silicisi dizge ve satır yorumu içindeki `/*` yüzünden kod silmez.
 5. KU-011'in ölçüm cümlesi güncellendi (32 izin işareti; `01b26fa`).
+6. Beş lint kuralı (senin kararlarınla; `67dc506`, `5af967c`): arka yüzde uygulama katmanı feature altyapısını içe aktaramaz; iki projede gevşek eşitlik (`==`, `!=`) yasak; ön yüzde tür zorlama yasak (testler dahil, `as const` serbest) ve listede sıra numarası anahtar yapılamaz. Son kural için `eslint-plugin-react-x` 5.28.8 eklendi.
+7. GV-180: yeni kuralların kırmızı verdiği üç yer düzeltildi (iki listede anahtar içerikten türetiliyor; eşlik testi veriyi şemayla okuyor).
 
-**Kendi ölçümüm** (son alımdan sonra, birleşmiş dalda): alınan görevlerin eklediği ya da değiştirdiği 13 birim test dosyası 195/195; `kimlik-giris.e2e-spec.ts` 10/10; yapı denetimi spec'i 125/125; `h.py denetle` temiz. Arka yüz ve ön yüz test kümelerinin tamamını koşturmadım; onları PR'da GitHub koşturur.
+**Kendi ölçümüm** (son alımdan sonra, birleşmiş dalda): 2026-11-27'de alınan görevlerin eklediği ya da değiştirdiği 13 birim test dosyası 195/195; `kimlik-giris.e2e-spec.ts` 10/10; yapı denetimi spec'i 125/125. 2026-11-28'de GV-180'den sonra: arka yüz ve ön yüz lint'i 0 uyarı; GV-180'in dokunduğu klasörlerdeki 8 test dosyası 158/158; `h.py denetle` temiz. Her yeni lint kuralının ihlali yakaladığını gördüm (iki kural geçici dosyayla, sıra numarası ve test kuralı var olan üç yerle). Arka yüz ve ön yüz test kümelerinin tamamını koşturmadım; onları PR'da GitHub koşturur.
 
-**Dalın büyüklüğü** (`git diff --shortstat 133a538..HEAD`, bu rapor hariç): 27 dosya, 661 satır eklendi, 34 satır silindi. Araç kayıtlarına göre 5 görev, 21,87 dolar; beş denetim alt ajanı ayrıca koştu (araç kayıtlarında yok).
+**Dalın büyüklüğü** (`git diff --shortstat 133a538..HEAD`, bu rapor dahil, kilit dosyasındaki 193 satır dahil): 39 dosya, 1.228 satır eklendi, 54 satır silindi. Araç kayıtlarına göre 6 görev, 26,14 dolar; beş denetim alt ajanı ayrıca koştu (araç kayıtlarında yok).
 
 **Önce bakman gerekenler**
 
 - 9. bölüm: kararını bekleyen arka yüz maddeleri ve ön yüz gündemi.
 - 6. bölüm madde 1 ve 7. bölüm madde 1: GV-176 neden atıldı.
-- 10. bölüm: dal gönderilmedi.
+- 10. bölüm: PR #21 ve kapının koşuları.
 
 ## 2. Görevler
 
 <!-- otomatik:basla -->
 Bu bölümü araç üretir (`python3 harness/h.py rapor uret <dosya>`); sayılar aracın kayıtlarından (`.harness/gorev/`) okunur, elle yazılmaz. Süre ve maliyet her görevin koşu geçmişindeki BÜTÜN işçi koşularının ve incelemelerinin toplamıdır; 'Koşu' kolonu işçi koşusu / inceleme sayısıdır. Koşu geçmişi olmayan eski görevde yalnız son işçi koşusu ve son inceleme sayılır, 'Koşu' kolonu boş kalır.
 
-Tabloda 5 görev var, 4 tanesi alındı. Koşuların ve incelemelerin toplamı: 64.9 dakika, 21.87 dolar.
+Tabloda 6 görev var, 5 tanesi alındı. Koşuların ve incelemelerin toplamı: 78.0 dakika, 26.14 dolar.
 
 | Görev | Plan | Başlık | Aşama | Koşu | İşçi (dk) | İnceleme (dk) | Dolar | Dosya | İncelemenin bulguları | Cevaplanan soru |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -51,6 +53,7 @@ Tabloda 5 görev var, 4 tanesi alındı. Koşuların ve incelemelerin toplamı: 
 | GV-177 | EP-015 3 | Ön yüz aracı katmanı: süre sınırı, sözleşmeye uymayan cevapta kontrollü hata, güvenli vars | alındı | 1 / 1 | 5.0 | 3.9 | 3.56 | 13 | 0 engel, 2 öneri | 0 |
 | GV-178 | EP-015 4 | Ön yüz hata sınırları: kök, panel ve genel hata ekranı | alındı | 1 / 1 | 4.1 | 6.3 | 3.45 | 6 | 0 engel, 2 öneri | 0 |
 | GV-179 | EP-015 5 | Yapı denetimi: yorum silici dizge ve satır yorumu içindeki blok yorum işaretinde kod silme | alındı | 1 / 1 | 4.3 | 4.4 | 2.93 | 2 | 0 engel, 2 öneri | 0 |
+| GV-180 | EP-015 6 | Ön yüz: sıra numarası anahtarları içerikten türetilir, eşlik testinde tür zorlaması kalkar | alındı | 1 / 1 | 6.2 | 7.0 | 4.27 | 7 | 0 engel, 3 öneri | 0 |
 <!-- otomatik:bitir -->
 
 ## 3. İncelemenin önerileri
@@ -66,6 +69,9 @@ Bu bölümü araç üretir (`python3 harness/h.py rapor uret <bu dosya>`): tablo
 - GV-178 · `frontend/src/app/error.tsx:13` — Koku: tekrar eden kod.
 - GV-179 · `backend/src/shared/yapi/infrastructure/yapi-denetimi.ts:719` — Kapanmayan '/*' dosyanın sonuna kadar siliniyor.
 - GV-179 · `backend/src/shared/yapi/infrastructure/yapi-denetimi.ts:703` — İşlevin yorumu yalnız tek/çift tırnak artığını ve ${…} kaymasını anıyor; şu iki artığı anmıyor.
+- GV-180 · `frontend/src/app/(panel)/teshis/page.test.tsx:438` — Yeni test console.error'u vi.spyOn(...).mockImplementation(() => undefined) ile susturuyor, ama dosyanın afterEach bloğu (184-189) yalnız vi.clearAllMocks() çağırıyor.
+- GV-180 · `frontend/src/features/kimlik/yetenek/yetenek-teshisi-gorunumu.tsx:243` — Yeni satırlar prettier biçiminde değil (package.json'da format:check var; bir kapıda koşmuyor, bu yüzden öneri).
+- GV-180 · `frontend/src/features/kimlik/yetenek/yetenek-formu.test.tsx:6` — İşçi, server-only taklidinin bu satırını Write/Edit yerine komutla yazdığını kendisi bildirdi.
 <!-- oneriler:bitir -->
 
 ## 4. Kullanıcının verdiği kararlar
@@ -77,6 +83,7 @@ Bu bölümü araç üretir (`python3 harness/h.py rapor uret <bu dosya>`): tablo
 3. **Gönderme** (düzeltmeler alındıktan sonra, soru penceresi): "Gönder ve PR aç". Birleştirme istenmedi.
 4. **İki lint kuralı** (soru penceresi): "İkisini de ekle". Arka yüzde uygulama katmanının feature altyapısını içe aktarma yasağı ve ön yüzde tür zorlama yasağı eklendi (`67dc506`).
 5. **Süre sınırı** (soru penceresi): "10 saniye kalsın".
+6. **Üç lint kuralı daha** (2026-11-28, ileti): "lint kurallarını ekle". İki kural önceki gün eklenmişti; hangilerinin kastedildiğini sordum (soru penceresi) ve dört seçeneğin dördü de işaretlendi: "Gevşek eşitlik yasağı (eqeqeq)", "Tür zorlama yasağı testlerde de", "Sıra numarasını key yapma yasağı" ve "Başka bir şey kastettim". Üç kural eklendi (`5af967c`). Dördüncü seçeneğin ne olduğu yazılmadı; soruldu (9. bölüm A madde 4).
 
 ## 5. Ajanın verdiği kararlar
 
@@ -90,7 +97,10 @@ Hepsi teyidini bekler.
 4. Ön yüz isteğinin süre sınırı 10 saniye seçildi; ölçüme dayanmaz, adlandırılmış sabittir (`ISTEK_SURE_SINIRI_MS`).
 5. Yapı denetiminde yasak adın (`requesterId`, `isteyenId`) yalnız alan olarak sayılması denemesinden vazgeçildi (6. bölüm madde 1). Sınama bugünkü kapalı hâliyle kalır: ad, yerel değişkende de ihlaldir. Teknik: ad yasağı; kazancı sadelik ve sessiz kaçak olmaması, bedeli yerel değişkene o adın verilememesi; alternatifi metinde biçim tanımaydı.
 6. Epic'e "bütünü sınayan" son yaprak eklenmedi: dört yaprak birbirinden bağımsız dosyalara dokunuyor; bütünü push kapısı (lint, tip, yapı denetimi) ve PR'daki sunucu tarafı kapı sınar.
-7. Ön yüzdeki tür zorlama yasağını test dosyalarına uygulamadım (`src/**/*.test.{ts,tsx}` kapsam dışı): bir test dosyasında (`yetki-eslik.test.ts:32`) okunan veriye tür zorlaması var ve test kodunu incelemesiz değiştirmek istemedim. İki kuralın da ihlali yakaladığını geçici dosyalarla gösterdim (arka yüz: "Denied by policy at index 9"; ön yüz: `as Record<…>` kırmızı, `as const` serbest), sonra dosyaları sildim.
+7. Ön yüzdeki tür zorlama yasağını ilk gün test dosyalarına uygulamadım: bir test dosyasında (`yetki-eslik.test.ts`) okunan veriye tür zorlaması vardı ve test kodunu incelemesiz değiştirmek istemedim. Ertesi gün senin kararınla kapsam testlere açıldı ve o yer GV-180 ile düzeltildi. İlk iki kuralın ihlali yakaladığını geçici dosyalarla gösterdim (arka yüz: "Denied by policy at index 9"; ön yüz: `as Record<…>` kırmızı, `as const` serbest), sonra dosyaları sildim.
+8. Sıra numarası kuralı için `eslint-plugin-react` yerine `eslint-plugin-react-x` seçildi: ilki ESLint 9.7'ye kadar destek bildiriyor, depoda ESLint 10 kurulu (2026-11-28'de npm kaydından ölçüldü). Birleşik paket (`@eslint-react/eslint-plugin`) yerine tek kurallık paket alındı ve yalnız `no-array-index-key` açıldı; hazır kural kümeleri açılmadı. Sürüm sabit: 5.28.8 (2026-10-23'te yayınlanmış); en yeni sürüm aynı gün çıktığı için alınmadı.
+9. Üç yeni kuralı, ön yüz lint'i üç yerde kırmızıyken commit ettim (`5af967c`) ve düzeltmeyi ayrı göreve verdim: işçinin ölçütü "lint sıfır uyarıyla geçer" oldu, kuralın kendisi sınama görevi gördü. Dal, lint yeşile dönene kadar gönderilmedi.
+10. GV-180'in işçisi anahtar için küçük bir ortak yardımcı yazdı (`frontend/src/shared/liste/icerik-anahtari.ts`): anahtar, öğenin içeriğinden ve o içeriğin kaçıncı kez geldiğinden türer. İki liste de durağandı ve sıra numarası orada zararsızdı; kural istisna tanımadığı için (satır içi kapatma yasak) kod kurala uyduruldu. Bedeli 15 satırlık bir yardımcıdır.
 
 **İşçilerin kararları** (tamamı: her görevin `bitis.json` dosyasında)
 
@@ -102,7 +112,7 @@ Hepsi teyidini bekler.
 ## 6. Duruşlar ve nedenleri
 
 1. **GV-176 üç incelemede de kaldı ve atıldı; yerine GV-179 alındı.** Görev iki iş taşıyordu: yorum silicinin düzeltilmesi ve yasak adın yalnız alan olarak sayılması. Birincisi üç incelemede de sağlam bulundu. İkincisi her turda yeni bir sessiz kaçak üretti: önce kesin atamalı ve özel sınıf alanları, sonra noktalı virgülsüz kodda satır başına düşen alan, en son tırnak içeren düzenli ifadenin ayraç izini kaydırması. Üçü de gerileme sayıldı, çünkü eski sınama bu biçimlerin hepsini yakalıyordu. Daraltma bırakıldı; GV-179 yalnız yorum siliciyi düzeltti ve ilk incelemede geçti.
-2. **Öbür üç görev (GV-175, GV-177, GV-178) ilk koşuda geçti.**
+2. **Öbür dört görev (GV-175, GV-177, GV-178, GV-180) ilk koşuda geçti.**
 
 ## 7. Hatalar
 
@@ -120,8 +130,9 @@ Yok: `harness/` altında değişiklik yapılmadı. Push kapısının koşturduğ
 **A. Hemen**
 
 1. **PR'ın birleştirilmesi.** Dal senin sözünle gönderildi ve PR açıldı (10. bölüm); birleştirme senin kararın. Ana dal, bu PR girene kadar kırılgan e2e sayımı yüzünden ara sıra kırmızı kalır.
-2. **İki lint kuralı eklendi** (senin kararın; `67dc506`). Test dosyaları tür zorlama yasağının dışında bırakıldı (5. bölüm madde 7); kapsama alınsın mı, ön yüz kararlarıyla birlikte söylersin.
+2. **Beş lint kuralı eklendi** (senin kararların; `67dc506`, `5af967c`); beşi de yeşil.
 3. **Süre sınırı 10 saniye olarak teyit edildi.**
+4. **"Başka bir şey kastettim".** 2026-11-28'deki soruda bu seçeneği de işaretledin ama ne olduğunu yazmadın; hangi kuralı ya da işi kastettiğini söylemen gerek.
 
 **B. Arka yüz: kararını bekleyenler**
 
@@ -166,6 +177,7 @@ On karar (KR-004, KR-006, KR-008 … KR-014, KR-017) ve beş tasarım (TS-001 �
 - GV-179: kapanmayan `/*` dosyanın sonuna kadar siliniyor; geçerli kodda ancak okuma artığından doğar (düzenli ifadedeki `/[/*]/` gibi).
 - GV-177: süre sınırı gövde okumasında dolarsa sonucun durumu 0 değil cevabın durumudur; düzende aynı ayrım üç yerde soruluyor.
 - GV-178: bağlantı sınıf dizgisi üçüncü kez kopyalandı; hata sınırları tarayıcıda gözle denenmedi ve `next build` koşturulmadı.
+- GV-180: teşhis sayfasının testinde hata çıktısını susturan izleyici test bitince geri alınmıyor (sonraki yedi testte de susuyor); yeni satırlar depo biçiminde (prettier) değil; işçi bir satırı düzenleme aracı yerine komutla yazdığını bildirdi.
 - Önceki rapordan duranlar: kancadaki üç atlatma, görev oturumunda python ile dosya yazma, dört kuralın mekanik sürümü, KR-017 ile KU-022'nin kabulü, yerel `main`'in geride olması.
 
 ## 10. PR'lar
@@ -187,3 +199,5 @@ Hepsi 2026-11-27; saatler commit'lerden ve görevlerin koşu geçmişinden.
 - Sonra — EP-015 ve dört görev kartı yazıldı; yürütme başladı. GV-175 ve GV-177 alındı; GV-176 incelemede kaldı; GV-178 alındı. KU-011'in ölçümü güncellendi (`01b26fa`).
 - Sonra — GV-176 iki kez daha koştu ve kaldı; yerine GV-179 açıldı, koştu, incelendi ve alındı; GV-176 atıldı.
 - 20:57 — Birleşmiş dalda değişen test dosyaları ve yapı denetimi koşturuldu; bu rapor yazıldı.
+- Sonra — Üç soru cevaplandı; iki lint kuralı eklendi (`67dc506`); dal gönderildi, PR #21 açıldı ve kapının beş işi geçti.
+- 2026-11-28 — "lint kurallarını ekle". Üç kural daha eklendi (`5af967c`): ön yüz lint'i üç yerde kırmızıya döndü. GV-180 koştu, incelendi ve alındı; lint iki projede de yeşil. Rapor güncellendi ve dal yeniden gönderildi.
