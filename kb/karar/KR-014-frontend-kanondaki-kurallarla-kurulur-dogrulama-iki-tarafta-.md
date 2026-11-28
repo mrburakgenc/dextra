@@ -100,3 +100,6 @@ Seçim 10'un üç kuralı lint'tedir ve DN-003 ile push kapısında ve sunucu ta
 - Ekranın geçirdiği ama sunucu şemasına uymayan istek reddedilir.
 - Tarayıcının kalıcı deposuna form verisi yazan kod lint'te hata verir.
 - Tarihi ya da parayı yardımcı dışında biçimleyen kod lint'te hata verir.
+
+## Açık uçlar
+- AU-1: Canlı öncesi: hata izleme aracı, isteklerin iz kimliğiyle izlenmesi ve paket boyu bütçesi kurulacak (Seçim 9); hangi araç ve hangi bütçe?

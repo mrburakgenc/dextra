@@ -220,3 +220,7 @@ Denetim kimliği ve ölçüm tarihi henüz yok; kod yazılmadı.
 - Kişisiz iş (zamanlanmış iş, olay tüketicisi) belirteç ve oturum kullanmaz; sistem aktörüyle çalışır (KR-010 Seçim 25).
 - Kimlik gerektirmeyen uçlar (sağlık denetimi, dış sistemden gelen çağrı) KR-007'deki istisna yolunu izler.
 - Bunların dışındaki sapma için yol tanımlanmadı; kullanıcıya sorulacak.
+
+## Açık uçlar
+- AU-1: Canlı öncesi: döndürmeden sonraki 10 saniyede eski yenileme belirteci güncel çifti alıyor; pencerede yalnız erişim belirteci mi verilsin, pencere kalksın mı, bugünkü gibi mi kalsın? (2026-11-27 denetimi, rapor 9. bölüm B madde 5; kullanıcı 2026-11-28: canlı öncesi listesine)
+- AU-2: Canlı öncesi: istemci adresi imzası yalnız adresi, tarayıcıyı ve zamanı bağlıyor (yöntem ve yol yok; pencere 60 saniye); kapsam genişletilsin mi? (2026-11-27 denetimi, rapor 9. bölüm B madde 6; kullanıcı 2026-11-28: canlı öncesi listesine)
