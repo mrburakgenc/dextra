@@ -40,20 +40,22 @@ frontend/
     (panel)/layout.tsx              oturum ister; yetki kurallarını yükler; menü
     (panel)/page.tsx                karşılama
     (panel)/kullanicilar/           yönetim ekranları (backend'deki yönetim işlerini izler)
-  src/features/kimlik/              ekran parçaları, Zod şemaları, Server Action'lar, backend çağrıları
+  src/features/kimlik/              kökte dosya durmaz; her konu kendi alt klasöründedir (2026-11-28; GV-183):
+    kullanici/ grup/ rol/ uyelik/ yetenek/ oturum/ parola/ izin/   ekran parçaları, Server Action'lar, backend çağrıları
+    _shared/                        birden çok konunun kullandığı parçalar (Zod şemaları, form durumu, hata eşleme)
   src/shared/
     backend/                        backend'e istek: adres, imza, belirteç başlığı, hata eşleme (yalnız sunucu)
     oturum/                         oturum çerezlerinin okunması, yazılması, silinmesi (yalnız sunucu)
     yetki/                          kuralların ekrana taşınması ve <Can>
     bicim/                          tarih ve para
-    ui/                             düğme, girdi, tablo gibi küçük parçalar
+    ui/                             düğme, girdi ve hata iletisi (genel hata, alan hatası) gibi küçük parçalar
 ```
 - Paketler (sürümler paket kayıt defterinden okundu, 2026-11-24): next 16.4.6, react ve react-dom 19.3.1, zod 4.6.7, tailwindcss 4.3.5, @casl/ability 7.1.3, @casl/react 7.1.0, @testing-library/react 16.3.3, jsdom 31.0.1; vitest ve typescript backend ile aynı ana sürümde tutulur.
 - İlk dilimde kurulmayanlar: TanStack Query ve zustand (TS-001'deki yığın listesinde var; onları gerektiren ilk ekranla gelir) ve Playwright.
-- 2026-11-28 (kullanıcının seçimleri; KR-014 Seçim 4–9): kanondaki dört istemci kitaplığı (TanStack Query, nuqs, zustand, react-hook-form) onu gerektiren ilk ekranla gelir; hata ve sonuç sayfa içinde tek kalıpla gösterilir; `features/<feature>` kökünde dosya durmaz, her konu kendi alt klasöründedir ve atomik tasarım kurulmaz; rota grubu ve sonuç tipi adları Türkçe kalır; parola belirleme bağlantısının taban adresi ortam değişkeninden gelir; hata izleme, iz kimliği ve paket boyu bütçesi canlıya çıkmadan önce kurulur. Bu satır yukarıdaki dosya düzenini (`src/features/kimlik/` kökünde ekran parçaları) ve aşağıdaki ortam değişkeni listesini değiştirir; ikisi de uygulanınca güncellenir.
+- 2026-11-28 (kullanıcının seçimleri; KR-014 Seçim 4–9): kanondaki dört istemci kitaplığı (TanStack Query, nuqs, zustand, react-hook-form) onu gerektiren ilk ekranla gelir; hata ve sonuç sayfa içinde tek kalıpla gösterilir; `features/<feature>` kökünde dosya durmaz, her konu kendi alt klasöründedir ve atomik tasarım kurulmaz; rota grubu ve sonuç tipi adları Türkçe kalır; parola belirleme bağlantısının taban adresi ortam değişkeninden gelir; hata izleme, iz kimliği ve paket boyu bütçesi canlıya çıkmadan önce kurulur. Üçü uygulandı (EP-016: GV-181 tek hata kalıbı, GV-182 bağlantı adresi, GV-183 klasör düzeni); yukarıdaki dosya düzeni ve aşağıdaki ortam değişkeni listesi bugünkü kodu gösterir.
 - 2026-11-27 ve 28'de eklenenler (kod tabanı denetimi; EP-015): arka yüz isteğinde 10 saniyelik süre sınırı (kullanıcı teyidi); sözleşmeye uymayan arka yüz cevabında kontrollü hata; kök, panel ve genel hata sınırı (`error.tsx`, `global-error.tsx`); üretim dışı her ortamda da `Secure` çerez (yalnız geliştirmede kapalı).
 - Çerezler: `dextra_erisim` (erişim belirteci), `dextra_yenileme` (yenileme belirteci), `dextra_cihaz` (cihaz sırrı). Üçü de betiğe kapalıdır (httpOnly), SameSite=Lax ve Path=/ taşır, üretimde Secure'dur. Erişim çerezi belirtecin süresi kadar, öbür ikisi 7 gün yaşar. Yenileme ucu gelene kadar öbür ikisi yalnız saklanır.
-- Ortam değişkenleri: `BACKEND_ADRESI` (örnek: `http://localhost:3001`) ve `ARACI_KATMAN_SIRRI` (backend'deki ile aynı değer; en az 32 karakter). İkisi de yalnız sunucuda okunur; eksikse ilk kullanımda açık bir hata verir. Değerleri depoya yazılmaz.
+- Ortam değişkenleri: `BACKEND_ADRESI` (örnek: `http://localhost:3001`), `ARACI_KATMAN_SIRRI` (backend'deki ile aynı değer; en az 32 karakter) ve `UYGULAMA_ADRESI` (uygulamanın tarayıcıdan görünen kök adresi; parola belirleme bağlantısı bundan kurulur; 2026-11-28, GV-182). Üçü de yalnız sunucuda okunur; eksikse ilk kullanımda açık bir hata verir. Değerleri depoya yazılmaz.
 - İstemci adresi: aracı katman isteğin `x-forwarded-for` başlığının ilk değerini, o yoksa bağlantının adresini kullanır. Açık: üretimde önde hangi vekilin duracağı ve o başlığa ne kadar güvenileceği dağıtım kararıdır.
 - Yetki kuralları: `(panel)` düzeni "yetkilerim" ucunu sunucuda çağırır ve kuralları istemcideki yetki sağlayıcısına verir; kuralların biçimi backend'in o uçtan döndürdüğüdür.
 - Hata eşleme: backend'in `{ kod, ileti, ayrinti }` gövdesi tek yerde okunur; `dogrulama_hatasi` alan hatalarına, `kimlik_gerekli` giriş ekranına dönüşe, öbür kodlar ekrandaki iletiye çevrilir.
