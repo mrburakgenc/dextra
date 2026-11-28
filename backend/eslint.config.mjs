@@ -54,6 +54,8 @@ export default defineConfig(
     },
     rules: {
       'no-console': 'error',
+      // Gevşek eşitlik (== ve !=) yazılmaz; tür dönüşümü gizli kalmasın.
+      eqeqeq: ['error', 'always'],
       // NestJS modülleri gövdesiz, dekoratörlü sınıflardır.
       '@typescript-eslint/no-extraneous-class': [
         'error',
@@ -215,6 +217,12 @@ export default defineConfig(
               disallow: {
                 to: { file: { categories: ['uygulama', 'altyapi'] } },
               },
+            },
+            {
+              // Uygulama katmanı feature'ın altyapı katmanını içe aktarmaz; altyapıya alan
+              // katmanındaki arayüzle ulaşır (KU-008: bağımlılık içe doğru akar).
+              from: { file: { categories: 'uygulama' } },
+              disallow: { to: { file: { categories: 'altyapi' } } },
             },
           ],
         },
