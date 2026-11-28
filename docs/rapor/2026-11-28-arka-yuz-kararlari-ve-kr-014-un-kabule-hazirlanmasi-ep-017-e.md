@@ -23,7 +23,7 @@ Bu rapor PR #22'den sonraki işi kapsar: arka yüz denetiminin bulguları için 
 
 **Önce bakman gerekenler**
 
-- 9. bölüm madde 1: dal ve PR.
+- 9. bölüm madde 1: PR #23'ün birleştirilmesi.
 - 9. bölüm madde 3: KR-014'te sana kalanlar.
 - 5. bölüm: sana sormadan verdiğim kararlar, özellikle KR-014'ün dört bölümünün metni.
 
@@ -131,7 +131,7 @@ Uygulamanın davranışında değişenler (araç değil; bilmen için):
 
 **Senin sözünü bekleyenler**
 
-1. **Dalın gönderilmesi ve PR.** `worktree-arka-yuz-kararlari` yereldedir; `main` yalnız PR ile ve dört kontrol geçince giriyor. Göndermek, PR açmak ve birleştirmek için sözün gerekir.
+1. **PR #23'ün birleştirilmesi.** Dal senin sözünle gönderildi ve PR açıldı (10. bölüm); birleştirme senin kararın. Kontroller kırmızı çıkarsa PR birleştirilemez.
 2. **Kabul ve açık uç kapatma bu oturumdan çalışmıyor** (izin modu soruyu göstermiyor); senin terminalinden ya da izin modu değişince:
    - `python3 harness/h.py acik-uc kapat KR-017 AU-1 --karar "PR ve dört kontrol zorunlu; onay zorunlu değil (2026-11-28)"`
    - `python3 harness/h.py kabul KR-017 KU-022`
@@ -168,7 +168,7 @@ Uygulamanın davranışında değişenler (araç değil; bilmen için):
 ## 10. PR'lar
 
 - PR #22 (ön yüz kararlarının uygulanması, EP-016): senin sözünle birleştirildi (`740a9fc`); beş kontrol yeşildi.
-- Bu dal için PR yok: gönderme ve PR açma senin sözünü bekliyor (9. bölüm madde 1).
+- PR #23 (bu dal): senin sözünle açıldı (https://github.com/mrburakgenc/dextra/pull/23); bu satır yazılırken kontroller koşuyordu, birleştirilmedi.
 
 ## 11. Günlük
 
@@ -186,3 +186,5 @@ Hepsi 2026-11-28.
 10. Beşinci soru: "Derlerken tek yazıma çevir". GV-187 genişletildi, notla yeniden koştu, incelendi, elle alındı.
 11. KR-014'e 13. seçim ve ölçülen sonuçlar işlendi; birleşmiş dalda testler, lint ve tip denetimi koşturuldu.
 12. Bu rapor yazıldı.
+13. Altıncı soru penceresi: dalın gönderilmesi, komut satırı çıktısı, "yetkilerim" yenilemesi (4. bölüm madde 11–13); iki karar taslaklara işlendi.
+14. Dal gönderildi (push kapısı temiz), PR #23 açıldı.
