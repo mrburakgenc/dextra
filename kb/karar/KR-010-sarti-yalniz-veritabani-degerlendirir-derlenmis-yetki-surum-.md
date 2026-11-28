@@ -44,7 +44,7 @@ Yetkinin çalışma anı için yetenek satırları kendi derleyicimizle CASL kur
 - B — Redis'teki kopyasından: veritabanına gidilmez; kopya güncellenemezse silinmiş yetki saklama süresi kadar yaşar. Geçiş saklı veriyi değiştirmez.
 ### Şartı değerlendiren
 - C — Sunucuda yalnız veritabanı, ekranda CASL (seçildi, 2026-11-24): veri kararı tek yerde kalır; ekran düğmeyi sunucuya sormadan gösterir; iki hesabın eşliği testle kanıtlanır. Ayrışırsa düğme yanlış görünür ya da gizlenir, ama veri sızmaz, çünkü son sözü sunucu söyler.
-- A — Yalnız veritabanı (ilk seçimdi, bırakıldı): ekran kayda özel izni sunucudan gelen listeden okur; liste sorgusuna iş başına ek sorgu ister.
+- A — Yalnız veritabanı (ilk seçimdi, bırakıldı): ekran kayda özel izni sunucudan gelen listeden okur; liste sorgusuna iş başına ek sorgu ister. Kazançları (ajanın onu önerirken saydıkları; KR-014 incelemesinin 11. bulgusu üzerine 2026-11-28'de eklendi): yetenek satırları bağımsız kalır, kolonu sınırlı alan ekrana hiç gitmez ve karar tek yerde hesaplanır.
 - B — Sunucuda da veritabanı ve bellek: ayrışırsa yetkili kişi boş kayıt görür ya da kolon sızar.
 ### Motor
 - B — CASL kap olarak, üstünde kendi derleyicimiz (seçildi, 2026-11-24; BADI'deki yapı): yetenek satırlarını kurala derleyen, yer tutucuları çözen ve şartı sorgu koşuluna çeviren katman bu deponundur; kuralları taşıyan ve ekranda soran parça kütüphanedir. Seçilen Prisma sürümüyle uyumu bu depoda denenmedi.
@@ -173,3 +173,6 @@ Denetim kimliği ve ölçüm tarihi henüz yok; kod yazılmadı.
 - Yetki tablosuna elle SQL ile yazıldıysa ilgili sürüm elle artırılır; yordamı yazılacak.
 - Veritabanı yedekten geri yüklenirse Redis'teki yetki kayıtları temizlenir.
 - Feature içinde ham SQL ile okuma gerekiyorsa izinli kimlikler önce yetki kapısından alınır; başka yol tanımlanmadı, kullanıcıya sorulur.
+
+## Açık uçlar
+- AU-1: Ekrana verilen yetki kurallarının (yetkilerim) sözleşmesinde sürüm damgası ve yenileme tetiği yazılı değil: kod bugün kuralları her panel isteğinde yeniden çekiyor ve cevap sürüm taşımıyor. Böyle mi kalsın, yoksa cevap sürüm damgası taşısın ve ekran yalnız sürüm değişince mi çeksin? (KR-014 incelemesinin 5. bulgusu; kuralın biçimi ve sırası TS-008 Ekran bölümünde yazılı)

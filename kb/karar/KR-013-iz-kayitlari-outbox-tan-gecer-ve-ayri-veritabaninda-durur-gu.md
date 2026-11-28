@@ -119,3 +119,6 @@ Denetim kimliği ve ölçüm tarihi henüz yok; kod yazılmadı.
 - Kimlik gerektirmeyen uçlar (örneğin sağlık denetimi) erişim kaydı yazmaz.
 - Sistem aktörünün okumaları ve yazmaları da kayda geçer; istisna değildir (KR-010 Seçim 25).
 - Bunların dışındaki sapma için yol tanımlanmadı; kullanıcıya sorulacak.
+
+## Açık uçlar
+- AU-1: Kurulum ve yasak taraması komutları (backend/src/kurulum.ts, backend/src/yasak-tarama.ts) hata olunca hatanın metnini komut satırına (stderr) yazıyor. Seçim 9 (hata metni günlüğe yazılmaz) komut satırı çıktısını da kapsıyor mu? (EP-017 GV-184 incelemesinin önerisi)
