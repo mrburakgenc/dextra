@@ -40,7 +40,9 @@ A. Kullanıcı planı gördükten sonra yürüttü (2026-11-27, "yürüt") ve i�
 - Ortak parça: `.github/workflows/kapi.yml`, `.github/workflows/ozet.yml`, `python3 harness/h.py ozet` ve iş akışlarını metin olarak sınayan `harness/test/test_is_akisi.py` (GV-170, GV-171).
 
 ## Doğrulama
-`harness/test/test_is_akisi.py` iş akışı dosyalarını sınar (13 test; 2026-11-27'de geçti). İş akışlarının GitHub'daki ilk gerçek koşusu bu karar yazılırken henüz görülmedi; görülünce tarihi ve sonucu rapora yazılır.
+`harness/test/test_is_akisi.py` iş akışı dosyalarını sınar (13 test; 2026-11-27'de geçti). İş akışları GitHub'da koştu: kapı ilk kez PR #20'de (2026-11-27; ilk koşuda yalnız geliştirme kipinde geçen bir araç testini yakaladı, düzeltmeden sonra dört iş geçti), özet yorumu ilk kez PR #21'de (kabule geçen düğüm yok; değişen kapı dosyalarını adıyla saydı). Kapı ayrıca ana dalı kırmızı yapan kırılgan bir e2e sayımını gösterdi (EP-015, GV-175 ile düzeldi).
+
+2026-11-28 ölçümleri (`gh api` ile): depoda kullanıcıdan başka ortak çalışan, bekleyen davet ve dağıtım anahtarı yok; PR açma yalnız ortak çalışanlara açık (`pull_request_creation_policy: collaborators_only`); iş akışı belirtecinin varsayılan yetkisi salt okuma ve Actions PR açıp onaylayamıyor; `main` için kural kümesi kuruldu (28301662: PR zorunlu, dört kontrol zorunlu, doğrudan ve zorla itme kapalı, atlayabilen yok). Açık uç 1'in cevabı kullanıcının seçimidir ("PR ve dört kontrol zorunlu"); açık uç ancak kullanıcının onayıyla kapatılır ve bu oturum kapatma komutunu çalıştıramadı (izin modu soru göstermiyor).
 
 ## Varsayımlar
 - Varsayım (2026-11-27, ölçülmedi): herkese açık depoda GitHub'ın barındırdığı koşucular ücretsizdir.

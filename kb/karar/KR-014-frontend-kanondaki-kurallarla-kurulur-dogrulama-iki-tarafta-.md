@@ -9,7 +9,9 @@ tip: mimari
 tarih: 2026-11-24
 baglam: TS-001
 ---
-Web arayüzü için kanonun frontend kuralları alınır ve üç yerde sapılır: doğrulama iki tarafta ayrı dosyalarda ama ikisinde de Zod ile yazılır, form taslağı tarayıcıda saklanmaz ve tarih ile para biçimi tek yardımcıda sabittir; iki tarafın kuralı aynı dilde olduğu için ayrışma kolay görülür, karşılığında backend kanondaki doğrulama aracından ayrılır ve yarıda kalan form baştan doldurulur.
+Web arayüzü için kanonun frontend kuralları alınır ve adıyla sayılan yerlerde sapılır: doğrulama iki tarafta ayrı dosyalarda ama ikisinde de Zod ile yazılır, form taslağı tarayıcıda saklanmaz, tarih ile para biçimi tek yardımcıda sabittir, kanondaki istemci kitaplıkları ancak onları gerektiren ekranla kurulur, hata sayfa içinde tek kalıpla gösterilir ve adlar Türkçedir; iki tarafın kuralı aynı dilde olur ve tarayıcıya az kod gider, karşılığında backend kanondaki doğrulama aracından ayrılır, yarıda kalan form baştan doldurulur ve anlık alan doğrulaması ile bildirim yoktur.
+
+> 2026-11-28 notu: bu taslak yazıldığında web dilimi yoktu; bugün vardır (19 sayfa, 12 form) ve 2026-11-27 kod tabanı denetimi kodu bu taslağa ve kanona karşı okudu. Seçim 4–10 o denetimin gündeminden kullanıcının verdiği cevaplardır. "Kabulden önce kapanması gerekenler" tablosundaki açık bulgular bu notla kapanmış sayılmaz.
 
 > Bu taslak kullanıcının 2026-11-24 seçimlerinden derlendi; metni ajan yazdı. Kanonun frontend belgesinin (`kb/_gelen/IRON_RULES_FRONTEND.md`) yalnız kural listesi (satır 5–81) ve üç bölümü (9b, FE-FORM-06, 13) okundu; öbür bölümler kurala çevrilirken okunacak. Ağırlık çift yönlüdür. Bağımsız inceleme yapılmadı; web dilimi henüz kurulmadı ve kod yoktur.
 
@@ -40,7 +42,16 @@ Kullanıcı seçimleri (2026-11-24):
 2. Form taslağı tarayıcıda saklanmaz; ihtiyaç duyan proje ekler. Ajan bunu kendiliğinden almadı, sordu.
 3. Tarih Türkçe ve İstanbul saatiyle, para Türk lirası olarak ve kuruş cinsinden tam sayıdan gösterilir; ekranlar kendi başına biçimlemez, ortak koddaki tek yardımcıyı çağırır.
 
-Kanondan olduğu gibi alınacaklar (satırları kurala çevrilirken okunacak): derleyici ve React sıkılık kuralları; sunucu ve istemci sınırı ile Server Action kuralları; durum yönetimi; form kuralları (taslak hariç); erişilebilirlik; performans; dosya düzeni ve Atomic Design; hook kuralları; yetkinin `<Can>` ile sorulması; iz kimliğinin taşınması; yönlendirme grupları.
+Kullanıcı seçimleri (2026-11-28; kod tabanı denetiminden sonra, soru penceresi; denetimin dökümü `docs/rapor/2026-11-27-kod-tabani-denetimi-ve-karar-gerektirmeyen-duzeltmeler-ep-01.md` 9. bölüm D):
+4. Kanondaki dört istemci kitaplığı (TanStack Query, nuqs, zustand, react-hook-form) şimdi kurulmaz; her biri onu gerektiren ilk ekranla gelir (cevap: "Gerektiren ilk ekranla"). Bugünkü kalıp sürer: veri sunucu bileşeninde okunur, değiştiren iş Server Action'dır, adres durumu `searchParams` ve Zod ile okunur, doğrulama sunucudadır (ölçüm, 2026-11-28: 19 sayfa, 12 form, 7 Server Action dosyası). Kanondan sapmadır (STATE-01, STATE-02, STATE-04, FORM-02, SA-04). Reddedilenler: yalnız form kitaplığını şimdi kurmak (12 formun çevirisi; formlar betik ister); dördünü de şimdi kurup ekranları çevirmek (ölçülmüş ihtiyaç yok).
+5. Hata ve sonuç sayfanın içinde, tek kalıpla gösterilir (cevap: "Sayfa içi tek kalıp"): genel hata ve alan hatası için tek bileşen seti vardır; bildirim (toast) kitaplığı kurulmaz. Kanondan sapmadır (FTS-04'ün bildirim yarısı, FE-LOG-01'in ilk kanalı). Reddedilenler: tek kalıba ek olarak bildirim kitaplığı; bugünkü üç kalıbın kalması.
+6. Bir feature'ın her konusu kendi alt klasöründedir; feature kökünde dosya durmaz (cevap: "Hepsi alt klasöre"). Atomik tasarım katmanları (atoms, molecules, organisms) kurulmaz. Kanondan sapmadır (FILE-02). Reddedilenler: taşımayla birlikte atomik tasarım (ortak arayüz klasöründe 3 dosya var); bugünkü karışık düzen.
+7. Adlar Türkçe kalır (cevap: "Bugünkü adlar kalsın"): rota grupları `(acik)` ve `(panel)`, Server Action sonucu `FormDurumu`, klasör ve dosya adları. Kanondan sapmadır (FE-ROUTE-01, SA-02). Reddedilen: kanondaki adlara çevirmek.
+8. Parola belirleme bağlantısının başındaki adres bir ortam değişkeninden gelir (cevap: "Ortam değişkeninden"); isteğin Origin başlığından kurulmaz. Reddedilen: Origin başlığının kalması.
+9. Hata izleme aracı, isteklerin iz kimliğiyle izlenmesi ve paket boyu bütçesi canlıya çıkmadan önce kurulur, şimdi değil (cevap: "Canlıya çıkmadan önce, şimdi değil"). Kanondan ertelemedir (FE-LOG-01'in üçüncü kanalı, TRACE-01, TRACE-02, FE-PERF-09). Reddedilenler: iz kimliğini şimdi kurmak; üçünü de şimdi kurmak.
+10. Üç yazım kuralı lint ile zorlanır (2026-11-27 ve 2026-11-28; `frontend/eslint.config.mjs`): tür zorlama yasaktır (`as const` serbest; test dosyaları dahil), listede sıra numarası anahtar yapılmaz, gevşek eşitlik yazılmaz.
+
+Kanondan olduğu gibi alınacaklar (satırları kurala çevrilirken okunacak): derleyici ve React sıkılık kuralları; sunucu ve istemci sınırı ile Server Action kuralları (sonuç tipinin adı hariç; Seçim 7); form kuralları (taslak ve form kitaplığı hariç; Seçim 2 ve 4); erişilebilirlik; performans (bütçe hariç; Seçim 9); dikey dilim dosya düzeni (atomik tasarım hariç; Seçim 6); hook kuralları; yetkinin `<Can>` ile sorulması.
 
 Açık:
 - Seçim 1'in sonucu (ajan): backend'de doğrulama komut sınıfının üstündeki dekoratörlerden Zod şemasına geçer; kanondaki "komut sınıfı isteğin biçimidir" kuralının (TS-001 "Kanon harmanı" Ç3, kullanıcı teyidi 2026-11-24) yeni hâli yazılmadı ve isteği yapanın kimliğinin komuta nasıl girdiği (KU-013) buna bağlıdır.
@@ -77,7 +88,14 @@ Bağımsız inceleme (2026-11-24; çok oturumlu iş akışı, salt okuma): bu ka
 - Ortak parça: frontend'in ortak kodunda biçim yardımcıları ve yetki bileşeni; adları ve sınırları tasarlanmadı.
 
 ## Doğrulama
-Denetim kimliği ve ölçüm tarihi henüz yok; kod yazılmadı.
+Seçim 10'un üç kuralı lint'tedir ve DN-003 ile push kapısında ve sunucu tarafı kapıda koşar (2026-11-28: ön yüz lint'i 0 uyarı). Seçim 3 için lint yasağı vardır (`no-restricted-properties`; biçimleme yalnız `src/shared/bicim` içinde). Öbür seçimlerin denetim kimliği yoktur; 2026-11-27 denetimi kodu okuyarak baktı (rapor 9. bölüm D ve "Kanon kurallarının dökümü").
+
+### Ajan kararları
+- AK-1 Parola belirleme kodu adres sorgusunda taşınmaya devam eder: kod tek kullanımlıktır, 24 saat yaşar ve veritabanında yalnız özeti durur (2026-11-27 denetiminin okuması: `parola-belirle.handler.ts`); adresin sunucu günlüğünde ve tarayıcı geçmişinde kalması kabul edilen risktir. Alternatif kodu form gövdesiyle taşımaktı; bağlantıya tıklayan kişinin ilk isteği yine adresle gelir.
+- AK-2 `/oturum-bitti` yolu çerezleri GET ile silmeye devam eder: sunucu bileşeni çerez silemez, bu yüzden arka yüz 401 döndüğünde kişi bu yola yönlendirilir. Başka bir sitenin kişiyi bu adrese götürmesi yalnız çıkış yaptırır; veri okumaz, değiştirmez.
+- AK-3 Teşhis ve kullanıcı ayrıntısı sayfaları arka yüz isteğini `<Can>` denetiminden önce yapmaya devam eder: yetkisiz kişide veri çizilmez ve tarayıcıya gitmez, arka yüz isteği reddeder. Alternatif, sayfanın yetki kurallarını sunucuda bir kez daha okumasıydı.
+- AK-4 Yetenek yenileme formunda `yasakla` denetimi tür düzeyinde kalır (kayıt örneğiyle sorulmaz): yasak ve öncelik yazımı arka yüzde bugün tümden kapalıdır (TS-008 kapanan AU-17); yazım açılırken yeniden bakılır.
+- AK-5 Seçim 8'deki ortam değişkeninin adı ve eksikken davranışı uygulamada belirlenir: adı `UYGULAMA_ADRESI`, eksikse ya da geçerli bir http(s) adresi değilse bağlantı üretilmez ve açık bir hata verilir (`BACKEND_ADRESI` ile aynı kalıp).
 Öneri (ajan). Birim: çağrı ve dosya.
 - Ekranın geçirdiği ama sunucu şemasına uymayan istek reddedilir.
 - Tarayıcının kalıcı deposuna form verisi yazan kod lint'te hata verir.
