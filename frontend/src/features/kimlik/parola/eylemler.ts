@@ -48,6 +48,10 @@ export async function parolaBelirle(
     if (sonuc.hata.kod === 'ulasilamadi') {
       return genelHata(ULASILAMIYOR);
     }
+    // Sınır reddi (429) kendi iletisiyle gösterilir; süre hata eşlemesinde kurulur.
+    if (sonuc.hata.durum === 429) {
+      return genelHata(sonuc.hata.ileti);
+    }
     const parolaHatasi = alanHatalari(sonuc.hata)['parola'];
     if (parolaHatasi !== undefined) {
       return { genelHata: null, alanHatalari: { parola: parolaHatasi } };

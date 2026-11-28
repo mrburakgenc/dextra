@@ -42,11 +42,22 @@ function surenIstekCerezi(cevap: NextResponse): string | null {
   return cevap.headers.get('x-middleware-request-cookie');
 }
 
-// İstek değişmeden sürer: çatıya "devam" der, çerez yazmaz, süren isteği değiştirmez.
-function degismedenSurer(cevap: NextResponse): void {
+// İstek değişmeden sürer: çatıya "devam" der, çerez yazmaz; süren isteğe yalnız içerik güvenliği
+// politikası eklenir (çatı tek kullanımlık değeri oradan okur), gelen başlıklar ve çerez aynı kalır.
+// once: proxy() çağrısından ÖNCE alınmış gelen başlıkların kopyası; ara katman istek nesnesinin
+// çerezini değiştirebildiği için beklenen değer aynı nesneden okunmaz.
+function degismedenSurer(cevap: NextResponse, once: Headers): void {
   expect(cevap.headers.get('x-middleware-next')).toBe('1');
   expect(cevap.headers.get('set-cookie')).toBeNull();
-  expect(cevap.headers.get('x-middleware-override-headers')).toBeNull();
+  const gelen = [...once.keys()];
+  const suren = (cevap.headers.get('x-middleware-override-headers') ?? '').split(',');
+  expect(suren.sort()).toEqual([...gelen, 'content-security-policy'].sort());
+  for (const ad of gelen) {
+    expect(cevap.headers.get(`x-middleware-request-${ad}`)).toBe(once.get(ad));
+  }
+  expect(cevap.headers.get('x-middleware-request-content-security-policy')).toBe(
+    cevap.headers.get('content-security-policy'),
+  );
 }
 
 beforeEach(() => {
@@ -201,24 +212,159 @@ describe('ara katman: oturumun sessiz yenilenmesi', () => {
   ])('%s: çerezler değişmez ve istek sürer', async (_ad, kur) => {
     kur();
 
-    const cevap = await proxy(panelIstegi(UC_CEREZ));
+    const istek = panelIstegi(UC_CEREZ);
+    const once = new Headers(istek.headers);
+    const cevap = await proxy(istek);
 
     expect(sahteFetch).toHaveBeenCalledTimes(1);
-    degismedenSurer(cevap);
+    degismedenSurer(cevap, once);
   });
 
   it("erişim çerezi varsa backend'e yenileme isteği gitmez", async () => {
-    const cevap = await proxy(panelIstegi(`dextra_erisim=erisim; ${UC_CEREZ}`));
+    const istek = panelIstegi(`dextra_erisim=erisim; ${UC_CEREZ}`);
+    const once = new Headers(istek.headers);
+    const cevap = await proxy(istek);
 
     expect(sahteFetch).not.toHaveBeenCalled();
-    degismedenSurer(cevap);
+    degismedenSurer(cevap, once);
   });
 
   it('üç çerez de yoksa backend çağrılmaz ve istek değişmeden sürer', async () => {
-    const cevap = await proxy(panelIstegi(null));
+    const istek = panelIstegi(null);
+    const once = new Headers(istek.headers);
+    const cevap = await proxy(istek);
 
     expect(sahteFetch).not.toHaveBeenCalled();
-    degismedenSurer(cevap);
+    degismedenSurer(cevap, once);
+  });
+
+  it.each(['/giris', '/giris/', '/parola-belirle?kod=abc'])(
+    "açık sayfada (%s) yenileme ve cihaz çerezi olsa da backend'e yenileme isteği gitmez",
+    async (yol) => {
+      const istek = sayfaIstegi(yol, UC_CEREZ);
+      const once = new Headers(istek.headers);
+      const cevap = await proxy(istek);
+
+      expect(sahteFetch).not.toHaveBeenCalled();
+      degismedenSurer(cevap, once);
+    },
+  );
+});
+
+// Tarayıcıya giden sayfa cevabının güvenlik başlıkları (TS-010 Yapı 14).
+function sayfaIstegi(yol: string, cerez: string | null): NextRequest {
+  const basliklar = new Headers({ 'user-agent': TARAYICI });
+  if (cerez !== null) {
+    basliklar.set('cookie', cerez);
+  }
+  return new NextRequest(`http://localhost:3100${yol}`, { headers: basliklar });
+}
+
+// İçerik güvenliği politikasının yönergeleri: ad -> kaynaklar.
+function yonergeler(cevap: NextResponse): Map<string, string[]> {
+  const politika = cevap.headers.get('content-security-policy') ?? '';
+  return new Map(
+    politika
+      .split(';')
+      .map((y) => y.trim().split(/\s+/))
+      .filter((y) => y[0] !== undefined && y[0] !== '')
+      .map(([ad = '', ...kaynaklar]) => [ad, kaynaklar]),
+  );
+}
+
+function tekKullanimlikDeger(cevap: NextResponse): string {
+  const kaynak = (yonergeler(cevap).get('script-src') ?? []).find((k) =>
+    k.startsWith("'nonce-"),
+  );
+  const eslesme = /^'nonce-([A-Za-z0-9+/]+={0,2})'$/.exec(kaynak ?? '');
+  if (eslesme?.[1] === undefined) {
+    throw new Error(`script-src tek kullanımlık değer taşımıyor: ${String(kaynak)}`);
+  }
+  return eslesme[1];
+}
+
+function besBasligiTasir(cevap: NextResponse, uretim: boolean): void {
+  const politika = yonergeler(cevap);
+  const betik = politika.get('script-src') ?? [];
+  expect(betik).toContain(`'nonce-${tekKullanimlikDeger(cevap)}'`);
+  expect(betik).not.toContain("'unsafe-inline'");
+  expect(politika.get('frame-ancestors')).toEqual(["'none'"]);
+  expect(politika.get('object-src')).toEqual(["'none'"]);
+  expect(cevap.headers.get('x-frame-options')).toBe('DENY');
+  expect(cevap.headers.get('x-content-type-options')).toBe('nosniff');
+  expect(cevap.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  if (uretim) {
+    expect(betik).not.toContain("'unsafe-eval'");
+    expect(politika.get('style-src') ?? []).not.toContain("'unsafe-inline'");
+    expect(cevap.headers.get('strict-transport-security')).toMatch(
+      /^max-age=\d{8,}; includeSubDomains$/,
+    );
+  } else {
+    expect(cevap.headers.get('strict-transport-security')).toBeNull();
+  }
+}
+
+describe('ara katman: güvenlik başlıkları', () => {
+  it.each(['/', '/kullanicilar', '/giris', '/parola-belirle?kod=abc'])(
+    'üretim kipinde sayfa cevabı (%s) beş başlığı taşır; HSTS vardır',
+    async (yol) => {
+      vi.stubEnv('NODE_ENV', 'production');
+
+      besBasligiTasir(await proxy(sayfaIstegi(yol, null)), true);
+    },
+  );
+
+  it('geliştirme kipinde HSTS gönderilmez; betikte unsafe-inline yine yoktur', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+
+    besBasligiTasir(await proxy(sayfaIstegi('/kullanicilar', null)), false);
+  });
+
+  it('tek kullanımlık değer her istekte yenidir, en az 128 bittir ve süren isteğe gider', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+
+    const birinci = await proxy(sayfaIstegi('/giris', null));
+    const ikinci = await proxy(sayfaIstegi('/giris', null));
+
+    const degerler = [tekKullanimlikDeger(birinci), tekKullanimlikDeger(ikinci)];
+    expect(degerler[0]).not.toBe(degerler[1]);
+    for (const deger of degerler) {
+      expect(Buffer.from(deger, 'base64').length).toBeGreaterThanOrEqual(16);
+    }
+    // Çatı değeri süren isteğin politika başlığından okuyup kendi betiklerine koyar.
+    expect(birinci.headers.get('x-middleware-request-content-security-policy')).toBe(
+      birinci.headers.get('content-security-policy'),
+    );
+  });
+
+  it('yenilenemeyen oturumun girişe yönlendirmesi de başlıkları taşır', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    sahteFetch.mockResolvedValue(
+      jsonCevap({ kod: 'kimlik_gerekli', ileti: 'x', ayrinti: null }, 401),
+    );
+
+    const cevap = await proxy(panelIstegi(UC_CEREZ));
+
+    expect(cevap.status).toBe(307);
+    besBasligiTasir(cevap, true);
+  });
+
+  it('yenilenen oturumun cevabı başlıkları taşır; süren istek yeni çerezle politikayı taşır', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    sahteFetch.mockResolvedValue(
+      jsonCevap(
+        { erisimBelirteci: 'yeni-erisim', yenilemeBelirteci: 'yeni-yenileme' },
+        200,
+      ),
+    );
+
+    const cevap = await proxy(panelIstegi(UC_CEREZ));
+
+    besBasligiTasir(cevap, true);
+    expect(surenIstekCerezi(cevap)).toContain('dextra_erisim=yeni-erisim');
+    expect(cevap.headers.get('x-middleware-request-content-security-policy')).toBe(
+      cevap.headers.get('content-security-policy'),
+    );
   });
 });
 
@@ -235,18 +381,22 @@ describe('ara katmanın eşleme kuralı', () => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
   });
 
+  // Açık sayfalar da güvenlik başlıklarını alır (TS-010 Yapı 14); oturum orada yenilenmez.
+  it.each(['/giris', '/giris/', '/parola-belirle', '/parola-belirle?kod=abc'])(
+    'açık sayfada (%s) çalışır',
+    (url) => {
+      expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+    },
+  );
+
   it.each([
-    '/giris',
-    '/giris/',
-    '/parola-belirle',
-    '/parola-belirle?kod=abc',
     '/oturum-bitti',
     '/_next/static/chunks/main.js',
     '/_next/image?url=%2Flogo.png&w=64&q=75',
     '/favicon.ico',
     '/robots.txt',
   ])(
-    'açık sayfa, /oturum-bitti, çatının iç yolu ya da durağan dosyada (%s) çalışmaz',
+    '/oturum-bitti, çatının iç yolu ya da durağan dosyada (%s) çalışmaz',
     (url) => {
       expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
     },
