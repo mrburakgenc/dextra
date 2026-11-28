@@ -13,6 +13,11 @@ import {
   type KimlikOrtami,
   kimlikOrtamiKur,
 } from './kimlik-yardimci.js';
+import {
+  asilHatayiSina,
+  gunlukHatalari,
+  sifirlamaKapaliyken,
+} from './yardimci/deneme-siniri.js';
 
 const PAROLA = 'deneme sinirinin dogru parola cümlesi';
 const YANLIS = 'deneme sinirinin yanlis parola cümlesi';
@@ -238,10 +243,31 @@ describe('g) yarış', () => {
   });
 });
 
+// GV-198 (TS-010 AK-14): sır doğru çıktıktan sonra sıfırlama hata verirse istek reddedilmez.
+describe('i) başarıdan sonraki sıfırlama hata verince', () => {
+  it('parola doğruysa giriş 200 ve belirteçleri döner; hatanın sınıfı günlüğe yazılır', async () => {
+    await kisiAc('esik-i');
+    await yanlisDene('esik-i', '198.51.100.91', 2);
+    const hatalar = gunlukHatalari();
+
+    const cevap = await sifirlamaKapaliyken(ortam.db, () =>
+      giris('esik-i', PAROLA, '198.51.100.91'),
+    );
+
+    expect(cevap.status).toBe(200);
+    expect(cevap.body).toMatchObject({
+      erisimBelirteci: expect.any(String) as unknown,
+      yenilemeBelirteci: expect.any(String) as unknown,
+    });
+    asilHatayiSina(hatalar(), ['esik-i', '198.51.100.91']);
+  });
+});
+
 describe('h) sayaç deposu hata verince', () => {
   it('parola sınanmaz ve istek yeniden_dene ile reddedilir', async () => {
     await kisiAc('esik-h');
     const dogrula = vi.spyOn(ortam.app.get(ParolaOzetleyici), 'dogrula');
+    const hatalar = gunlukHatalari();
 
     // Sayaç tablosu geçici olarak adını değiştirir: depo her sorguda hata verir.
     await ortam.db.query(
@@ -259,6 +285,8 @@ describe('h) sayaç deposu hata verince', () => {
         },
       });
       expect(dogrula).not.toHaveBeenCalled();
+      // GV-198 (TS-010 AK-14): asıl hatanın sınıfı günlüğe yazılır; metni, kullanıcı adı ve adres yazılmaz.
+      asilHatayiSina(hatalar(), ['esik-h', '198.51.100.81']);
     } finally {
       await ortam.db.query(
         'alter table deneme_sayaci_kapali rename to deneme_sayaci',

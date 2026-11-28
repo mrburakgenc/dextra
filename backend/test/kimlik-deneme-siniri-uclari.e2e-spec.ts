@@ -30,6 +30,11 @@ import {
   type KimlikOrtami,
   kimlikOrtamiKur,
 } from './kimlik-yardimci.js';
+import {
+  asilHatayiSina,
+  gunlukHatalari,
+  sifirlamaKapaliyken,
+} from './yardimci/deneme-siniri.js';
 
 const PAROLA = 'deneme sinirinin dogru parola cümlesi';
 const YANLIS = 'deneme sinirinin yanlis parola cümlesi';
@@ -252,9 +257,13 @@ describe('a) yenile', () => {
       'update oturum set kapatilma_zamani = null, kapatilma_nedeni = null where id = $1',
       [a.oturumId],
     );
+    // Belirteç oturumla, kişi kilidi alınmış işlemde sınanır (GV-198): kilit alınmadıysa sınanmamıştır.
+    const kilit = vi.spyOn(ortam.app.get(KisiKilidi), 'kilitle');
     const cevap = await yenile(a.yenilemeBelirteci, a.cihazSirri, adres);
 
     reddiSina(cevap);
+    expect(kilit).not.toHaveBeenCalled();
+    kilit.mockRestore();
     retler['yenile'] = cevap;
     const { rows } = await ortam.db.query<{ nesil: number }>(
       'select nesil from oturum_sirri where oturum_id = $1',
@@ -271,6 +280,64 @@ describe('a) yenile', () => {
     expect(
       (await yenile(a.yenilemeBelirteci, a.cihazSirri, adres)).status,
     ).toBe(200);
+  });
+
+  it('başarılı yenileme çiftin sayacını sıfırlar: 4 başarısız, 1 başarılı, sonra 5 başarısız denemede ret yoktur, 6. deneme 429 alır', async () => {
+    await kisiAc('sinir-yenile-d');
+    const adres = '192.0.2.14';
+    const a = await girisYap('sinir-yenile-d', adres);
+    const oturumuAc = (): Promise<unknown> =>
+      ortam.db.query(
+        'update oturum set kapatilma_zamani = null, kapatilma_nedeni = null where id = $1',
+        [a.oturumId],
+      );
+
+    await basarisizDene(
+      4,
+      () => yenile(a.yenilemeBelirteci, 'yanlis-cihaz-sirri', adres),
+      401,
+      YENILEME_RETTI,
+    );
+    await oturumuAc();
+    const basari = await yenile(a.yenilemeBelirteci, a.cihazSirri, adres);
+    expect(basari.status).toBe(200);
+    const { yenilemeBelirteci } = basari.body as { yenilemeBelirteci: string };
+
+    await basarisizDene(
+      5,
+      () => yenile(yenilemeBelirteci, 'yanlis-cihaz-sirri', adres),
+      401,
+      YENILEME_RETTI,
+    );
+    await oturumuAc();
+    reddiSina(await yenile(yenilemeBelirteci, a.cihazSirri, adres));
+  });
+
+  // GV-198 (TS-010 AK-13): ön yüz eşzamanlı yenilemeyi kilitsiz yapar ve pencere içi tekrara güvenir;
+  // yenilemede hak önceden ayrılmaz, başarı ve pencere içi tekrar sayacı artırmaz.
+  it('aynı geçerli belirteç ve aynı adresle eşzamanlı 12 yenilemenin hiçbiri 429 almaz: hepsi 200 ve aynı yenileme belirtecini taşır, oturum bir kez döner', async () => {
+    await kisiAc('sinir-yenile-c');
+    const adres = '192.0.2.13';
+    const a = await girisYap('sinir-yenile-c', adres);
+
+    const cevaplar = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        yenile(a.yenilemeBelirteci, a.cihazSirri, adres),
+      ),
+    );
+
+    expect(cevaplar.map((c) => c.status)).toEqual(Array(12).fill(200));
+    const belirtecler = new Set(
+      cevaplar.map(
+        (c) => (c.body as { yenilemeBelirteci: string }).yenilemeBelirteci,
+      ),
+    );
+    expect(belirtecler.size).toBe(1);
+    const { rows } = await ortam.db.query<{ nesil: number }>(
+      'select nesil from oturum_sirri where oturum_id = $1',
+      [a.oturumId],
+    );
+    expect(rows[0]?.nesil).toBe(2);
   });
 
   it('imzası bozuk belirteçle yapılan denemeler sayaca girmez (sayaç tablosunda satır oluşmaz) ve var olan başarısızlık cevabını alır', async () => {
@@ -370,6 +437,7 @@ describe('c) degistir', () => {
     const adres = '192.0.2.31';
     const a = await girisYap('sinir-degistir-a', adres);
     const once = await parolaOzeti(kisi);
+    const dogrula = vi.spyOn(ortam.app.get(ParolaOzetleyici), 'dogrula');
 
     await basarisizDene(
       5,
@@ -377,9 +445,12 @@ describe('c) degistir', () => {
       400,
       ESKI_PAROLA_YANLIS,
     );
+    expect(dogrula).toHaveBeenCalledTimes(5);
     const cevap = await degistir(a.erisimBelirteci, adres, PAROLA);
 
     reddiSina(cevap);
+    expect(dogrula).toHaveBeenCalledTimes(5);
+    dogrula.mockRestore();
     retler['degistir'] = cevap;
     expect(await parolaOzeti(kisi)).toBe(once);
   });
@@ -407,6 +478,29 @@ describe('c) degistir', () => {
       400,
       ESKI_PAROLA_YANLIS,
     );
+  });
+});
+
+// GV-198 (TS-010 AK-14): sır doğru çıktıktan sonra sıfırlama hata verirse istek reddedilmez.
+describe('c2) degistir: başarıdan sonraki sıfırlama hata verince', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('eski parola doğruysa 204 döner ve parola değişir; hatanın sınıfı günlüğe yazılır', async () => {
+    const kisi = await kisiAc('sinir-degistir-c');
+    const adres = '192.0.2.33';
+    const a = await girisYap('sinir-degistir-c', adres);
+    const once = await parolaOzeti(kisi);
+    const hatalar = gunlukHatalari();
+
+    const cevap = await sifirlamaKapaliyken(ortam.db, () =>
+      degistir(a.erisimBelirteci, adres, PAROLA),
+    );
+
+    expect(cevap.status).toBe(204);
+    expect(await parolaOzeti(kisi)).not.toBe(once);
+    asilHatayiSina(hatalar(), [kisi, adres]);
   });
 });
 

@@ -58,7 +58,10 @@ export class ParolaController {
     if (!adres.gecerli) {
       throw gecersizBaglanti();
     }
-    const anahtar = { hesap: sahibinHesabi('Adres', adres.istemci.adres) };
+    const anahtar = {
+      hesap: sahibinHesabi('Adres', adres.istemci.adres),
+      adres: null,
+    };
     await this.denemeSiniri.hakAyir(anahtar);
     await this.parolaBelirle.calistir(komut);
     await this.denemeSiniri.basarili(anahtar);
