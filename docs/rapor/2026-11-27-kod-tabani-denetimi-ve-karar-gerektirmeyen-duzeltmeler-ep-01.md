@@ -184,7 +184,9 @@ On karar (KR-004, KR-006, KR-008 … KR-014, KR-017) ve beş tasarım (TS-001 �
 
 **PR #21** — https://github.com/mrburakgenc/dextra/pull/21 — açık, birleştirilmedi. Dal (`worktree-kod-tabani-denetimi`) senin sözünle ("Gönder ve PR aç") gönderildi; push kapısı yerelde temiz geçti.
 
-Sunucu tarafı kapının koşusu (koşu 46057549345, commit `56f304d`, 2026-11-27): beş iş de geçti. zincir 1 dk 20 sn, arac-testleri 1 dk 37 sn, arka-yuz 4 dk 59 sn, on-yuz 42 sn, ozet 7 sn. Bu raporun son commit'i yalnız bu satırları ekler; onun koşusu ayrıca yazılmadı.
+Sunucu tarafı kapının koşusu (koşu 46057549345, commit `56f304d`, 2026-11-27): beş iş de geçti. zincir 1 dk 20 sn, arac-testleri 1 dk 37 sn, arka-yuz 4 dk 59 sn, on-yuz 42 sn, ozet 7 sn.
+
+Üç yeni lint kuralı ve GV-180'den sonraki koşu (koşu 46172670721, commit `8c3cd27`, 2026-11-28): beş iş de geçti. zincir 1 dk 7 sn, arac-testleri 1 dk 22 sn, arka-yuz 4 dk 50 sn, on-yuz 37 sn, ozet 9 sn. Özet yorumu yenilendi (ikinci yorum açılmadı) ve dört kapı dosyasını sayıyor: iki lint ayarı, `frontend/package.json` ve `pnpm-lock.yaml`. Bu raporun son commit'i yalnız bu paragrafı ekler; onun koşusu ayrıca yazılmadı.
 
 Özet iş akışı ilk kez bu PR'da koştu ve yorumunu yazdı (PR #20 ile ana dala girmişti). Yorumun dediği: kabule geçen düğüm yok; kabul edilmiş bir düğümde değişiklik var (KU-011, sürüm artmadı: değişen yalnız ölçüm cümlesidir, bağlayıcı içerik değil); iki kapı dosyası değişti (`backend/eslint.config.mjs`, `frontend/eslint.config.mjs`). Üçü de bu dalda bilerek yapılanlarla örtüşüyor.
 
