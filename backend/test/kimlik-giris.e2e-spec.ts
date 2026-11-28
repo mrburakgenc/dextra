@@ -173,7 +173,10 @@ function cikis(erisimBelirteci: string): request.Test {
 }
 
 function bagla(kod: string, parola: string): request.Test {
-  return request(sunucu()).post('/kimlik/parola/belirle').send({ kod, parola });
+  return request(sunucu())
+    .post('/kimlik/parola/belirle')
+    .set(adresBasliklari())
+    .send({ kod, parola });
 }
 
 function oturumlar(): Promise<OturumSatiri[]> {

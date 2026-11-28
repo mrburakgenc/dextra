@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  DenemeSinirli,
   HerkeseAcik,
   Izin,
   YalnizKendisi,
@@ -55,9 +56,8 @@ import { OturumOkuHandler } from '../application/queries/oturum-oku/oturum-oku.h
 import { oturumOkuIdSemasi } from '../application/queries/oturum-oku/oturum-oku.query.js';
 import type { OturumOkuSonucu } from '../application/queries/oturum-oku/oturum-oku.result.js';
 
-// Oturum uçları (TS-002 "Uçlar ve izinler"; AK-7). Giriş oturumsuzdur (herkese açık) ve deneme
-// sınırı altındadır (TS-010); yenilemenin deneme sınırı sonraki görevde gelir ve uç ondan önce yayına
-// çıkmaz. Belirteçler cevap gövdesinde verilir.
+// Oturum uçları (TS-002 "Uçlar ve izinler"; AK-7). Giriş ve yenileme oturumsuzdur (herkese açık) ve
+// deneme sınırı altındadır (TS-010). Belirteçler cevap gövdesinde verilir.
 @Controller('kimlik/oturum')
 export class OturumController {
   constructor(
@@ -79,6 +79,7 @@ export class OturumController {
   // değiştirmek yeni bir hesap sayacı açmaz.
   @Post('giris')
   @HerkeseAcik()
+  @DenemeSinirli()
   @HttpCode(HttpStatus.OK)
   async giris(
     @Body({ schema: parolaGirisSemasi }) govde: ParolaGirisGovdesi,
@@ -105,9 +106,11 @@ export class OturumController {
 
   // Oturum yenileme (TS-002 AK-49). Herkese açıktır: erişim belirtecinin süresi dolmuş olabilir.
   // Adres imzası girişteki gibi burada doğrulanır; imzasız istek hiçbir satıra dokunmadan, öbür
-  // başarısızlıklarla aynı cevabı alır.
+  // başarısızlıklarla aynı cevabı alır. Deneme sınırının anahtarı belirteçteki oturumdur; belirteç
+  // işleyicide doğrulandığı için hak orada ayrılır.
   @Post('yenile')
   @HerkeseAcik()
+  @DenemeSinirli()
   @HttpCode(HttpStatus.OK)
   yenile(
     @Body({ schema: yenileGovdesiSemasi }) govde: YenileGovdesi,

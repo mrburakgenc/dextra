@@ -40,3 +40,17 @@ export const YalnizKendisi = (): MethodDecorator =>
 
 export const Izin = (kaynak: string, eylem: string): MethodDecorator =>
   isaretle({ tur: 'izin', kaynak, eylem });
+
+// Deneme sınırı işareti (TS-010 "Yapı" A 7): sır sınayan uç, deneme sınırı altında olduğunu bununla
+// bildirir. Yetki işaretlerinin yanına yazılır, onlardan birinin yerini tutmaz; bu yüzden ayrı
+// anahtarda durur. Sınırın kendisini uç uygular (DenemeSiniri); açılış denetimi sır sınayan uçlar
+// listesindeki her ucun bu işareti taşıdığına bakar.
+export const DENEME_SINIRI_ANAHTARI = 'guvenlik:deneme-siniri';
+
+export const DenemeSinirli = (): MethodDecorator => (_hedef, _ad, tanim) => {
+  Reflect.defineMetadata(DENEME_SINIRI_ANAHTARI, true, tanim.value as object);
+};
+
+export function denemeSinirliMi(isleyici: object): boolean {
+  return Reflect.getOwnMetadata(DENEME_SINIRI_ANAHTARI, isleyici) === true;
+}

@@ -21,6 +21,7 @@ import { KurulumBaglantisiHandler } from '../src/features/kimlik/parola/applicat
 import { ParolaOzetleyici } from '../src/features/kimlik/parola/domain/parola-ozetleyici.port.js';
 import { UnitOfWork } from '../src/shared/database/infrastructure/unit-of-work.js';
 import { derle } from './derleme.js';
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 
@@ -165,7 +166,10 @@ function baglantiUret(kullaniciId: string): Promise<string> {
 }
 
 function belirle(kod: string, parola = PAROLA): request.Test {
-  return request(sunucu()).post(UC).send({ kod, parola });
+  return request(sunucu())
+    .post(UC)
+    .set(imzaliAdresBasliklari())
+    .send({ kod, parola });
 }
 
 async function kalanVeritabanlari(adlar: readonly string[]): Promise<string[]> {

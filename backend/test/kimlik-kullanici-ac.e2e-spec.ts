@@ -269,6 +269,7 @@ describe('b) gerçek yol', () => {
     });
     const belirle = await request(ortam.app.getHttpServer())
       .post('/kimlik/parola/belirle')
+      .set(adresBasliklari())
       .send({ kod: acilan.parolaBaglantisiKodu, parola: PAROLA });
     expect(belirle.status).toBe(204);
     const giris = await request(ortam.app.getHttpServer())
