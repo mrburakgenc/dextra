@@ -42,6 +42,7 @@ import type { YetenekKurali } from '../src/shared/yetki/application/yetenek-derl
 import { YazmaKapisi } from '../src/shared/yetki/infrastructure/yazma-kapisi.js';
 import { YetkiBellegi } from '../src/shared/yetki/infrastructure/yetki-bellegi.js';
 import { kalanBaglantiSayisi } from './baglanti-sayisi.js';
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 import { EskiYazmaKapisi } from './yardimci/eski-yuz.js';
@@ -321,7 +322,9 @@ async function getir(
   kisi?: { kullaniciId: string; oturumId: string },
 ): Promise<request.Response> {
   const baslik =
-    kisi === undefined ? {} : await basliklar(kisi.kullaniciId, kisi.oturumId);
+    kisi === undefined
+      ? imzaliAdresBasliklari(IP, TARAYICI)
+      : await basliklar(kisi.kullaniciId, kisi.oturumId);
   return request(uygulama().getHttpServer()).get(yol).set(baslik);
 }
 

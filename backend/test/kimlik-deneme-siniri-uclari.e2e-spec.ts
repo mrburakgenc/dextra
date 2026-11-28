@@ -296,7 +296,9 @@ describe('a) yenile', () => {
 });
 
 describe('b) belirle', () => {
-  it('imza başlıkları olmayan istek, kod doğru olsa da var olan başarısızlık cevabını alır; kod sınanmaz (bağlantı kullanılmaz)', async () => {
+  // GV-190 (TS-010 "Yapı" C 13; AK-7): imzasız istek uca ulaşmaz; guard zincirinin ilk halkası (adres
+  // sayacı) kimlik guard'ının cevabıyla (401) reddeder, ucun geçersiz bağlantı cevabını (404) değil.
+  it('imza başlıkları olmayan istek, kod doğru olsa da zincirin ilk halkasında reddedilir; kod sınanmaz (bağlantı kullanılmaz)', async () => {
     const kisi = await kisiAc('sinir-belirle-a');
     const kod = await baglantiUret(kisi);
     const once = await parolaOzeti(kisi);
@@ -304,8 +306,12 @@ describe('b) belirle', () => {
     const cevap = await belirle(kod, {});
 
     expect({ durum: cevap.status, govde: cevap.body as unknown }).toEqual({
-      durum: 404,
-      govde: GECERSIZ_BAGLANTI,
+      durum: 401,
+      govde: {
+        kod: 'kimlik_gerekli',
+        ileti: 'Kimlik doğrulanamadı',
+        ayrinti: null,
+      },
     });
     expect(await baglantiKullanildiMi(kisi)).toBe(false);
     expect(await parolaOzeti(kisi)).toBe(once);

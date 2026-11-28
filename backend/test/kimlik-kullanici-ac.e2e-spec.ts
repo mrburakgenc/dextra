@@ -12,7 +12,11 @@ import {
   ISTEMCI_BASLIKLARI,
   istemciImzasiUret,
 } from '../src/shared/guvenlik/application/istemci-adresi-imzasi.js';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const UC = '/kimlik/kullanici';
@@ -48,7 +52,7 @@ function ac(govde: unknown, erisimBelirteci?: string): request.Test {
   const istek = request(ortam.app.getHttpServer()).post(UC);
   return (
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci))
   ).send(govde as object);
 }

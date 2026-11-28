@@ -16,7 +16,9 @@ import {
   DenemeSiniri,
   TEMIZLIK_PARTI_BOYU,
 } from './application/deneme-siniri.js';
+import { GenelHizSiniri } from './application/genel-hiz-siniri.js';
 import { IstemciAdresiDogrulayici } from './application/istemci-adresi-imzasi.js';
+import { IMZASIZ_LISTESI, IMZASIZ_UCLAR } from './domain/imzasiz-uclar.js';
 import {
   SIR_SINAYAN_LISTESI,
   SIR_SINAYAN_UCLAR,
@@ -39,7 +41,9 @@ const TEMIZLIK_HATASI_UST_BEKLEME_MS = 60_000;
 // bağlanır, çünkü OturumDenetimi sözleşmesinin uygulaması orada bağlanır (shared feature'ı içe
 // aktarmaz). Deneme sınırı (TS-010 "Yapı" A) da buradadır: sayacın repository'si kurulurken kaydedilir;
 // penceresi geçmiş satırları silen döngü uygulama açılınca başlar (komut bağlamında başlamaz), kapanırken
-// veritabanı bağlantıları kapanmadan önce durur (TS-010 AK-9).
+// veritabanı bağlantıları kapanmadan önce durur (TS-010 AK-9). Genel hız sınırının kovaları (TS-010
+// "Yapı" B) ve imzasız çağrılabilen uçlar listesi de buradadır; onları kullanan iki sayaç guard'ı kök
+// modülde, kimlik guard'ının önüne ve arkasına bağlanır.
 @Module({
   imports: [DiscoveryModule, DatabaseModule],
   providers: [
@@ -56,11 +60,22 @@ const TEMIZLIK_HATASI_UST_BEKLEME_MS = 60_000;
       useFactory: (uow: UnitOfWork): DenemeSiniri => new DenemeSiniri(uow),
       inject: [UnitOfWork],
     },
+    {
+      provide: GenelHizSiniri,
+      useFactory: (): GenelHizSiniri => new GenelHizSiniri(),
+    },
     { provide: YALNIZ_KENDISI_LISTESI, useValue: YALNIZ_KENDISI_UCLARI },
     { provide: SIR_SINAYAN_LISTESI, useValue: SIR_SINAYAN_UCLAR },
+    { provide: IMZASIZ_LISTESI, useValue: IMZASIZ_UCLAR },
     IsaretDenetimi,
   ],
-  exports: [BelirtecServisi, IstemciAdresiDogrulayici, DenemeSiniri],
+  exports: [
+    BelirtecServisi,
+    IstemciAdresiDogrulayici,
+    DenemeSiniri,
+    GenelHizSiniri,
+    IMZASIZ_LISTESI,
+  ],
 })
 export class GuvenlikModule
   implements OnApplicationBootstrap, BeforeApplicationShutdown

@@ -54,6 +54,7 @@ import {
   type OturumDenetimiSonucu,
 } from '../src/shared/kimlik/domain/i-oturum-denetimi.contract.js';
 import { kalanBaglantiSayisi } from './baglanti-sayisi.js';
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 
@@ -656,8 +657,12 @@ describe('guard: a) açılış denetimi', () => {
 });
 
 describe('guard: b) herkese açık uç', () => {
-  it('belirteçsiz ve imzasız 200 döner', async () => {
-    const cevap = await getir('acik');
+  // GV-190 (TS-010 "Yapı" C 13): kimlik guard'ı herkese açık uçta yine hiçbir şey istemez; imzayı zincirin
+  // ilk halkası ister. İstek bu yüzden aracı katmanın imzalı adres başlıklarını taşır, belirteç taşımaz.
+  it('belirteçsiz 200 döner', async () => {
+    const imzali = await basliklar();
+    Reflect.deleteProperty(imzali, 'authorization');
+    const cevap = await getir('acik', imzali);
 
     expect(cevap.status).toBe(200);
     expect(cevap.body).toEqual({ durum: 'acik' });
@@ -668,7 +673,7 @@ describe('guard: c) yalnız kendisi ucu', () => {
   it('belirteçsiz 401 kimlik_gerekli döner', async () => {
     await oturumEkle(OTURUM);
 
-    const cevap = await getir('kendisi');
+    const cevap = await getir('kendisi', imzaliAdresBasliklari(IP, TARAYICI));
 
     expect(cevap.status).toBe(401);
     expect(cevap.body).toEqual(KIMLIK_GEREKLI);
@@ -798,7 +803,10 @@ describe('guard: d) ret nedenleri; gövde nedeni ayırt ettirmez', () => {
     '$ad → 401; gövde belirteçsiz istekteki gövdeyle birebir aynıdır',
     async ({ hazirla }) => {
       const baslik = await hazirla();
-      const belirtecsiz = await getir('kendisi');
+      const belirtecsiz = await getir(
+        'kendisi',
+        imzaliAdresBasliklari(IP, TARAYICI),
+      );
 
       const cevap = await getir('kendisi', baslik);
 
@@ -861,7 +869,7 @@ describe('guard: f) izin işaretli uç', () => {
   });
 
   it('belirteçsiz 401 kimlik_gerekli döner', async () => {
-    const cevap = await getir('izinli');
+    const cevap = await getir('izinli', imzaliAdresBasliklari(IP, TARAYICI));
 
     expect(cevap.status).toBe(401);
     expect(cevap.body).toEqual(KIMLIK_GEREKLI);

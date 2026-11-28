@@ -17,7 +17,11 @@ import type { Islem } from '../src/shared/database/domain/islem.js';
 import { UnitOfWork } from '../src/shared/database/infrastructure/unit-of-work.js';
 import { HerkeseAcik } from '../src/shared/guvenlik/application/isaretler.js';
 import { istekBaglami } from '../src/shared/observability/istek-baglami/istek-baglami.js';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 type Sorulacak = (soru: ButunlukSorusu, islem: Islem) => Promise<unknown>;
@@ -352,10 +356,11 @@ describe('d) sorular ve künyeler isteyenin yeteneğinden bağımsızdır', () =
     });
     try {
       // Oturumsuz istek: bağlamda derlenmiş yetki hiç yoktur; yetki kapısından okunsaydı hiçbir
-      // satır görünmezdi.
-      const cevap = await request(ortam.app.getHttpServer()).get(
-        '/cekirdek-ekleri-sinama/sor',
-      );
+      // satır görünmezdi. Sağlık ucu dışındaki her istek gibi aracı katmanın adres imzasını taşır
+      // (GV-190).
+      const cevap = await request(ortam.app.getHttpServer())
+        .get('/cekirdek-ekleri-sinama/sor')
+        .set(imzaliAdresBasliklari());
       expect(cevap.status).toBe(200);
       expect(cevap.body).toEqual({
         kuralSayisi: -1,

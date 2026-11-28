@@ -7,7 +7,11 @@
 // yetenek satırları ve outbox_iz notları istekten önceki hâliyle karşılaştırılır.
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/yetenek';
@@ -63,7 +67,7 @@ function yaz(govde: Govde, erisimBelirteci?: string): request.Test {
   const istek = request(ortam.app.getHttpServer()).post(YOL);
   return (
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci))
   ).send(govde);
 }
@@ -71,7 +75,7 @@ function yaz(govde: Govde, erisimBelirteci?: string): request.Test {
 function sil(id: string, erisimBelirteci?: string): request.Test {
   const istek = request(ortam.app.getHttpServer()).delete(`${YOL}/${id}`);
   return erisimBelirteci === undefined
-    ? istek
+    ? istek.set(imzaliAdresBasliklari())
     : istek.set(ortam.basliklar(erisimBelirteci));
 }
 
