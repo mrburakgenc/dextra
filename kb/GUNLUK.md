@@ -104,3 +104,4 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-11-26] taslak | TS-010 Deneme sınırı: sır sınayan uçların kaba kuvvete karşı korunması
 ## [2026-11-29] taslak | TS-011 Canlı öncesi arka yüz: gözlem, bakım, adres güveni ve kimliğin eksik uçları
 ## [2026-11-29] taslak | TS-012 Olay yolunun tabanı: aktör bağlamı, kuyruk göçü, yeniden sürme ve işlenen olay temizliği
+## [2026-11-29] taslak | KU-023 Ön yüzde değiştiren iş Server Action'dır; değiştiren rota işleyicisi yazılmaz
