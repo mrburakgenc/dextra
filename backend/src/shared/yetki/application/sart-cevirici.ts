@@ -137,6 +137,27 @@ export function tipiSina(
     : { uyumsuz: `değer alanın tipine uymuyor: ${oge.alan}` };
 }
 
+// tipiSina'dan geçmiş zaman alanı öğesinin değeri (tekil ya da liste öğeleri) tek yazıma (UTC,
+// milisaniyeli, Z) çevrilir: ekranın kitaplığı zamanı metin olarak karşılaştırır, veritabanı an olarak;
+// derlenmiş kural ve "kesin tutmuyor" koşulu bu yazımı taşır, saklanan şart değişmez (kullanıcı kararı,
+// 2026-11-28, GV-187). Bilinmeyen işleçli öğenin değeri tipiSina'da sınanmadığı için çevrilmez; onu
+// sartiCevir reddeder.
+export function zamaniTekYaz(
+  oge: CozulmusSartOgesi,
+  tipler: Readonly<Record<string, AlanTipi>>,
+): CozulmusSartOgesi {
+  if (tipler[oge.alan] !== 'zaman' || !Object.hasOwn(ISLEC_TIPLERI, oge.islec)) {
+    return oge;
+  }
+  const cevir = (d: SabitDeger) => new Date(String(d)).toISOString();
+  return {
+    ...oge,
+    deger: Array.isArray(oge.deger)
+      ? oge.deger.map(cevir)
+      : cevir(oge.deger as SabitDeger),
+  };
+}
+
 // Şartı Prisma sorgu koşuluna çevirir; öğeler "ve" ile bağlanır.
 // Yalnız kaydın kendi kolonuna bakan şart çevrilir; bilinmeyen alan ya da saklanan şartın dilinde
 // olmayan işleç (değersiz işleçler dahil) şartı çevrilmez kılar.
