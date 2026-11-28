@@ -15,6 +15,7 @@ import {
   HATA_DURUMLARI,
   type HataKodu,
   KodluHata,
+  SinirHatasi,
 } from '../http/domain/kodlu-hata.js';
 
 export interface HataCevabi {
@@ -63,6 +64,9 @@ export class HataSuzgeci implements ExceptionFilter {
     // verilmemiştir ve burada verilir.
     if (!yanit.hasHeader(ISTEK_KIMLIGI_BASLIGI)) {
       yanit.setHeader(ISTEK_KIMLIGI_BASLIGI, yeniKimlik());
+    }
+    if (hata instanceof SinirHatasi) {
+      yanit.setHeader('Retry-After', String(hata.yenidenDenemeSn));
     }
     const durum = HATA_DURUMLARI[cevap.kod];
     const istekKimligi = String(yanit.getHeader(ISTEK_KIMLIGI_BASLIGI));

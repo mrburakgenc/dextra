@@ -61,6 +61,8 @@ const AK_11_TABLOSU = [
   ['yetki_yok', 403],
   ['bulunamadi', 404],
   ['cakisma', 409],
+  // TS-010 AK-5: deneme sınırının reddi.
+  ['cok_deneme', 429],
   ['beklenmeyen_hata', 500],
   ['yeniden_dene', 503],
 ] as const;

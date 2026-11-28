@@ -813,3 +813,64 @@ describe('l) yetenekte etki ve öncelik (TS-008)', () => {
     }
   }, 60_000);
 });
+
+// Deneme sınırının sayaç tablosu (GV-188; TS-010 "Yapı" A 5). Ortak koddadır (shared/guvenlik); giriş
+// ucunun sayacını tuttuğu için kimliğin şemasıyla birlikte burada sınanır.
+describe('m) deneme_sayaci tablosu (TS-010)', () => {
+  it('m) kolonlar, kısıtlar ve dizinler hedefle birebir aynıdır', async () => {
+    const kolonlar = await query<{ kolon: string }>(
+      database.url,
+      `select concat_ws(' | ', column_name, data_type, is_nullable,
+                        coalesce(column_default, '-'),
+                        coalesce(datetime_precision::text, '-')) as kolon
+         from information_schema.columns
+        where table_schema = 'public' and table_name = 'deneme_sayaci'
+        order by ordinal_position`,
+    );
+    const kisitlar = await query<{ kisit: string }>(
+      database.url,
+      `select concat_ws(' | ', con.conname, pg_get_constraintdef(con.oid)) as kisit
+         from pg_constraint con
+        where con.conrelid = 'public.deneme_sayaci'::regclass and con.contype <> 'n'
+        order by 1`,
+    );
+    const dizinler = await query<{ dizin: string }>(
+      database.url,
+      `select concat_ws(' | ', indexname, indexdef) as dizin from pg_indexes
+        where schemaname = 'public' and tablename = 'deneme_sayaci' order by indexname`,
+    );
+
+    expect(kolonlar.map((row) => row.kolon)).toEqual([
+      'tur | text | NO | - | -',
+      'hesap | text | NO | - | -',
+      'adres | text | NO | - | -',
+      'sayi | integer | NO | - | -',
+      `pencere_baslangici | ${zaman} | NO | - | 6`,
+    ]);
+    expect(kisitlar.map((row) => row.kisit)).toEqual([
+      "deneme_sayaci_anahtar_denetim | CHECK ((((tur = 'cift'::text) AND (adres <> ''::text)) OR ((tur = 'hesap'::text) AND (adres = ''::text))))",
+      'deneme_sayaci_ba | PRIMARY KEY (tur, hesap, adres)',
+    ]);
+    expect(dizinler.map((row) => row.dizin)).toEqual([
+      dizin('deneme_sayaci', 'deneme_sayaci_ba', '(tur, hesap, adres)'),
+    ]);
+  });
+
+  it('m) çift adressiz, hesap adresli ve bilinmeyen türlü satır reddedilir; uyan iki satır kabul edilir', async () => {
+    const ekleSql = `insert into deneme_sayaci (tur, hesap, adres, sayi, pencere_baslangici)
+      values ($1, 'deneme', $2, 0, clock_timestamp())`;
+    await islemde(async (calistir) => {
+      for (const [tur, adres] of [
+        ['cift', ''],
+        ['hesap', '192.0.2.1'],
+        ['adres', '192.0.2.1'],
+      ]) {
+        await expect(calistir(ekleSql, [tur, adres])).rejects.toMatchObject(
+          reddi('23514', 'deneme_sayaci_anahtar_denetim'),
+        );
+      }
+      await calistir(ekleSql, ['cift', '192.0.2.1']);
+      await calistir(ekleSql, ['hesap', '']);
+    });
+  });
+});
