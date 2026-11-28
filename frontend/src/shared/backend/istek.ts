@@ -27,7 +27,7 @@ export type BackendSonucu =
   | { readonly basarili: true; readonly durum: number; readonly govde: unknown }
   | { readonly basarili: false; readonly hata: BackendHatasi };
 
-function ortamDegiskeni(ad: string): string {
+export function ortamDegiskeni(ad: string): string {
   const deger = process.env[ad];
   if (deger === undefined || deger === '') {
     throw new Error(`${ad} ortam değişkeni eksik`);

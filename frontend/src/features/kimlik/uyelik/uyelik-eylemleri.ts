@@ -1,7 +1,6 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { headers } from 'next/headers';
 import { z } from 'zod';
 import { backendIstegi } from '../../../shared/backend/istek';
 import {
@@ -18,6 +17,7 @@ import {
   semaAlanHatalari,
   UyelikVerSemasi,
 } from '../semalar';
+import { uygulamaAdresi } from '../uygulama-adresi';
 
 // Üyelik işlerinin Server Action'ları (TS-004 Değişmez 4 ve "Yönetim ekranları"): girdi önce
 // şemayla doğrulanır, sonra backend çağrılır. Başarıdan sonra sayfa tazelenir ve güncel üyelikleri
@@ -29,8 +29,9 @@ const VerCevabi = z.object({
   parolaBaglantisiKodu: z.string().optional(),
 });
 
-// Kod yalnız bu işin durumunda, bellekte taşınır; adrese, çereze ya da depoya yazılmaz. Sitenin
-// adresi isteğin Origin başlığından okunur; çatı Server Action'da bu başlığı Host ile karşılaştırır.
+// Kod yalnız bu işin durumunda, bellekte taşınır; adrese, çereze ya da depoya yazılmaz. Bağlantının
+// kökü UYGULAMA_ADRESI'dir; hangi üyeliğin kod getireceği cevaptan önce bilinmediği için her
+// üyelik verme backend'i çağırmadan önce onu okur (uygulama-adresi.ts).
 export async function uyelikVer(
   _onceki: KullaniciIsDurumu,
   form: FormData,
@@ -52,6 +53,7 @@ export async function uyelikVer(
     };
   }
 
+  const kok = uygulamaAdresi();
   const sonuc = await backendIstegi({
     yol: '/kimlik/uyelik',
     yontem: 'POST',
@@ -66,7 +68,6 @@ export async function uyelikVer(
   if (parolaBaglantisiKodu === undefined) {
     return BOS_KULLANICI_IS_DURUMU;
   }
-  const kok = (await headers()).get('origin') ?? '';
   const sorgu = new URLSearchParams({ kod: parolaBaglantisiKodu }).toString();
   return {
     ...BOS_KULLANICI_IS_DURUMU,
