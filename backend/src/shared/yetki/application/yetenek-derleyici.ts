@@ -18,6 +18,7 @@ import {
   type PrismaKosulu,
   sartiCevir,
   tipiSina,
+  zamaniTekYaz,
 } from './sart-cevirici.js';
 
 // Üretilmiş Prisma istemcisi olmadan: her tür adı, koşulu düz nesne olan bir modeldir.
@@ -251,7 +252,9 @@ function satiriDerle(
     if (deger === undefined) {
       return { neden: `yer tutucu çözülemedi: ${oge.alan}` };
     }
-    cozulmus.push({ alan: oge.alan, islec: oge.islec, deger });
+    cozulmus.push(
+      zamaniTekYaz({ alan: oge.alan, islec: oge.islec, deger }, tipler),
+    );
   }
   const ceviri = sartiCevir(cozulmus, alanlar);
   if ('neden' in ceviri) {

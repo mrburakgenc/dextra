@@ -384,6 +384,104 @@ describe('yetenek derleyici', () => {
     });
   });
 
+  // Kullanıcı kararı (2026-11-28, GV-187): zaman değeri derlenirken tek yazıma (UTC, milisaniyeli, Z)
+  // çevrilir; ekrana giden kural ile sunucunun koşulu aynı yazımı taşır.
+  describe('zaman değerinin tek yazımı', () => {
+    function kosulu(sart: SartOgesi[]) {
+      return derle([satir({ sart })]).kurallar[0]?.conditions;
+    }
+
+    it('saat dilimli değer UTC yazımına çevrilir', () => {
+      expect(
+        kosulu([
+          { alan: 'sonTarih', islec: 'kucuk', deger: '2026-06-01T02:00:00+03:00' },
+        ]),
+      ).toEqual({ AND: [{ sonTarih: { lt: '2026-05-31T23:00:00.000Z' } }] });
+    });
+
+    it('milisaniyesiz değer milisaniyeli yazıma çevrilir', () => {
+      expect(
+        kosulu([{ alan: 'sonTarih', islec: 'esit', deger: '2026-06-01T00:00:00Z' }]),
+      ).toEqual({ AND: [{ sonTarih: { equals: '2026-06-01T00:00:00.000Z' } }] });
+    });
+
+    it('listeli işleçte her öğe çevrilir', () => {
+      expect(
+        kosulu([
+          {
+            alan: 'sonTarih',
+            islec: 'listede',
+            deger: ['2026-06-01T03:00:00+03:00', '2026-07-01T00:00:00Z'],
+          },
+        ]),
+      ).toEqual({
+        AND: [
+          {
+            sonTarih: {
+              in: ['2026-06-01T00:00:00.000Z', '2026-07-01T00:00:00.000Z'],
+            },
+          },
+        ],
+      });
+    });
+
+    it('zaten tek yazımda olan değer aynı kalır', () => {
+      expect(
+        kosulu([
+          { alan: 'sonTarih', islec: 'buyuk', deger: '2026-06-01T00:00:00.000Z' },
+        ]),
+      ).toEqual({ AND: [{ sonTarih: { gt: '2026-06-01T00:00:00.000Z' } }] });
+    });
+
+    it('metin, sayı ve kimlik değerleri olduğu gibi kalır', () => {
+      expect(
+        kosulu([
+          { alan: 'durum', islec: 'esit', deger: '2026-06-01T00:00:00Z' },
+          { alan: 'tutar', islec: 'buyuk', deger: 100 },
+          { alan: 'sahibiId', islec: 'listede', deger: [KIMLIK] },
+        ]),
+      ).toEqual({
+        AND: [
+          { durum: { equals: '2026-06-01T00:00:00Z' } },
+          { tutar: { gt: 100 } },
+          { sahibiId: { in: [KIMLIK] } },
+        ],
+      });
+    });
+
+    it('bilinmeyen işleçli zaman öğesi çevrilmez; satır derlenmez ve bildirilir', () => {
+      const sonuc = derle([
+        satir({
+          sart: [
+            { alan: 'sonTarih', islec: 'bos', deger: true } as unknown as SartOgesi,
+          ],
+        }),
+      ]);
+
+      expect(sonuc.derlenmeyenler).toEqual([
+        { yetenekId: 'y1', neden: 'bilinmeyen işleç: bos' },
+      ]);
+    });
+
+    it('yasakta hem kuralın koşulu hem "kesin tutmuyor" koşulu tek yazımı taşır', () => {
+      const yasak = derle([
+        satir({
+          giremez: true,
+          sart: [
+            { alan: 'sonTarih', islec: 'esit', deger: '2026-06-01T03:00:00+03:00' },
+          ],
+        }),
+      ]).butunKurallar[0];
+
+      expect(yasak?.conditions).toEqual({
+        AND: [{ sonTarih: { equals: '2026-06-01T00:00:00.000Z' } }],
+      });
+      expect(yasak?.kesinTutmuyor).toEqual({
+        OR: [{ sonTarih: { not: '2026-06-01T00:00:00.000Z' } }],
+      });
+    });
+  });
+
   describe('yer tutucular', () => {
     it('üç yer tutucu verilen değerlere çözülür', () => {
       const sonuc = derle(
