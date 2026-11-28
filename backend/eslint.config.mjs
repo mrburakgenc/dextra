@@ -54,6 +54,8 @@ export default defineConfig(
     },
     rules: {
       'no-console': 'error',
+      // Gevşek eşitlik (== ve !=) yazılmaz; tür dönüşümü gizli kalmasın.
+      eqeqeq: ['error', 'always'],
       // NestJS modülleri gövdesiz, dekoratörlü sınıflardır.
       '@typescript-eslint/no-extraneous-class': [
         'error',

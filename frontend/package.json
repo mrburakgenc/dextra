@@ -37,6 +37,7 @@
     "eslint": "^10.15.0",
     "eslint-plugin-boundaries": "^7.4.4",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-x": "5.28.8",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",

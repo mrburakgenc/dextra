@@ -5,6 +5,7 @@ import js from '@eslint/js';
 import nextPlugin from '@next/eslint-plugin-next';
 import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
+import reactX from 'eslint-plugin-react-x';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
@@ -35,6 +36,8 @@ export default defineConfig(
     linterOptions: { noInlineConfig: true },
     rules: {
       'no-console': 'error',
+      // Gevşek eşitlik (== ve !=) yazılmaz; tür dönüşümü gizli kalmasın.
+      eqeqeq: ['error', 'always'],
     },
   },
   {
@@ -114,14 +117,21 @@ export default defineConfig(
   },
   {
     // Tür zorlama (`as Tür`, `<Tür>deger`) yasaktır; tür daraltılarak ya da şemayla okunarak elde
-    // edilir. `as const` serbesttir (kural onu kendisi muaf tutar). Test dosyaları kapsam dışıdır.
+    // edilir. `as const` serbesttir (kural onu kendisi muaf tutar). Test dosyaları da kapsamdadır.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/**/*.test.{ts,tsx}'],
     rules: {
       '@typescript-eslint/consistent-type-assertions': [
         'error',
         { assertionStyle: 'never' },
       ],
+    },
+  },
+  {
+    // Listede sıra numarası anahtar (key) yapılmaz; anahtar kaydın kendisinden gelir.
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'react-x': reactX },
+    rules: {
+      'react-x/no-array-index-key': 'error',
     },
   },
   {
