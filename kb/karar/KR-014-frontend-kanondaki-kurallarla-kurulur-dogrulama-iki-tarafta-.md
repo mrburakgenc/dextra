@@ -95,7 +95,8 @@ Bağımsız inceleme (2026-11-24; çok oturumlu iş akışı, salt okuma): bu ka
 ## Sonuçlar
 - Olumlu: iki tarafın kuralı aynı dilde yazıldığı için fark gözle karşılaştırılabilir (eşleşmeyi denetleyen araç yoktur); yüzeyler arasında ortak çalışan kod yoktur; tarayıcıda form verisi birikmez; biçim tek yerde durur.
 - Olumsuz: backend kanondaki ve BADI'deki doğrulama aracından ayrılır ve komut sınıfı deseni yeniden tanımlanmak zorundadır; iki dosya yine ayrışabilir (form geçirir, sunucu reddeder); uzun formu yarıda bırakan kullanıcı baştan başlar; başka bir ülke için biçim yardımcısı ayara çevrilmek zorunda kalır.
-- Yükümlülük (kural adayları; taslakları açılacak):
+- Kural taslakları açıldı (2026-11-29): KU-023 (değiştiren iş Server Action'dır; Seçim 16), KU-024 (hata tek kalıpla; Seçim 5), KU-025 (feature kökünde dosya durmaz; Seçim 6), KU-026 (biçim yardımcısı; Seçim 3; mekanik), KU-027 (şemalı parametre; Seçim 1 ve 11; mekanik), KU-028 (kalıcı depoya yazılmaz; Seçim 2), KU-029 (kitaplık sorulmadan kurulmaz; Seçim 4, 14 ve 15), KU-030 (iki tarafta Zod, ortak paket yok; Seçim 1). Yazım kuralları (Seçim 10) KU-021'in lint denetimindedir; ayrı kural açılmadı.
+- Yükümlülük (ilk yazımdaki kural adayları; karşılıkları yukarıdadır):
   1. Doğrulama frontend'de ve backend'de Zod ile, ayrı dosyalarda yazılır; frontend ile backend arasında ortak çalışan paket yoktur.
   2. Sunucu, ekranın doğrulamasına güvenmez; her isteği kendi şemasıyla doğrular. Uçtaki her gövde, sorgu ve yol parametresi şema taşır; şemasız parametre doğrulanmadan geçeceği için hatadır ve makineyle denetlenir (öneri ajan; kullanıcı teyidi, 2026-11-24).
   3. Form verisi tarayıcının kalıcı deposuna yazılmaz.
