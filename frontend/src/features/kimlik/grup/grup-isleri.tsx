@@ -2,11 +2,12 @@
 
 import { useActionState } from 'react';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 import { AlinamayanListeler } from '../alinamayan-listeler';
 import { BOS_FORM_DURUMU } from '../form-durumu';
-import { AdFormu, GenelHata, SilmeIsi } from '../is-parcalari';
+import { AdFormu, SilmeIsi } from '../is-parcalari';
 import { grupAdiniDegistir, grupSil, grupTasi } from './grup-eylemleri';
 import type { GrupKaydi, UstGrupSecenekleri } from './grup-listesi';
 import { UstGrupAlani } from './ust-grup-alani';

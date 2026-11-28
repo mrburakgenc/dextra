@@ -2,10 +2,10 @@
 
 import { useActionState, useState } from 'react';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { AlanHatasi, GenelHata } from '../../../shared/ui/hata-iletisi';
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 import { BOS_FORM_DURUMU, BOS_KULLANICI_IS_DURUMU } from '../form-durumu';
-import { GenelHata } from '../is-parcalari';
 import { ParolaAdresi } from '../parola-adresi';
 import { uyelikKaldir, uyelikVer } from './uyelik-eylemleri';
 import type { Secenekler, UyelikKaydi } from './uyelik-listesi';
@@ -116,11 +116,7 @@ export function SecimAlani({
         ))}
       </select>
       {secenekler.dahaFazlasiVar && <p className="text-sm">{fazlasiNotu}</p>}
-      {hata !== undefined && (
-        <p id={hataKimligi} role="alert" className="text-sm text-red-700">
-          {hata}
-        </p>
-      )}
+      <AlanHatasi kimlik={hataKimligi} ileti={hata} />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Alan } from '../../shared/ui/alan';
 import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../shared/ui/hata-iletisi';
 import { BOS_KULLANICI_IS_DURUMU } from './form-durumu';
 import { kullaniciAc } from './kullanici-eylemleri';
 import { ParolaAdresi } from './parola-adresi';
@@ -15,11 +16,7 @@ export function KullaniciAcFormu() {
     <div className="flex flex-col gap-6">
       {durum.parolaAdresi !== null && <ParolaAdresi adres={durum.parolaAdresi} />}
       <form action={eylem} className="flex flex-col gap-4">
-        {durum.genelHata !== null && (
-          <p role="alert" className="font-medium text-red-700">
-            {durum.genelHata}
-          </p>
-        )}
+        <GenelHata ileti={durum.genelHata} />
         <Alan
           ad="kullaniciAdi"
           etiket="Kullanıcı adı"

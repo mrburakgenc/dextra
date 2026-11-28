@@ -7,6 +7,7 @@ import { uyelikleriGetir } from '../../../../features/kimlik/uyelik/uyelik-liste
 import { Uyelikler } from '../../../../features/kimlik/uyelik/uyelikler';
 import { BAGLANTI, listeHatasi } from '../../../../shared/liste/liste-parcalari';
 import { sorguMetni } from '../../../../shared/liste/sorgu';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';
 
 // Kullanıcının kaydı ve işleri (TS-004 "Yönetim ekranları"). 404 bulunamadı iletisi olur; 401
@@ -23,7 +24,7 @@ export default async function KullaniciSayfasi({
       <main id="ana-icerik" className="mx-auto flex max-w-2xl flex-col gap-6 p-8">
         <h1 className="text-3xl font-bold">Kullanıcı</h1>
         {sonuc.hata.kod === 'bulunamadi' ? (
-          <p role="alert">{KAYIT_BULUNAMADI}</p>
+          <GenelHata ileti={KAYIT_BULUNAMADI} />
         ) : (
           listeHatasi(sonuc.hata)
         )}
