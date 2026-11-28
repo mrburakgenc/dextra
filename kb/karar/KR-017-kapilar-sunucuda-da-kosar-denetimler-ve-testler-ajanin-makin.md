@@ -1,7 +1,7 @@
 ---
 kimlik: KR-017
 tur: karar
-durum: taslak
+durum: kabul
 surum: 1
 baslik: Kapılar sunucuda da koşar: denetimler ve testler ajanın makinesinin dışında yinelenir
 agirlik: cift-yonlu
@@ -42,7 +42,7 @@ A. Kullanıcı planı gördükten sonra yürüttü (2026-11-27, "yürüt") ve i�
 ## Doğrulama
 `harness/test/test_is_akisi.py` iş akışı dosyalarını sınar (13 test; 2026-11-27'de geçti). İş akışları GitHub'da koştu: kapı ilk kez PR #20'de (2026-11-27; ilk koşuda yalnız geliştirme kipinde geçen bir araç testini yakaladı, düzeltmeden sonra dört iş geçti), özet yorumu ilk kez PR #21'de (kabule geçen düğüm yok; değişen kapı dosyalarını adıyla saydı). Kapı ayrıca ana dalı kırmızı yapan kırılgan bir e2e sayımını gösterdi (EP-015, GV-175 ile düzeldi).
 
-2026-11-28 ölçümleri (`gh api` ile): depoda kullanıcıdan başka ortak çalışan, bekleyen davet ve dağıtım anahtarı yok; PR açma yalnız ortak çalışanlara açık (`pull_request_creation_policy: collaborators_only`); iş akışı belirtecinin varsayılan yetkisi salt okuma ve Actions PR açıp onaylayamıyor; `main` için kural kümesi kuruldu (28301662: PR zorunlu, dört kontrol zorunlu, doğrudan ve zorla itme kapalı, atlayabilen yok). Açık uç 1'in cevabı kullanıcının seçimidir ("PR ve dört kontrol zorunlu"); açık uç ancak kullanıcının onayıyla kapatılır ve bu oturum kapatma komutunu çalıştıramadı (izin modu soru göstermiyor).
+2026-11-28 ölçümleri (`gh api` ile): depoda kullanıcıdan başka ortak çalışan, bekleyen davet ve dağıtım anahtarı yok; PR açma yalnız ortak çalışanlara açık (`pull_request_creation_policy: collaborators_only`); iş akışı belirtecinin varsayılan yetkisi salt okuma ve Actions PR açıp onaylayamıyor; `main` için kural kümesi kuruldu (28301662: PR zorunlu, dört kontrol zorunlu, doğrudan ve zorla itme kapalı, atlayabilen yok). İki açık uç da 2026-11-28'de kullanıcının cevabıyla kapandı ("Kapanan uçlar"): ana dalda PR ve dört kontrol zorunludur, onay zorunlu değildir; ajan deponun sahibinin hesabıyla çalışır ve birleştirmeyi kullanıcının sözüyle yapar (makine değil kural tutar; kabul edilen bedel).
 
 ## Varsayımlar
 - Varsayım (2026-11-27, ölçülmedi): herkese açık depoda GitHub'ın barındırdığı koşucular ücretsizdir.
@@ -63,6 +63,6 @@ Sunucu tarafı kapı koşamıyorsa (GitHub kesintisi, koşucunun bozulması) bir
 - AK-5 Bu karar için ayrı bir tasarım kaydı açılmadı: karar çift yönlüdür, seçenekler ve ölçümler bu düğümde ve EP-014'ün raporundadır (`docs/rapor/2026-11-27-denetim-raporunun-bulgulari-sunucu-tarafi-kapi-ve-aracin-ser.md`).
 - AK-6 Karar, iş yapıldıktan sonra yazıldı: EP-014 kullanıcının "yürüt" sözüyle bu düğüm olmadan yürüdü. Sıra tersti; düğüm, yapılanı kullanıcının kabulüne sunar.
 
-## Açık uçlar
-- AU-1: Ana dal için koruma kuralı kurulacak mı ve hangi koşullarla: PR zorunlu, kapının dört işi zorunlu kontrol, onay zorunlu?
-- AU-2: Ajan GitHub'da hangi kimlikle çalışacak: deponun sahibinin hesabıyla mı, birleştirme yetkisi olmayan ayrı bir hesap ya da belirteçle mi?
+## Kapanan uçlar
+- AU-1 (2026-11-28): Ana dal için koruma kuralı kurulacak mı ve hangi koşullarla: PR zorunlu, kapının dört işi zorunlu kontrol, onay zorunlu? — karar: PR ve dört kontrol zorunlu; onay zorunlu değil (kullanıcı, 2026-11-28; kural kümesi 28301662)
+- AU-2 (2026-11-28): Ajan GitHub'da hangi kimlikle çalışacak: deponun sahibinin hesabıyla mı, birleştirme yetkisi olmayan ayrı bir hesap ya da belirteçle mi? — karar: Bugünkü gibi: ajan deponun sahibinin hesabıyla çalışır; kural kümesi doğrudan itmeyi ve kontrolsüz birleştirmeyi engeller, birleştirme kullanıcının sözüyle yapılır (kullanıcı, 2026-11-28)

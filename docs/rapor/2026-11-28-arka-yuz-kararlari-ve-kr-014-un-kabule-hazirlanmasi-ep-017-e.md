@@ -20,6 +20,7 @@ Bu rapor PR #22'den sonraki işi kapsar: arka yüz denetiminin bulguları için 
 8. **Canlı öncesi listesi** yedi açık uç olarak ilgili taslaklara yazıldı (`python3 harness/h.py acik-uc` çıktısında "Canlı öncesi:" ile başlayanlar).
 9. **Kendi ölçümüm** (birleşmiş dalda; her alımdan sonra): yapı denetimi 145 test; hata özeti, derleyici ve çevirici birim testleri; değişen e2e dosyaları tek tek (EP-017'den sonra 5 dosya 92 test, GV-187'den sonra 4 dosya 123 test); ön yüz eşlik testi 32 test; arka yüz lint'i ve tip denetimi 0. `denetle --dal` yalnız raporun eksikliğini gösterdi. Bütün e2e takımını yerelde koşturmadım; sunucu tarafı kapı koşturur.
 10. **Dalın büyüklüğü** (`git diff --shortstat origin/main..HEAD`, rapordan önce): 28 dosya, 1606 satır eklendi, 56 satır silindi; 860 satırı eşlik verisidir. Araç kayıtlarına göre 4 görev, 17,61 dolar; keşif ajanı ayrıca koştu (araç kaydında yok).
+11. **Altı düğüm senin onayınla kabul edildi ve dokuz açık uç kapandı** (PR açıldıktan sonra; kayıt `kb/GUNLUK.md`). Kabul: KR-017 (kapılar sunucuda da koşar), KU-022 (ana dala kapı geçmeden birleştirilmez) ve dört kuralın ikinci sürümü (KU-007, KU-010, KU-011, KU-013: kural cümleleri aynı, denetim düzeyi "gözden geçirme"den "mekanik"e çıktı; denetimleri DN-002 ve DN-003 olarak push kapısında koşuyor). Kapanan açık uçlar: KR-017 AU-1 ve AU-2, KU-022 AU-1, KR-013 AU-1, KR-010 AU-1, KU-007 AU-2, KU-010 AU-2, KU-011 AU-2, KU-013 AU-1.
 
 **Önce bakman gerekenler**
 
@@ -73,6 +74,10 @@ Hepsi 2026-11-28, soru penceresinden; kayıtları bu oturumun konuşması ve aş
 11. Bu dal: "Gönder ve PR aç". Birleştirme için ayrıca sorulacak.
 12. Komut satırı çıktısı: "Kapsamasın, metin kalsın": kurulum ve yasak taraması komutları hata metnini yazmaya devam eder (KR-013 Seçim 9'un kapsam cümlesi). Kod değişmedi.
 13. "Yetkilerim" cevabının yenilenmesi: "Bugünkü gibi, her istekte": sürüm damgası ve ekranda önbellek yok (KR-010 Seçim 38'in eki; KR-014 bulgu 5). Kod değişmedi.
+14. İleti: "oto moda aldım sorabilirsin bana". O andan sonra aracın kabul ve açık uç sorularını ekranında gördüğünü teyit ettin ("Evet, gördüm ve onayladım").
+15. Ajanın GitHub kimliği (KR-017 AU-2): "Bugünkü gibi, benim hesabımla". Birleştirmeyi makine değil kural tutar; kabul edilen bedel.
+16. Kural kümesinin depoda gösterimi (KU-022 AU-1): "Gözden geçirme düzeyinde kalsın".
+17. Kabul: ilk cevabında dört kutu birden işaretliydi ("Şimdi hiçbiri" dahil); yeniden sordum: "KR-017, KU-022 ve dört kural". KR-014 sonraya kaldı.
 
 **5xx ölçümünün dökümü** (madde 6'nın dayanağı; geçici bir e2e testiyle, Prisma 7.10.1; test ölçümden sonra silindi, depoda yok). Her durumda girdiye bir işaret değeri kondu ve `hata.stack` içinde arandı.
 
@@ -114,6 +119,8 @@ Hepsi teyidini bekler.
 4. **GV-187'nin kartını kararından sonra güncelleyemedim.** Kart "davranış değişmez" diyor, kararın ise notta duruyor (oturum ana ağaçtaki karta yazamıyor). İnceleyici bunu öneri olarak yazdı; karar KR-014 Seçim 13'te ve bu raporda kayıtlı.
 5. **Bir tabloyu betikle güncellemeye kalktım.** KR-014'ün bulgu tablosu için bir Python betiği yazdım, çalıştırmadan vazgeçtim: bilgi tabanı dosyası düzenleme aracıyla değişir ki kanca o dosyanın kurallarını göstersin. Değişiklikleri düzenleme aracıyla yaptım.
 6. **İki arama komutunu fazla karmaşık yazdım**; çalışma ağacı denetimi reddetti, parçalara böldüm.
+7. **Kabul sorusunu kötü kurdum.** Çok seçmeli soruya "Şimdi hiçbiri" kutusunu koydum; cevabın dört kutuyu birden taşıdı ve çelişti. Tahmin etmedim, tek seçmeli soruyla yeniden sordum.
+8. **PR'ın kapı koşusunu erken "bitti" sandım.** İlk izleme komutu yalnız özet işi görünürken döndü; kapının dört işi sürüyordu. Koşuyu doğrudan izleyerek düzelttim. Raporun PR numaralı güncellemesini hemen ardından gönderdiğim için ilk kapı koşusu iptal oldu.
 
 ## 8. Araçta değişenler
 
@@ -132,18 +139,13 @@ Uygulamanın davranışında değişenler (araç değil; bilmen için):
 **Senin sözünü bekleyenler**
 
 1. **PR #23'ün birleştirilmesi.** Dal senin sözünle gönderildi ve PR açıldı (10. bölüm); birleştirme senin kararın. Kontroller kırmızı çıkarsa PR birleştirilemez.
-2. **Kabul ve açık uç kapatma bu oturumdan çalışmıyor** (izin modu soruyu göstermiyor); senin terminalinden ya da izin modu değişince:
-   - `python3 harness/h.py acik-uc kapat KR-017 AU-1 --karar "PR ve dört kontrol zorunlu; onay zorunlu değil (2026-11-28)"`
-   - `python3 harness/h.py kabul KR-017 KU-022`
-   - `python3 harness/h.py acik-uc kapat KR-013 AU-1 --karar "Kapsamaz; komut satırı çıktısında hata metni kalır (2026-11-28)"`
-   - `python3 harness/h.py acik-uc kapat KR-010 AU-1 --karar "Bugünkü gibi: her panel isteğinde yeniden çekilir; sürüm damgası ve önbellek yok (2026-11-28)"`
-   - Dört kabul edilmiş kuralın (KU-007, KU-010, KU-011, KU-013) mekanik düzeye çekilmiş ikinci sürümü hâlâ uygulanmadı; yaması geçici klasördedir, silinirse yeniden üretirim.
+2. **Kabul ve açık uç kapatma yapıldı** (sen izin modunu değiştirdikten sonra, her komutta aracın sorusunu onaylayarak; 1. bölüm madde 11). Kabul bekleyen taslaklar: dokuz karar (KR-004, KR-006, KR-008 … KR-014) ve iki kural (KU-014, KU-015) ile beş tasarım (TS-001 … TS-005); KR-014'ü bu turda sonraya bıraktın.
 3. **KR-014'te sana kalanlar** (kabulden önce):
-   - Bulgu 5 kapandı (4. bölüm madde 13); yalnız açık ucun kapatma komutu kaldı (madde 2).
+   - Bulgu 5 kapandı (4. bölüm madde 13).
    - Bulgu 8: sahte istek koruması; TS-010 kabul edilince kapanır (KR-014 açık ucu).
    - Bulgu 11: incelemenin "ara yol" dediği şey kayıtta kısaltılmış; ne olduğunu hatırlıyorsan yazarım, yoksa bulgu bu hâliyle kapatılabilir.
    - Dört yeni bölümün ve AK-1 … AK-6'nın gözden geçirilmesi.
-4. **KR-013 açık ucu cevaplandı** (4. bölüm madde 12): komut satırı çıktısı kapsam dışı; yalnız kapatma komutu kaldı (madde 2).
+4. **KR-013 açık ucu kapandı** (4. bölüm madde 12): komut satırı çıktısı kapsam dışı.
 5. **"Başka bir şey kastettim" hâlâ cevapsız** (lint sorusundaki dördüncü kutu).
 
 **Senin elinle yapılacaklar**
@@ -188,3 +190,4 @@ Hepsi 2026-11-28.
 12. Bu rapor yazıldı.
 13. Altıncı soru penceresi: dalın gönderilmesi, komut satırı çıktısı, "yetkilerim" yenilemesi (4. bölüm madde 11–13); iki karar taslaklara işlendi.
 14. Dal gönderildi (push kapısı temiz), PR #23 açıldı.
+15. İzin modunu değiştirdin. Dokuz açık uç senin cevaplarınla kapatıldı; dört kuralın ikinci sürümü yazıldı; KR-017, KU-022 ve dört kural senin onayınla kabul edildi. Değişiklikler aynı PR'a gönderildi.
