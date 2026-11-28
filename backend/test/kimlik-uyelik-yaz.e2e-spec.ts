@@ -483,6 +483,7 @@ describe('e) SuperAdmin üyeliği verme', () => {
     // Kodla parola belirlenir, kişi girer ve SuperAdmin yeteneklerini taşır.
     const belirle = await request(ortam.app.getHttpServer())
       .post('/kimlik/parola/belirle')
+      .set(adresBasliklari())
       .send({ kod: parolaBaglantisiKodu, parola: YENI_PAROLA });
     expect(belirle.status).toBe(204);
     const yeniGiris = await giris('yukselen', YENI_PAROLA);

@@ -9,7 +9,11 @@
 import { createHash } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/kullanici';
@@ -236,6 +240,7 @@ async function yetkiVer(
 async function parolaBelirle(kod: string): Promise<request.Response> {
   return request(ortam.app.getHttpServer())
     .post('/kimlik/parola/belirle')
+    .set(imzaliAdresBasliklari())
     .send({ kod, parola: PAROLA });
 }
 

@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { DenemeSiniri } from '../../../../shared/guvenlik/application/deneme-siniri.js';
+import type { IstemciAdresiDogrulayici } from '../../../../shared/guvenlik/application/istemci-adresi-imzasi.js';
 import {
   istekBaglamiAraKatmani,
   istekOturumunuYaz,
@@ -22,9 +24,22 @@ describe('parola denetleyicisi: değiştir', () => {
         return Promise.resolve();
       },
     } as unknown as ParolaDegistirHandler;
+    // Adres imzası ve deneme sınırı bu sınamanın konusu değildir: imza geçerli, hak her zaman ayrılır.
+    const adresler = {
+      dogrula: () => ({
+        gecerli: true,
+        istemci: { adres: '203.0.113.1', tarayici: 'deneme', zaman: 0 },
+      }),
+    } as unknown as IstemciAdresiDogrulayici;
+    const denemeSiniri = {
+      hakAyir: () => Promise.resolve(),
+      basarili: () => Promise.resolve(),
+    } as unknown as DenemeSiniri;
     const denetleyici = new ParolaController(
       {} as unknown as ParolaBelirleHandler,
       degistir,
+      adresler,
+      denemeSiniri,
     );
     const govde = {
       eskiParola: 'eski',
@@ -44,7 +59,7 @@ describe('parola denetleyicisi: değiştir', () => {
             kisiSurumu: 1,
             genelSurum: 1,
           });
-          denetleyici.degistir(govde).then(coz, reddet);
+          denetleyici.degistir(govde, {}).then(coz, reddet);
         },
       );
     });

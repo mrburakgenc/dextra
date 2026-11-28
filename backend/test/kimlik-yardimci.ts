@@ -133,6 +133,7 @@ async function superadminKur(
   const kod = await app.get(KurulumBaglantisiHandler).calistir();
   const belirle = await request(app.getHttpServer())
     .post('/kimlik/parola/belirle')
+    .set(adresBasliklari())
     .send({ kod, parola: PAROLA });
   if (belirle.status !== 204) {
     throw new Error(

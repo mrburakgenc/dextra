@@ -230,9 +230,10 @@ function baglantiUret(kullaniciId: string): Promise<string> {
   });
 }
 
-function belirle(kod: string): request.Test {
+async function belirle(kod: string): Promise<request.Response> {
   return request(uygulama().getHttpServer())
     .post(BELIRLE)
+    .set(await basliklar(IP))
     .send({ kod, parola: PAROLA });
 }
 

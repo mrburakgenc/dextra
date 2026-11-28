@@ -18,6 +18,10 @@ import {
 } from './application/deneme-siniri.js';
 import { IstemciAdresiDogrulayici } from './application/istemci-adresi-imzasi.js';
 import {
+  SIR_SINAYAN_LISTESI,
+  SIR_SINAYAN_UCLAR,
+} from './domain/sir-sinayan-uclar.js';
+import {
   YALNIZ_KENDISI_LISTESI,
   YALNIZ_KENDISI_UCLARI,
 } from './domain/yalniz-kendisi-listesi.js';
@@ -53,6 +57,7 @@ const TEMIZLIK_HATASI_UST_BEKLEME_MS = 60_000;
       inject: [UnitOfWork],
     },
     { provide: YALNIZ_KENDISI_LISTESI, useValue: YALNIZ_KENDISI_UCLARI },
+    { provide: SIR_SINAYAN_LISTESI, useValue: SIR_SINAYAN_UCLAR },
     IsaretDenetimi,
   ],
   exports: [BelirtecServisi, IstemciAdresiDogrulayici, DenemeSiniri],

@@ -12,7 +12,8 @@ export interface SayacDurumu {
 }
 
 export interface DenemeSayaciRepo {
-  // Anahtarın iki satırını (çift, hesap; bu sırayla) yoksa açar ve işlemin sonuna kadar kilitler.
+  // Anahtarın iki satırını (çift, hesap; bu sırayla; adres verilmezse yalnız hesabınkini) yoksa açar
+  // ve işlemin sonuna kadar kilitler.
   // Penceresi geçmiş satırın sayısı sıfırlanır, penceresi şimdi başlar.
   kilitle(anahtar: DenemeAnahtari): Promise<SayacDurumu[]>;
   // Kilitli iki satırın sayısını bir artırır.

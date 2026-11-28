@@ -18,12 +18,15 @@ const HESAP_PENCERESI_SN = DENEME_SINIRLARI.hesap.pencereSn;
 function denemeSayaciRepo(istemci: RepoIstemcisi): DenemeSayaciRepo {
   return {
     // Satır yoksa sayısı 0 olarak açılır; varsa güncelleme satırı kilitler. Güncellemenin sağ tarafı
-    // satırın eski hâlidir; RETURNING yeni hâlini döner.
+    // satırın eski hâlidir; RETURNING yeni hâlini döner. Adres verilmeyen anahtarda çiftin satırı
+    // açılmaz; artir ve basariliSay'ın çifte dokunan kısmı boş adresle hiçbir satır tutmaz (tablonun
+    // denetimi çiftin adresini boş bırakmaz).
     kilitle: async ({ hesap, adres }) => {
       const satirlar = await istemci.$queryRaw<SayacDurumu[]>`
         insert into deneme_sayaci as d (tur, hesap, adres, sayi, pencere_baslangici)
-        values ('cift', ${hesap}, ${adres}, 0, clock_timestamp()),
-               ('hesap', ${hesap}, '', 0, clock_timestamp())
+        select a.tur, ${hesap}, a.adres, 0, clock_timestamp()
+          from (values ('cift', ${adres ?? ''}::text), ('hesap', '')) as a (tur, adres)
+         where a.tur = 'hesap' or ${adres !== undefined}::boolean
         on conflict (tur, hesap, adres) do update set
           sayi = case when d.pencere_baslangici <= clock_timestamp() - make_interval(secs =>
                    case d.tur when 'cift' then ${CIFT_PENCERESI_SN}::int else ${HESAP_PENCERESI_SN}::int end)
@@ -39,12 +42,12 @@ function denemeSayaciRepo(istemci: RepoIstemcisi): DenemeSayaciRepo {
     },
     artir: async ({ hesap, adres }) => {
       await istemci.$executeRaw`update deneme_sayaci set sayi = sayi + 1
-         where (tur = 'cift' and hesap = ${hesap} and adres = ${adres})
+         where (tur = 'cift' and hesap = ${hesap} and adres = ${adres ?? ''})
             or (tur = 'hesap' and hesap = ${hesap} and adres = '')`;
     },
     basariliSay: async ({ hesap, adres }) => {
       await istemci.$executeRaw`delete from deneme_sayaci
-         where tur = 'cift' and hesap = ${hesap} and adres = ${adres}`;
+         where tur = 'cift' and hesap = ${hesap} and adres = ${adres ?? ''}`;
       await istemci.$executeRaw`update deneme_sayaci set sayi = greatest(sayi - 1, 0)
          where tur = 'hesap' and hesap = ${hesap} and adres = ''`;
     },
