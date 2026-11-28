@@ -328,6 +328,7 @@ async function ac() {
     NEXT_TELEMETRY_DISABLED: '1',
     BACKEND_ADRESI,
     ARACI_KATMAN_SIRRI: sir.ARACI_KATMAN_SIRRI,
+    UYGULAMA_ADRESI: ONYUZ_ADRESI,
   });
   await adim('5b. Backend ve ön yüz başlatıldı, ikisi de cevap veriyor', () =>
     Promise.all([
