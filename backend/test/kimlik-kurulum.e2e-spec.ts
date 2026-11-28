@@ -315,6 +315,20 @@ describe('kurulum', () => {
     ]);
   });
 
+  // Tetik teli: bu test kırılırsa parola bağlantısı üretme izni başka bir kümeye de verilmiştir. KR-008
+  // Seçim 47'nin eki gereği bu iznin üst sınır kuralı karara bağlanmadan beklenti güncellenmez.
+  it('d) parola bağlantısı üretme izni yalnız (Kök, SuperAdmin) kümesindedir', async () => {
+    expect(
+      await satirlar(
+        `select g.ust_grup_id, r.kod as rol
+           from yetenek y join izin i on i.id = y.izin_id join rol r on r.id = y.rol_id
+           join grup g on g.id = y.grup_id
+          where i.kaynak = 'Kullanici' and i.eylem = 'parola_baglantisi_uret'
+            and y.silinme_zamani is null`,
+      ),
+    ).toEqual([{ ust_grup_id: null, rol: 'superadmin' }]);
+  });
+
   it('e) (Kök, SuperAdmin) için her izne bir yetenek: bütün kayıtlar, birimler, kolonlar, sistem satırı, izin (giremez hayır), öncelik 0, köken goc, farklı tohum anahtarları', async () => {
     const yetenekler = await satirlar<{
       cift: string;

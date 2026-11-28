@@ -10,6 +10,7 @@ import { catchError, type Observable } from 'rxjs';
 import { IZ_PRISMA_CLIENT } from '../../database/domain/istemci-belirtecleri.js';
 import type { PrismaClient as IzPrismaClient } from '../../database/iz/generated/client.js';
 import { yeniKimlik } from '../../database/domain/kimlik.js';
+import { hataOzeti } from '../gunluk/hata-ozeti.js';
 import { istekBaglami } from '../istek-baglami/istek-baglami.js';
 import { YasakReddi } from '../../yetki/infrastructure/yazma-kapisi.js';
 
@@ -47,7 +48,7 @@ export class RetKaydiYazici implements NestInterceptor {
             });
           } catch (yazimHatasi) {
             this.gunluk.error(
-              `istek ${istekKimligi}: ret kaydı yazılamadı: ${String(yazimHatasi instanceof Error ? yazimHatasi.stack : yazimHatasi)}`,
+              `istek ${istekKimligi}: ret kaydı yazılamadı: ${hataOzeti(yazimHatasi)}`,
             );
           }
         }

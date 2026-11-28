@@ -9,6 +9,7 @@ import {
 import { HttpAdapterHost } from '@nestjs/core';
 import { Prisma } from '../database/generated/client.js';
 import { yeniKimlik } from '../database/domain/kimlik.js';
+import { hataOzeti } from '../observability/gunluk/hata-ozeti.js';
 import { ISTEK_KIMLIGI_BASLIGI } from '../observability/istek-baglami/istek-baglami.js';
 import {
   HATA_DURUMLARI,
@@ -66,9 +67,7 @@ export class HataSuzgeci implements ExceptionFilter {
     const durum = HATA_DURUMLARI[cevap.kod];
     const istekKimligi = String(yanit.getHeader(ISTEK_KIMLIGI_BASLIGI));
     if (durum >= 500) {
-      this.gunluk.error(
-        `istek ${istekKimligi}: ${String(hata instanceof Error ? hata.stack : hata)}`,
-      );
+      this.gunluk.error(`istek ${istekKimligi}: ${hataOzeti(hata)}`);
     } else if (
       hata instanceof Prisma.PrismaClientKnownRequestError &&
       hata.code === 'P2025'
