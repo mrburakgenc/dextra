@@ -5,6 +5,7 @@ import {
   BOS,
   kimliginAdi,
 } from '../../../shared/liste/liste-parcalari';
+import { icerikAnahtarli } from '../../../shared/liste/icerik-anahtari';
 import { Alan } from '../../../shared/ui/alan';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
 import { Kolon } from '../../../shared/yetki/yetki-saglayici';
@@ -239,9 +240,9 @@ export function TeshisSonucu({ cevap }: Readonly<{ cevap: TeshisCevabi }>) {
               </tr>
             </thead>
             <tbody>
-              {cevap.retKayitlari.map((ret, sira) => (
-                // Ret kaydının kimliği cevapta yoktur; sıra yeniden eskiyedir ve değişmez.
-                <tr key={sira} className="border-b border-gray-200">
+              {icerikAnahtarli(cevap.retKayitlari, (ret) => JSON.stringify(ret)).map(({ anahtar, oge: ret }) => (
+                // Ret kaydının kimliği cevapta yoktur; anahtar kaydın alanlarından türer.
+                <tr key={anahtar} className="border-b border-gray-200">
                   <td className="px-3 py-2">{tarihSaat(ret.zaman)}</td>
                   <td className="px-3 py-2">{ret.eylem}</td>
                   <td className="px-3 py-2">{ret.kaynak}</td>
