@@ -9,11 +9,11 @@ export const DENEME_SINIRLARI = {
 export type AnahtarTuru = keyof typeof DENEME_SINIRLARI;
 
 // Bir denemenin iki anahtarının kaynağı. Hesap denenen kullanıcı adıdır; var olup olmadığına
-// bakılmaz. Adres aracı katmanın imzaladığı istemci adresidir. Adres verilmezse yalnız hesap sayılır,
-// çiftin eşiği uygulanmaz (TS-010 AK-11).
+// bakılmaz. Adres aracı katmanın imzaladığı istemci adresidir. Adres zorunlu alandır: adressiz sayım
+// adres: null ile açıkça seçilir; o zaman yalnız hesap sayılır, çiftin eşiği uygulanmaz (TS-010 AK-11).
 export interface DenemeAnahtari {
   readonly hesap: string;
-  readonly adres?: string;
+  readonly adres: string | null;
 }
 
 // Kullanıcı adı girilmeyen uçlarda hesabın yerini tutan, sınanan sırrın sahibi (TS-010 AK-8, AK-11).

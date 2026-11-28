@@ -44,10 +44,11 @@ type IslemSonucu =
 // Yenileme (TS-002 "İşlem sınırları" Yenile, AK-49; KR-009 Kural 3, 4, 7, 8, 11). Sıra:
 // 1. Belirtecin imzası, süresi ve türü işlemin dışında doğrulanır; geçersizse hiçbir satıra
 //    dokunulmaz ve istek deneme sayacına girmez: oturum bilinmez (TS-010 AK-11).
-// 1a. Deneme sınırından (oturum, adres) çifti ve oturum için hak ayrılır (TS-010 AK-8): sınır doluysa
-//    ya da sayaca ulaşılamıyorsa belirteç oturumla sınanmaz. Doğrulanmış belirteçle gelen her ret
-//    (kapatan ya da kapatmayan) başarısız deneme sayılır; yalnız yenileme başarısı çiftin sayacını
-//    sıfırlar.
+// 1a. Deneme sınırının (oturum, adres) çifti ve oturum sayacı denetlenir (TS-010 AK-8, AK-13): sınır
+//    doluysa ya da sayaca ulaşılamıyorsa belirteç oturumla sınanmaz. Hak önceden ayrılmaz: ön yüzün
+//    eşzamanlı yenilemeleri sınırı doldurmasın. Doğrulanmış belirteçle gelen her ret (kapatan ya da
+//    kapatmayan) işlemden sonra başarısız deneme sayılır; yenileme başarısı (pencere içi tekrar dahil)
+//    sayacı artırmaz, çiftin sayacını sıfırlar.
 // 2. Tek işlemde kişi, sonra oturum kilitlenir; sır satırı kilit altında okunur; karar
 //    varlığın yenilemeKarari'ndadır.
 // 3. Geçerli nesilde döndürülür (döndürmenin hâli varlıktandır); pencere içinde bir önceki nesille
@@ -79,7 +80,7 @@ export class YenileHandler {
       hesap: sahibinHesabi('Oturum', oturumId),
       adres: komut.ipAdresi,
     };
-    await this.denemeSiniri.hakAyir(anahtar);
+    await this.denemeSiniri.denetle(anahtar);
 
     const sonuc = await this.uow.run(async (islem): Promise<IslemSonucu> => {
       await this.kisiKilidi.kilitle(islem, kullaniciId);
@@ -166,7 +167,7 @@ export class YenileHandler {
     });
 
     if (sonuc.tur === 'tamam') {
-      await this.denemeSiniri.basarili(anahtar);
+      await this.denemeSiniri.sifirla(anahtar);
       return {
         erisimBelirteci: await this.belirtecler.erisimBelirteciUret({
           kullaniciId,
@@ -187,6 +188,7 @@ export class YenileHandler {
         `Kapalı oturuma eski nesil geldi: oturum=${oturumId} neden=kapali_oturuma_eski_nesil`,
       );
     }
+    await this.denemeSiniri.basarisiz(anahtar);
     throw yenilemeBasarisiz();
   }
 

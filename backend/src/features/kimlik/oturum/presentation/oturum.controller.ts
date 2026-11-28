@@ -107,7 +107,7 @@ export class OturumController {
   // Oturum yenileme (TS-002 AK-49). Herkese açıktır: erişim belirtecinin süresi dolmuş olabilir.
   // Adres imzası girişteki gibi burada doğrulanır; imzasız istek hiçbir satıra dokunmadan, öbür
   // başarısızlıklarla aynı cevabı alır. Deneme sınırının anahtarı belirteçteki oturumdur; belirteç
-  // işleyicide doğrulandığı için hak orada ayrılır.
+  // işleyicide doğrulandığı için sınır orada denetlenir (TS-010 AK-13).
   @Post('yenile')
   @HerkeseAcik()
   @DenemeSinirli()

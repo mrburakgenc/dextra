@@ -10,6 +10,7 @@ import { Test } from '@nestjs/testing';
 import pg from 'pg';
 import { AppModule } from '../src/app.module.js';
 import { DenemeSiniri } from '../src/shared/guvenlik/application/deneme-siniri.js';
+import type { DenemeAnahtari } from '../src/shared/guvenlik/domain/deneme-siniri.js';
 import { SinirHatasi } from '../src/shared/http/domain/kodlu-hata.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 
@@ -122,6 +123,64 @@ describe('hakkın ayrılması', () => {
     };
     expect(ret.yenidenDenemeSn).toBeGreaterThanOrEqual(299);
     expect(ret.yenidenDenemeSn).toBeLessThanOrEqual(300);
+  });
+});
+
+// GV-198 (TS-010 AK-14 eki): pencere kararı ve yeni değerler tek saat okumasından türer; iki okuma
+// arasına düşen pencere sınırı sayıyı eski bırakıp pencereyi yeniden başlatamaz.
+describe('saat', () => {
+  it('kilitleme ifadesi saati tek kez okur', async () => {
+    // Uygulamanın sürücüye gönderdiği sorgu metinleri yakalanır (mockRestore kayıtları da sildiği için
+    // geri yüklemeden önce okunur).
+    const sorgu = vi.spyOn(pg.Client.prototype, 'query');
+    let ilkler: unknown[];
+    try {
+      await dene('ortak-s', '192.0.2.8');
+      ilkler = sorgu.mock.calls.map(([ilk]) => ilk as unknown);
+    } finally {
+      sorgu.mockRestore();
+    }
+
+    const metinler = ilkler
+      .map((ilk) =>
+        typeof ilk === 'string' ? ilk : (ilk as { text?: unknown }).text,
+      )
+      .filter(
+        (metin): metin is string =>
+          typeof metin === 'string' && metin.includes('insert into deneme_sayaci'),
+      );
+    expect(metinler).toHaveLength(1);
+    expect(metinler[0]?.match(/clock_timestamp\(\)/g)).toHaveLength(1);
+  });
+
+  it('penceresi tam sınırda biten dolu satırda sayı ile pencere birlikte yenilenir: hak ayrılır, sayı 1 olur, pencere şimdi başlar', async () => {
+    for (let i = 0; i < 5; i += 1) {
+      await dene('ortak-u', '192.0.2.9');
+    }
+    await gozlemci.query(
+      `update deneme_sayaci set pencere_baslangici = clock_timestamp() - interval '15 minutes'
+        where hesap = 'ortak-u' and tur = 'cift'`,
+    );
+
+    expect(await dene('ortak-u', '192.0.2.9')).toBe('hak');
+
+    const { rows } = await gozlemci.query<{ sayi: number; yeni: boolean }>(
+      `select sayi, pencere_baslangici > clock_timestamp() - interval '1 minute' as yeni
+         from deneme_sayaci where hesap = 'ortak-u' and tur = 'cift'`,
+    );
+    expect(rows).toEqual([{ sayi: 1, yeni: true }]);
+  });
+});
+
+// GV-198: adresli ve adressiz sayım tür düzeyinde ayrılır; adresi unutmak derleme hatasıdır (tip
+// denetimi bu dosyayı da sınar: yönerge gereksiz kalırsa tsc hata verir).
+describe('anahtar', () => {
+  it('adres alanı verilmeden anahtar kurulmaz; adressiz sayım adres: null ile açıkça seçilir', () => {
+    // @ts-expect-error adres alanı zorunludur
+    const unutulmus: DenemeAnahtari = { hesap: 'ortak-x' };
+    const adressiz: DenemeAnahtari = { hesap: 'ortak-x', adres: null };
+
+    expect([unutulmus, adressiz]).toHaveLength(2);
   });
 });
 

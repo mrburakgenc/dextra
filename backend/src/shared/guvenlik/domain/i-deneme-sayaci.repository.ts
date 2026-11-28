@@ -12,14 +12,15 @@ export interface SayacDurumu {
 }
 
 export interface DenemeSayaciRepo {
-  // Anahtarın iki satırını (çift, hesap; bu sırayla; adres verilmezse yalnız hesabınkini) yoksa açar
+  // Anahtarın iki satırını (çift, hesap; bu sırayla; adres null ise yalnız hesabınkini) yoksa açar
   // ve işlemin sonuna kadar kilitler.
   // Penceresi geçmiş satırın sayısı sıfırlanır, penceresi şimdi başlar.
   kilitle(anahtar: DenemeAnahtari): Promise<SayacDurumu[]>;
   // Kilitli iki satırın sayısını bir artırır.
   artir(anahtar: DenemeAnahtari): Promise<void>;
-  // Başarılı denemeden sonra: çiftin satırını siler, hesabın sayısından bu denemenin payını (1) düşer.
-  basariliSay(anahtar: DenemeAnahtari): Promise<void>;
+  // Başarılı denemeden sonra: çiftin satırını siler, hesabın sayısından bu denemenin önceden ayrılmış
+  // payını düşer (hak ayrıldıysa 1, ayrılmadıysa 0).
+  basariliSay(anahtar: DenemeAnahtari, pay: 0 | 1): Promise<void>;
   // Penceresi geçmiş en çok `enCok` satırı, başka işlemin kilitlediklerini atlayarak siler; silinen
   // sayıyı döner.
   eskileriSil(enCok: number): Promise<number>;
