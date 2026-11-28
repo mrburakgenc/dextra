@@ -143,6 +143,18 @@ describe('parolaBelirle', () => {
     });
   });
 
+  it.each(['cok_deneme', 'cok_istek'])(
+    '429 %s cevabında hata eşlemesinin sınır iletisi genel hata olur',
+    async (kod) => {
+      vi.mocked(backendIstegi).mockResolvedValue(hata(kod, 429, { yenidenDenemeSn: 90 }));
+
+      await expect(parolaBelirle(BOS_FORM_DURUMU, gecerliForm())).resolves.toEqual({
+        genelHata: `${kod} iletisi`,
+        alanHatalari: {},
+      });
+    },
+  );
+
   it('backend\'e ulaşılamayınca "Şu an ulaşılamıyor" döner', async () => {
     vi.mocked(backendIstegi).mockResolvedValue(ULASILAMADI);
 
