@@ -11,8 +11,10 @@ export interface OutboxIzNotu {
 export interface OutboxIzOlculeri {
   // Hiç denenmemiş (deneme_sayisi 0) ve aktarılmamış en eski notun yaşı; böyle not yoksa null.
   enEskiDenenmemisYasSn: number | null;
-  // Denenmiş ama aktarılamamış not sayısı.
+  // Denenmiş ama aktarılamamış, karantinada olmayan not sayısı.
   denenmisBekleyenSayisi: number;
+  // Deneme sayısı karantina sınırına ulaşmış, aktarılmamış not sayısı.
+  karantinadakiSayisi: number;
 }
 
 // İşlem dışı okuma yüzü: yalnız ölçüler; kilit almaz.
@@ -21,8 +23,8 @@ export interface OutboxIzOkuma {
 }
 
 export interface OutboxIzRepo extends OutboxIzOkuma {
-  // Aktarılmamış, sürümü bilinen ve ertelenmemiş en çok `enCok` notu, başka işlemin kilitlediklerini
-  // atlayarak kilitler. Sıra güvencesi yoktur.
+  // Aktarılmamış, sürümü bilinen, karantinada olmayan ve ertelenmemiş en çok `enCok` notu, başka
+  // işlemin kilitlediklerini atlayarak kilitler. Sıra güvencesi yoktur.
   aktarilacaklariKilitle(
     enCok: number,
     bilinenSurum: number,

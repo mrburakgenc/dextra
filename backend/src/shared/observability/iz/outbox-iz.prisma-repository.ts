@@ -10,6 +10,9 @@ export const SATIR_HATASI_TABAN_ARALIK_SN = 60;
 export const SATIR_HATASI_UST_ARALIK_SN = 3600;
 // Aktarılmış notun silinmeden önce durduğu süre (KR-013 Seçim 5).
 export const AKTARILMIS_SAKLAMA_GUN = 3;
+// Deneme sayısı bu sınıra ulaşan not karantinadadır: alınmaz, silinmez (KR-013 Seçim 8). Elle geri
+// alma: deneme_sayisi 0 yapılır, sonraki_deneme_zamani boşaltılır.
+export const KARANTINA_DENEME_SINIRI = 30;
 
 // Prisma'nın model arayüzünde FOR UPDATE SKIP LOCKED yoktur; sorgular ham SQL'dir.
 function outboxIzRepo(istemci: RepoIstemcisi): OutboxIzRepo {
@@ -25,6 +28,7 @@ function outboxIzRepo(istemci: RepoIstemcisi): OutboxIzRepo {
           from outbox_iz
          where aktarim_zamani is null
            and surum <= ${bilinenSurum}
+           and deneme_sayisi < ${KARANTINA_DENEME_SINIRI}
            and (sonraki_deneme_zamani is null or sonraki_deneme_zamani <= clock_timestamp())
          limit ${enCok}
            for update skip locked`;
@@ -60,15 +64,20 @@ function outboxIzRepo(istemci: RepoIstemcisi): OutboxIzRepo {
         {
           en_eski_denenmemis_yas_sn: number | null;
           denenmis_bekleyen_sayisi: number;
+          karantinadaki_sayisi: number;
         }[]
       >`select extract(epoch from clock_timestamp() - min(olusturma_zamani)
                  filter (where deneme_sayisi = 0))::float8 as en_eski_denenmemis_yas_sn,
-               (count(*) filter (where deneme_sayisi > 0))::int as denenmis_bekleyen_sayisi
+               (count(*) filter (where deneme_sayisi > 0
+                 and deneme_sayisi < ${KARANTINA_DENEME_SINIRI}))::int as denenmis_bekleyen_sayisi,
+               (count(*) filter (where deneme_sayisi >= ${KARANTINA_DENEME_SINIRI}))::int
+                 as karantinadaki_sayisi
           from outbox_iz
          where aktarim_zamani is null`;
       return {
         enEskiDenenmemisYasSn: satir?.en_eski_denenmemis_yas_sn ?? null,
         denenmisBekleyenSayisi: satir?.denenmis_bekleyen_sayisi ?? 0,
+        karantinadakiSayisi: satir?.karantinadaki_sayisi ?? 0,
       };
     },
   };
