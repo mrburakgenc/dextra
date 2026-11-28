@@ -20,6 +20,7 @@ import {
   guardSirasiniDenetle,
   isteyenAlaniniDenetle,
   ortakKoduDenetle,
+  parametreSemasiniDenetle,
   testIceAktarmasiniDenetle,
   ucIsaretleriniDenetle,
   type YapiKurali,
@@ -1164,6 +1165,122 @@ describe('yapı denetimi: guard sırası, uç işaretleri, isteyen alanı, çapr
   });
 });
 
+// Denetleyicide gövde, sorgu ve yol parametresinin şeması (u; KR-014 Yükümlülük 2): şema verilmeyen
+// parametre doğrulama borusundan doğrulanmadan geçer. Yollar src klasörüne görelidir.
+describe('yapı denetimi: parametre şeması', () => {
+  const DENETLEYICI = 'features/ornek/alt/presentation/alt.controller.ts';
+  // Parametreler 4. satırdadır.
+  const denetleyici = (...parametreler: string[]): string =>
+    [
+      "@Controller('alt')",
+      'export class AltController {',
+      "  @Post(':id')",
+      `  yaz(${parametreler.join(', ')}) {}`,
+      '}',
+    ].join('\n');
+  const ihlal = (yol: string, satir: number, isaret: string) => ({
+    kural: 'u',
+    yol,
+    neden: `satır ${String(satir)}: @${isaret} şema taşımıyor; şemasız parametre doğrulanmadan geçer`,
+  });
+
+  it.each<[string, string, string]>([
+    ['argümansız @Body()', '@Body() govde: unknown', 'Body'],
+    ['argümansız @Query()', '@Query() sorgu: X', 'Query'],
+    ["yalnız alan adıyla @Param('id')", "@Param('id') id: string", 'Param'],
+    ['boş nesneyle @Body({})', '@Body({}) govde: X', 'Body'],
+    ['şeması olmayan seçenek nesnesiyle', '@Body({ baska: 1 }) govde: X', 'Body'],
+    ['schema anahtarı boş bırakılınca', '@Body({ schema: undefined }) govde: X', 'Body'],
+  ])('%s kural u ile dosya, satır ve işaretle yakalanır', (_ad, parametre, isaret) => {
+    const sonuc = parametreSemasiniDenetle(
+      kurSrc({ [DENETLEYICI]: denetleyici(parametre) }),
+    );
+    expect(sonuc).toEqual({
+      parametreler: 1,
+      ihlaller: [ihlal(DENETLEYICI, 4, isaret)],
+    });
+  });
+
+  it('ortak koddaki denetleyici de sınanır', () => {
+    const yol = 'shared/konu/presentation/konu.controller.ts';
+    expect(
+      parametreSemasiniDenetle(kurSrc({ [yol]: denetleyici('@Query() s: X') })),
+    ).toEqual({ parametreler: 1, ihlaller: [ihlal(yol, 4, 'Query')] });
+  });
+
+  it('çok satırlı blok yorumdan sonraki şemasız parametrenin satırı doğru söylenir', () => {
+    const metin = [
+      '/*',
+      ' * açıklama',
+      ' */',
+      denetleyici('@Query() sorgu: X'),
+    ].join('\n');
+    expect(parametreSemasiniDenetle(kurSrc({ [DENETLEYICI]: metin }))).toEqual({
+      parametreler: 1,
+      ihlaller: [ihlal(DENETLEYICI, 7, 'Query')],
+    });
+  });
+
+  it.each<[string, string]>([
+    ['@Body({ schema: sema })', '@Body({ schema: sema }) govde: X'],
+    ['@Param({ schema: sema })', '@Param({ schema: sema }) { id }: X'],
+    ['@Query({ schema: sema })', '@Query({ schema: sema }) sorgu: X'],
+    ['kısaltılmış @Body({ schema })', '@Body({ schema }) govde: X'],
+    [
+      'birden çok satıra yayılmış, schema alt satırda',
+      '\n    @Body({\n      schema: sema,\n    })\n    govde: X,\n  ',
+    ],
+  ])('şema taşıyan %s ihlal değildir', (_ad, parametre) => {
+    expect(
+      parametreSemasiniDenetle(kurSrc({ [DENETLEYICI]: denetleyici(parametre) })),
+    ).toEqual({ parametreler: 1, ihlaller: [] });
+  });
+
+  it.each<[string, string, string]>([
+    [
+      'satır yorumundaki',
+      DENETLEYICI,
+      `// örnek: @Body() govde\n${denetleyici()}`,
+    ],
+    [
+      'blok yorumdaki',
+      DENETLEYICI,
+      `/*\n * örnek: @Body() govde\n */\n${denetleyici('/* @Query() */')}`,
+    ],
+    [
+      'dizgi içindeki',
+      DENETLEYICI,
+      `const a = '@Body()';\nconst b = "@Param('id')";\nconst c = \`@Query()\`;\n${denetleyici()}`,
+    ],
+    [
+      'controller olmayan dosyadaki',
+      'features/ornek/alt/presentation/alt.yardimci.ts',
+      denetleyici('@Body() govde: unknown'),
+    ],
+    ['@Headers() parametresindeki', DENETLEYICI, denetleyici('@Headers() b: B')],
+  ])('%s metin sınanmaz ve ihlal değildir', (_ad, yol, metin) => {
+    expect(parametreSemasiniDenetle(kurSrc({ [yol]: metin }))).toEqual({
+      parametreler: 0,
+      ihlaller: [],
+    });
+  });
+
+  it('aynı yöntemde şemalı ve şemasız parametre varsa yalnız şemasız olan ihlaldir', () => {
+    const sonuc = parametreSemasiniDenetle(
+      kurSrc({
+        [DENETLEYICI]: denetleyici(
+          '@Body({ schema: sema }) govde: X',
+          '@Query() sorgu: Y',
+        ),
+      }),
+    );
+    expect(sonuc).toEqual({
+      parametreler: 2,
+      ihlaller: [ihlal(DENETLEYICI, 4, 'Query')],
+    });
+  });
+});
+
 describe('yapı denetimi: gerçek depo', () => {
   it('bütün alt özellikler sınanır ve ihlal yoktur', () => {
     const features = fileURLToPath(
@@ -1265,5 +1382,14 @@ describe('yapı denetimi: gerçek depo', () => {
   it("feature'lar guard, hata süzgeci, interceptor ya da boru kopyası kurmaz", () => {
     const src = fileURLToPath(new URL('../../..', import.meta.url));
     expect(caprazKesenKopyayiDenetle(src)).toEqual([]);
+  });
+
+  // Parametre bulamayan denetim ihlalsiz görünmesin diye sınanan sayı sıfırdan büyük olmalıdır.
+  it('denetleyicilerin her gövde, sorgu ve yol parametresi şema taşır', () => {
+    const src = fileURLToPath(new URL('../../..', import.meta.url));
+    const { parametreler, ihlaller } = parametreSemasiniDenetle(src);
+    process.stdout.write(`sınanan parametre: ${String(parametreler)}\n`);
+    expect(parametreler).toBeGreaterThan(0);
+    expect(ihlaller).toEqual([]);
   });
 });
