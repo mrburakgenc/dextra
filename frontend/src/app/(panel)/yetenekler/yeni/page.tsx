@@ -2,6 +2,7 @@ import { AlinamayanListeler } from '../../../../features/kimlik/alinamayan-liste
 import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
 import { YetenekYazFormu } from '../../../../features/kimlik/yetenek/yetenek-formu';
 import { yetenekSecenekleri } from '../../../../features/kimlik/yetenek/yetenek-listesi';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';
 
 // Yetenek yaz (TS-004 "Yönetim ekranları"): form tür düzeyinde sorulur; son sözü backend söyler.
@@ -21,7 +22,7 @@ export default async function YeniYetenekSayfasi() {
         )}
       </Can>
       <Can not I="olustur" a="Yetenek">
-        <p role="alert">{YETKI_YOK}</p>
+        <GenelHata ileti={YETKI_YOK} />
       </Can>
     </main>
   );

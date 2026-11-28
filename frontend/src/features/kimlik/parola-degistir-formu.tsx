@@ -3,9 +3,9 @@
 import { useActionState } from 'react';
 import { Alan } from '../../shared/ui/alan';
 import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../shared/ui/hata-iletisi';
 import { parolaDegistir } from './eylemler';
 import { BOS_FORM_DURUMU } from './form-durumu';
-import { GenelHata } from './is-parcalari';
 
 // Parolamı değiştir (TS-004 "Parola değiştirme ve oturumlar ekranları"): üç alan da parola
 // girdisidir ve varsayılan değer taşımaz; çatı işi biten formu sıfırladığı için hata durumunda

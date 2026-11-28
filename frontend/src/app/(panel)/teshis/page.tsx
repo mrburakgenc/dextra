@@ -15,6 +15,7 @@ import {
 } from '../../../features/kimlik/yetenek/yetenek-teshisi-gorunumu';
 import { alanHatalari } from '../../../shared/backend/hata';
 import { listeHatasi, YETKI_YOK } from '../../../shared/liste/liste-parcalari';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 
 function tekDeger(deger: string | string[] | undefined): string | undefined {
@@ -57,7 +58,7 @@ export default async function TeshisSayfasi({
   } else if (sonuc !== undefined) {
     const backendHatalari = Object.entries(alanHatalari(sonuc.hata));
     if (sonuc.hata.kod === 'bulunamadi') {
-      icerik = <p role="alert">{KAYIT_BULUNAMADI}</p>;
+      icerik = <GenelHata ileti={KAYIT_BULUNAMADI} />;
     } else if (backendHatalari.length > 0) {
       hatalar = Object.fromEntries(
         backendHatalari.map(([alan, neden]) => [formAlani(alan), neden]),
@@ -84,7 +85,7 @@ export default async function TeshisSayfasi({
         </>
       </Can>
       <Can not I="teshis" a="Yetenek">
-        <p role="alert">{YETKI_YOK}</p>
+        <GenelHata ileti={YETKI_YOK} />
       </Can>
     </main>
   );

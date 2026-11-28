@@ -1,5 +1,6 @@
 'use client';
 
+import { GenelHata } from '../shared/ui/hata-iletisi';
 import { YenidenDene } from '../shared/ui/yeniden-dene';
 
 // Kök hata sınırı: kök düzenin altındaki bir sayfa ya da düzen fırlatırsa çatının varsayılan
@@ -8,7 +9,7 @@ import { YenidenDene } from '../shared/ui/yeniden-dene';
 export default function KokHataSiniri() {
   return (
     <main id="ana-icerik" className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
-      <p role="alert">Beklenmeyen bir hata oluştu</p>
+      <GenelHata ileti="Beklenmeyen bir hata oluştu" />
       <p>
         <YenidenDene className="text-blue-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" />
       </p>

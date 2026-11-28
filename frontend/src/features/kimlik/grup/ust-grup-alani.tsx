@@ -1,3 +1,4 @@
+import { AlanHatasi } from '../../../shared/ui/hata-iletisi';
 import type { UstGrupSecenekleri } from './grup-listesi';
 
 // Üst grup seçimi (TS-004 "Yönetim ekranları" ve form kuralları): etiketi seçime bağlıdır, hatası
@@ -38,11 +39,7 @@ export function UstGrupAlani({
         ))}
       </select>
       {secenekler.dahaFazlasiVar && <p className="text-sm">İlk 100 grup gösteriliyor</p>}
-      {hata !== undefined && (
-        <p id={hataKimligi} role="alert" className="text-sm text-red-700">
-          {hata}
-        </p>
-      )}
+      <AlanHatasi kimlik={hataKimligi} ileti={hata} />
     </div>
   );
 }

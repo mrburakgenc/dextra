@@ -3,9 +3,9 @@
 import { startTransition, type SubmitEvent, useActionState, useRef, useState } from 'react';
 import { icerikAnahtarli } from '../../../shared/liste/icerik-anahtari';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { AlanHatasi, GenelHata } from '../../../shared/ui/hata-iletisi';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
 import { BOS_FORM_DURUMU } from '../form-durumu';
-import { GenelHata } from '../is-parcalari';
 import { SecimAlani } from '../uyelik/uyelik-isleri';
 import type { YetenekSecenekleri } from './yetenek-listesi';
 import { yetenekYaz, yetenekYenile } from './yetenek-eylemleri';
@@ -206,7 +206,7 @@ function SartSatirAlanlari({
           className={GIRDI}
         />
       )}
-      <HataIletisi kimlik={hataKimligi} ileti={alanHatasi ?? degerHatasi} />
+      <AlanHatasi kimlik={hataKimligi} ileti={alanHatasi ?? degerHatasi} />
       <button type="button" onClick={cikar} className={IKINCIL_DUGME}>
         {`${String(sira + 1)}. şartı çıkar`}
       </button>
@@ -237,22 +237,11 @@ function SaklananSatirAlani({
       <input type="hidden" name="sartDeger" value={JSON.stringify(deger)} />
       <code className="break-all">{JSON.stringify(satir.oge)}</code>
       <p className="text-sm">Bu şart formda düzenlenemez; yalnız çıkarılabilir</p>
-      <HataIletisi kimlik={`sart-${String(satir.anahtar)}-hata`} ileti={hata} />
+      <AlanHatasi kimlik={`sart-${String(satir.anahtar)}-hata`} ileti={hata} />
       <button type="button" onClick={cikar} className={IKINCIL_DUGME}>
         {`${String(sira + 1)}. şartı çıkar`}
       </button>
     </fieldset>
-  );
-}
-
-function HataIletisi({ kimlik, ileti }: Readonly<{ kimlik: string; ileti: string | undefined }>) {
-  if (ileti === undefined) {
-    return null;
-  }
-  return (
-    <p id={kimlik} role="alert" className="text-sm text-red-700">
-      {ileti}
-    </p>
   );
 }
 
@@ -335,7 +324,7 @@ function IcerikAlanlari({
         >
           Şart ekle
         </button>
-        <HataIletisi kimlik="sart-hata" ileti={sartHatasi} />
+        <AlanHatasi kimlik="sart-hata" ileti={sartHatasi} />
       </fieldset>
       <Kutu
         ad="butunBirimler"
@@ -367,7 +356,7 @@ function IcerikAlanlari({
             aria-describedby={kolonHatasi === undefined ? undefined : 'kolonlar-hata'}
             className={GIRDI}
           />
-          <HataIletisi kimlik="kolonlar-hata" ileti={kolonHatasi} />
+          <AlanHatasi kimlik="kolonlar-hata" ileti={kolonHatasi} />
         </div>
       ) : (
         // Virgülle yazılınca kaybolacak liste: saklandığı yazımla gösterilir ve aynen gider;
@@ -379,7 +368,7 @@ function IcerikAlanlari({
           ))}
           <code className="break-all">{JSON.stringify(sakliKolonlar)}</code>
           <p className="text-sm">Bu kolon listesi formda düzenlenemez; değiştirirsen baştan yazılır</p>
-          <HataIletisi kimlik="kolonlar-hata" ileti={kolonHatasi} />
+          <AlanHatasi kimlik="kolonlar-hata" ileti={kolonHatasi} />
           <button
             type="button"
             onClick={() => {
@@ -431,7 +420,7 @@ function OncelikAlani({
       <p className="text-sm">
         0 ile 100 arasında bir tam sayı; büyük olan kazanır
       </p>
-      <HataIletisi kimlik="oncelik-hata" ileti={hata} />
+      <AlanHatasi kimlik="oncelik-hata" ileti={hata} />
     </div>
   );
 }
@@ -463,7 +452,7 @@ function EtkiAlanlari({
           <option value="izin">İzin</option>
           <option value="yasak">Yasak</option>
         </select>
-        <HataIletisi kimlik="giremez-hata" ileti={hata} />
+        <AlanHatasi kimlik="giremez-hata" ileti={hata} />
       </div>
       {etki === 'yasak' && (
         <div
