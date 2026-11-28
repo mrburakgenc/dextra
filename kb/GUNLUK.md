@@ -109,3 +109,6 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-11-29] taslak | KU-025 Ön yüzde bir feature'ın kökünde dosya durmaz; her konu kendi alt klasöründedir
 ## [2026-11-29] taslak | KU-026 Ön yüzde tarih ve para yalnız ortak biçim yardımcısıyla gösterilir
 ## [2026-11-29] taslak | KU-027 Uçtaki her gövde, sorgu ve yol parametresi şema taşır
+## [2026-11-29] taslak | KU-028 Ön yüzde form verisi tarayıcının kalıcı deposuna yazılmaz
+## [2026-11-29] taslak | KU-029 Ön yüze kitaplık kullanıcıya sorulmadan kurulmaz
+## [2026-11-29] taslak | KU-030 Doğrulama iki tarafta Zod ile ayrı dosyalarda yazılır; ortak çalışan paket yoktur
