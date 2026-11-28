@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import {
   adHaritasi,
   etkiYazimi,
@@ -16,6 +16,7 @@ import {
 } from '../../../../features/kimlik/yetenek/yetenek-listesi';
 import { tarihSaat } from '../../../../shared/bicim/bicim';
 import { BOS, kimliginAdi, listeHatasi } from '../../../../shared/liste/liste-parcalari';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 
 function Kabuk({
   children,
@@ -52,7 +53,7 @@ export default async function YetenekSayfasi({
     return (
       <Kabuk>
         {sonuc.hata.kod === 'bulunamadi' ? (
-          <p role="alert">{KAYIT_BULUNAMADI}</p>
+          <GenelHata ileti={KAYIT_BULUNAMADI} />
         ) : (
           listeHatasi(sonuc.hata)
         )}

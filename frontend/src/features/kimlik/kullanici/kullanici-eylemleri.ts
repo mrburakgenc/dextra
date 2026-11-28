@@ -1,18 +1,18 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { headers } from 'next/headers';
 import { z } from 'zod';
-import type { BackendHatasi } from '../../shared/backend/hata';
-import { backendIstegi } from '../../shared/backend/istek';
-import { gonderilenDegerler, type KullaniciIsDurumu } from './form-durumu';
-import { isHatasi as ortakIsHatasi, KAYIT_BULUNAMADI } from './is-hatasi';
+import type { BackendHatasi } from '../../../shared/backend/hata';
+import { backendIstegi } from '../../../shared/backend/istek';
+import { gonderilenDegerler, type KullaniciIsDurumu } from '../_shared/form-durumu';
+import { isHatasi as ortakIsHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
 import {
   GorunenAdSemasi,
   KullaniciAcSemasi,
   KullaniciKimligi,
   semaAlanHatalari,
-} from './semalar';
+} from '../_shared/semalar';
+import { uygulamaAdresi } from '../_shared/uygulama-adresi';
 
 // Kullanıcı işlerinin Server Action'ları (TS-004 Değişmez 4 ve "Yönetim ekranları"): girdi önce
 // şemayla doğrulanır, sonra backend çağrılır. Kaydı değiştiren iş başarıdan sonra sayfayı
@@ -36,11 +36,10 @@ async function isHatasi(hata: BackendHatasi): Promise<KullaniciIsDurumu> {
   return { ...(await ortakIsHatasi(hata)), parolaAdresi: null };
 }
 
-// Parola belirleme ekranının tam adresi. Sitenin adresi isteğin Origin başlığından okunur; çatı
-// Server Action'da bu başlığı Host ile karşılaştırır.
-async function parolaAdresi(govde: unknown): Promise<KullaniciIsDurumu> {
+// Parola belirleme ekranının tam adresi. Kök UYGULAMA_ADRESI'dir; eylem onu backend'i çağırmadan
+// önce okur (uygulama-adresi.ts).
+function parolaAdresi(kok: string, govde: unknown): KullaniciIsDurumu {
   const { parolaBaglantisiKodu } = KodCevabi.parse(govde);
-  const kok = (await headers()).get('origin') ?? '';
   const sorgu = new URLSearchParams({ kod: parolaBaglantisiKodu }).toString();
   return { ...BASARILI, parolaAdresi: `${kok}/parola-belirle?${sorgu}` };
 }
@@ -58,6 +57,7 @@ export async function kullaniciAc(
     return { ...BASARILI, alanHatalari: semaAlanHatalari(girdi.error), degerler };
   }
 
+  const kok = uygulamaAdresi();
   const sonuc = await backendIstegi({
     yol: '/kimlik/kullanici',
     yontem: 'POST',
@@ -71,7 +71,7 @@ export async function kullaniciAc(
     }
     return { ...(await isHatasi(sonuc.hata)), degerler };
   }
-  return parolaAdresi(sonuc.govde);
+  return parolaAdresi(kok, sonuc.govde);
 }
 
 export async function gorunenAdiDegistir(
@@ -150,6 +150,7 @@ export async function parolaKoduUret(
   _onceki: KullaniciIsDurumu,
   form: FormData,
 ): Promise<KullaniciIsDurumu> {
+  const kok = uygulamaAdresi();
   const sonuc = await kayitIsi(form, 'parola-baglantisi');
   if (sonuc === null) {
     return genelHata(KAYIT_BULUNAMADI);
@@ -157,5 +158,5 @@ export async function parolaKoduUret(
   if (!sonuc.basarili) {
     return isHatasi(sonuc.hata);
   }
-  return parolaAdresi(sonuc.govde);
+  return parolaAdresi(kok, sonuc.govde);
 }

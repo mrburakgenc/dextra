@@ -10,10 +10,7 @@ vi.mock('server-only', () => ({}));
 const depo = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), delete: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: () => Promise.resolve(depo),
-  headers: () =>
-    Promise.resolve(
-      new Headers({ 'user-agent': 'deneme', origin: 'http://panel.sinama:3100' }),
-    ),
+  headers: () => Promise.resolve(new Headers({ 'user-agent': 'deneme' })),
 }));
 vi.mock('next/navigation', () => ({
   redirect: vi.fn((yol: string) => {
@@ -75,6 +72,7 @@ function alanHatasi(etiket: string): string | null {
 beforeEach(() => {
   vi.stubEnv('BACKEND_ADRESI', 'http://backend.sinama:3001');
   vi.stubEnv('ARACI_KATMAN_SIRRI', 'sinama-sirri-0123456789abcdefghijklmnop');
+  vi.stubEnv('UYGULAMA_ADRESI', 'http://panel.sinama:3100');
   vi.stubGlobal('fetch', sahteFetch);
   depo.get.mockImplementation((ad: string) =>
     ad === 'dextra_erisim' ? { name: ad, value: 'erisim' } : undefined,

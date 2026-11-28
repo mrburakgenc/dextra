@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
-import { cikisYap } from '../../features/kimlik/eylemler';
+import { cikisYap } from '../../features/kimlik/oturum/eylemler';
 import { kimlikGerekliyseOturumuBitir } from '../../shared/backend/hata';
 import { backendIstegi, ULASILAMIYOR } from '../../shared/backend/istek';
 import { BAGLANTI } from '../../shared/liste/liste-parcalari';
 import { erisimBelirteciniOku, yenilemeCerezleriVar } from '../../shared/oturum/cerezler';
 import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../shared/ui/hata-iletisi';
 import { YenidenDene } from '../../shared/ui/yeniden-dene';
 import { Can, YetkiSaglayici } from '../../shared/yetki/yetki-saglayici';
 
@@ -59,7 +60,7 @@ export default async function PanelDuzeni({
     if (await yenilemeCerezleriVar()) {
       return (
         <main id="ana-icerik" className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
-          <p role="alert">{ULASILAMIYOR}</p>
+          <GenelHata ileti={ULASILAMIYOR} />
           <p>
             <YenidenDene className={BAGLANTI} />
           </p>
@@ -89,7 +90,7 @@ export default async function PanelDuzeni({
     }
     icerik = (
       <main id="ana-icerik" className="mx-auto max-w-2xl p-8">
-        <p role="alert">{sonuc.basarili ? ULASILAMIYOR : sonuc.hata.ileti}</p>
+        <GenelHata ileti={sonuc.basarili ? ULASILAMIYOR : sonuc.hata.ileti} />
       </main>
     );
   }

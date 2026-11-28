@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/kullanicilar',
   useSearchParams: () => new URLSearchParams('sayfa=2'),
 }));
-vi.mock('../../features/kimlik/eylemler', () => ({ cikisYap: vi.fn() }));
+vi.mock('../../features/kimlik/oturum/eylemler', () => ({ cikisYap: vi.fn() }));
 
 const sahteFetch = vi.fn<typeof fetch>();
 

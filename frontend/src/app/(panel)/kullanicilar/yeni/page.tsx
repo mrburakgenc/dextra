@@ -1,5 +1,6 @@
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
-import { KullaniciAcFormu } from '../../../../features/kimlik/kullanici-ac-formu';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
+import { KullaniciAcFormu } from '../../../../features/kimlik/kullanici/kullanici-ac-formu';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';
 
 // Kullanıcı aç (TS-004 "Yönetim ekranları"): form tür düzeyinde sorulur; son sözü backend söyler.
@@ -11,7 +12,7 @@ export default function YeniKullaniciSayfasi() {
         <KullaniciAcFormu />
       </Can>
       <Can not I="olustur" a="Kullanici">
-        <p role="alert">{YETKI_YOK}</p>
+        <GenelHata ileti={YETKI_YOK} />
       </Can>
     </main>
   );

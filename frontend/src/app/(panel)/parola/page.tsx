@@ -1,4 +1,4 @@
-import { ParolaDegistirFormu } from '../../../features/kimlik/parola-degistir-formu';
+import { ParolaDegistirFormu } from '../../../features/kimlik/parola/parola-degistir-formu';
 
 // Parolamı değiştir (TS-004 "Parola değiştirme ve oturumlar ekranları"): oturumu olan herkesin
 // işidir; yetenek aranmaz.

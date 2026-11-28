@@ -1,11 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
-import { kaydiEtiketle } from '../../shared/yetki/yetki';
-import { Can } from '../../shared/yetki/yetki-saglayici';
-import { BOS_KULLANICI_IS_DURUMU } from './form-durumu';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
+import { kaydiEtiketle } from '../../../shared/yetki/yetki';
+import { Can } from '../../../shared/yetki/yetki-saglayici';
+import { BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
 import {
   gorunenAdiDegistir,
   parolaKoduUret,
@@ -13,7 +14,7 @@ import {
   yenidenAc,
 } from './kullanici-eylemleri';
 import type { KullaniciKaydi } from './kullanici-kaydi';
-import { ParolaAdresi } from './parola-adresi';
+import { ParolaAdresi } from '../parola/parola-adresi';
 
 // Kayıt sayfasındaki işler (TS-004 "Yönetim ekranları" ve "Yetki kurallarının ekrana
 // taşınması"): her iş kayıt düzeyinde, kayıt türüyle etiketlenerek sorulur; görünen ad formu
@@ -22,17 +23,6 @@ import { ParolaAdresi } from './parola-adresi';
 
 const IKINCIL_DUGME =
   'rounded border border-gray-500 px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
-
-function GenelHata({ ileti }: Readonly<{ ileti: string | null }>) {
-  if (ileti === null) {
-    return null;
-  }
-  return (
-    <p role="alert" className="font-medium text-red-700">
-      {ileti}
-    </p>
-  );
-}
 
 function GorunenAdFormu({ id }: Readonly<{ id: string }>) {
   const [durum, eylem] = useActionState(gorunenAdiDegistir, BOS_KULLANICI_IS_DURUMU);

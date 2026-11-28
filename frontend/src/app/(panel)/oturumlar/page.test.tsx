@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOS_FORM_DURUMU } from '../../../features/kimlik/form-durumu';
+import { BOS_FORM_DURUMU } from '../../../features/kimlik/_shared/form-durumu';
 import { oturumKapat } from '../../../features/kimlik/oturum/oturum-eylemleri';
 import { tarihSaat } from '../../../shared/bicim/bicim';
 import type { YetkiKurali } from '../../../shared/yetki/yetki';

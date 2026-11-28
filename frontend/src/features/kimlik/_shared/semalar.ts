@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SartOgesi as SartOgesiSemasi } from './yetenek/yetenek-listesi';
+import { SartOgesi as SartOgesiSemasi } from '../yetenek/yetenek-listesi';
 import {
   DEGER_TURLERI,
   ISLECLER,
@@ -8,7 +8,7 @@ import {
   type SartCevrimi,
   type SartOgesi,
   sartOgesine,
-} from './yetenek/yetenek-sarti';
+} from '../yetenek/yetenek-sarti';
 
 // Kimlik ekranlarının Zod şemaları (KR-014: ön yüzün kendi şeması; backend'den içe aktarılmaz).
 // Biçimler backend sözleşmesindeki gibidir (TS-004 "İlk ekranların sözleşmesi"); son sözü

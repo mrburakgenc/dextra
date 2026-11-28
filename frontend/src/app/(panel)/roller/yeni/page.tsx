@@ -1,5 +1,6 @@
-import { YETKI_YOK } from '../../../../features/kimlik/is-hatasi';
+import { YETKI_YOK } from '../../../../features/kimlik/_shared/is-hatasi';
 import { RolOlusturFormu } from '../../../../features/kimlik/rol/rol-olustur-formu';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 import { Can } from '../../../../shared/yetki/yetki-saglayici';
 
 // Rol oluştur (TS-004 "Yönetim ekranları"): form tür düzeyinde sorulur; son sözü backend söyler.
@@ -11,7 +12,7 @@ export default function YeniRolSayfasi() {
         <RolOlusturFormu />
       </Can>
       <Can not I="olustur" a="Rol">
-        <p role="alert">{YETKI_YOK}</p>
+        <GenelHata ileti={YETKI_YOK} />
       </Can>
     </main>
   );

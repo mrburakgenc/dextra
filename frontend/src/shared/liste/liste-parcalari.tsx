@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { type BackendHatasi, kimlikGerekliyseOturumuBitir } from '../backend/hata';
+import { GenelHata } from '../ui/hata-iletisi';
 import type { Liste } from './liste-istegi';
 import { type SorguAlanlari, sorguMetni } from './sorgu';
 
@@ -33,9 +34,7 @@ export const YETKI_YOK = 'Bu sayfayı görme yetkin yok';
 // ileti olur. Yönlendirme sayfa çizilmeden olsun diye bileşen değil, sayfanın çağırdığı işlevdir.
 export function listeHatasi(hata: BackendHatasi): ReactNode {
   kimlikGerekliyseOturumuBitir(hata);
-  return (
-    <p role="alert">{hata.kod === 'yetki_yok' ? YETKI_YOK : hata.ileti}</p>
-  );
+  return <GenelHata ileti={hata.kod === 'yetki_yok' ? YETKI_YOK : hata.ileti} />;
 }
 
 // suzgec: sıralama ve sayfa dışındaki sorgu alanları; bağlantıda korunur.

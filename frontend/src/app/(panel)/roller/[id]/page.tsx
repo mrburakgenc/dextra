@@ -1,9 +1,10 @@
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import { RolIsleri } from '../../../../features/kimlik/rol/rol-isleri';
 import { RolKaydi } from '../../../../features/kimlik/rol/rol-listesi';
 import { BOS, listeHatasi } from '../../../../shared/liste/liste-parcalari';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 
 // Rolün kaydı ve işleri (TS-004 "Yönetim ekranları"). 404 bulunamadı iletisi olur; 401 oturum
 // bitti yoluna gider; 403 ve öbür hatalar liste ekranlarındaki gibi ileti olur. Silinmiş kayıtta
@@ -18,7 +19,7 @@ export default async function RolSayfasi({
       <main id="ana-icerik" className="mx-auto flex max-w-2xl flex-col gap-6 p-8">
         <h1 className="text-3xl font-bold">Rol</h1>
         {sonuc.hata.kod === 'bulunamadi' ? (
-          <p role="alert">{KAYIT_BULUNAMADI}</p>
+          <GenelHata ileti={KAYIT_BULUNAMADI} />
         ) : (
           listeHatasi(sonuc.hata)
         )}

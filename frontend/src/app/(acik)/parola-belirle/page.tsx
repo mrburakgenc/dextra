@@ -1,4 +1,4 @@
-import { ParolaBelirleFormu } from '../../../features/kimlik/parola-belirle-formu';
+import { ParolaBelirleFormu } from '../../../features/kimlik/parola/parola-belirle-formu';
 
 // Kod adresten (?kod=...) okunur; tek ve boş olmayan değer yoksa form gösterilmez.
 export default async function ParolaBelirleSayfasi({

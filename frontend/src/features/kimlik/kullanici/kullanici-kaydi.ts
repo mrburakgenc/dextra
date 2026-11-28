@@ -1,9 +1,9 @@
 import 'server-only';
 import { z } from 'zod';
-import type { BackendHatasi } from '../../shared/backend/hata';
-import { backendIstegi } from '../../shared/backend/istek';
-import { KAYIT_BULUNAMADI } from './is-hatasi';
-import { KullaniciKimligi } from './semalar';
+import type { BackendHatasi } from '../../../shared/backend/hata';
+import { backendIstegi } from '../../../shared/backend/istek';
+import { KAYIT_BULUNAMADI } from '../_shared/is-hatasi';
+import { KullaniciKimligi } from '../_shared/semalar';
 
 // Tek kullanıcının kaydı (TS-004 "Yönetim ekranları"): backend'in GET kimlik/kullanici/:id
 // sözleşmesi ön yüzde ayrı yazılır (KR-014). Kayıtta yalnız kişinin görebildiği kolonlar gelir;

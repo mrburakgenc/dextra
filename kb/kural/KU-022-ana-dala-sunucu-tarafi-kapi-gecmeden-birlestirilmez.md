@@ -24,7 +24,7 @@ Arka yüz, ön yüz ve araç testleri yalnız bu kapıda koşar; yerel kapı aja
 PR'da dört iş de geçmiş, özet yorumu (kabule geçen düğümler ve kapı dosyalarındaki değişiklik) okunmuş; birleştirme ondan sonra yapılır. Kapı koşamıyorsa KR-017'nin istisna yolu uygulanır: birleştirme kararını kullanıcı verir ve nedenini PR'a yazar.
 
 ## Bu depodaki denetim
-Bugün gözden geçirmedir: `main` dalının koruma kuralı yoktur (2026-11-27'de ölçüldü), yani birleştirmeyi durduran bir düzenek yoktur. Koruma kuralı kurulup dört iş zorunlu kontrol yapılınca kuralı GitHub zorlar.
+2026-11-28'den beri kuralı GitHub zorlar: `main` için kural kümesi kuruldu (kullanıcının seçimi: "PR ve dört kontrol zorunlu"; kural kümesi 28301662, `gh api repos/mrburakgenc/dextra/rules/branches/main` ile okunur). Ana dala yalnız PR ile girilir; zincir, arac-testleri, arka-yuz ve on-yuz kontrolleri GitHub Actions'tan geçmeden birleştirilemez; doğrudan itme, zorla itme ve dalın silinmesi kapalıdır; kuralı atlayabilen hesap yoktur. Onay zorunluluğu konmadı: depoda tek hesap vardır ve kişi kendi PR'ını onaylayamaz. Kural kümesi depoda değil GitHub ayarındadır; bu yüzden kuralın denetim düzeyi gözden geçirme olarak yazılıdır (aşağıdaki açık uç). 2026-11-27'deki ilk ölçümde koruma yoktu.
 
 ## Açık uçlar
 - AU-1: Ana dalın koruma kuralı kurulunca bu kuralın denetimi nasıl gösterilecek: GitHub ayarı bir denetim düğümüyle temsil edilecek mi, kural gözden geçirme düzeyinde mi kalacak?

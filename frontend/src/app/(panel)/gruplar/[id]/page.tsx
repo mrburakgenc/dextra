@@ -1,11 +1,12 @@
 import { GrupIsleri } from '../../../../features/kimlik/grup/grup-isleri';
 import { GrupKaydi, ustGrupSecenekleri } from '../../../../features/kimlik/grup/grup-listesi';
-import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/is-hatasi';
-import { kaydiGetir } from '../../../../features/kimlik/kayit-istegi';
-import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/kayit-satirlari';
+import { KAYIT_BULUNAMADI } from '../../../../features/kimlik/_shared/is-hatasi';
+import { kaydiGetir } from '../../../../features/kimlik/_shared/kayit-istegi';
+import { KayitBasligi, KayitSatirlari } from '../../../../features/kimlik/_shared/kayit-satirlari';
 import { kimlikGerekliyseOturumuBitir } from '../../../../shared/backend/hata';
 import { tarihSaat } from '../../../../shared/bicim/bicim';
 import { BOS, kimliginAdi, listeHatasi } from '../../../../shared/liste/liste-parcalari';
+import { GenelHata } from '../../../../shared/ui/hata-iletisi';
 
 // Grubun kaydı ve işleri (TS-004 "Yönetim ekranları"). 404 bulunamadı iletisi olur; 401 oturum
 // bitti yoluna gider; 403 ve öbür hatalar liste ekranlarındaki gibi ileti olur. Taşı için üst grup
@@ -22,7 +23,7 @@ export default async function GrupSayfasi({
       <main id="ana-icerik" className="mx-auto flex max-w-2xl flex-col gap-6 p-8">
         <h1 className="text-3xl font-bold">Grup</h1>
         {sonuc.hata.kod === 'bulunamadi' ? (
-          <p role="alert">{KAYIT_BULUNAMADI}</p>
+          <GenelHata ileti={KAYIT_BULUNAMADI} />
         ) : (
           listeHatasi(sonuc.hata)
         )}

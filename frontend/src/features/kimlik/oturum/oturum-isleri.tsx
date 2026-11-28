@@ -2,10 +2,10 @@
 
 import { useActionState, useState } from 'react';
 import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { kaydiEtiketle } from '../../../shared/yetki/yetki';
 import { Can } from '../../../shared/yetki/yetki-saglayici';
-import { BOS_FORM_DURUMU } from '../form-durumu';
-import { GenelHata } from '../is-parcalari';
+import { BOS_FORM_DURUMU } from '../_shared/form-durumu';
 import { oturumKapat } from './oturum-eylemleri';
 import type { OturumKaydi } from './oturum-listesi';
 

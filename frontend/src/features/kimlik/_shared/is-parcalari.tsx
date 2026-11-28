@@ -1,8 +1,9 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Alan } from '../../shared/ui/alan';
-import { GonderDugmesi } from '../../shared/ui/gonder-dugmesi';
+import { Alan } from '../../../shared/ui/alan';
+import { GonderDugmesi } from '../../../shared/ui/gonder-dugmesi';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 import { BOS_FORM_DURUMU, type FormDurumu } from './form-durumu';
 
 // Rol ve grup işlerinin ortak parçaları (TS-004 "Yönetim ekranları" ve form kuralları): genel hata
@@ -12,17 +13,6 @@ export type IsEylemi = (onceki: FormDurumu, form: FormData) => Promise<FormDurum
 
 const IKINCIL_DUGME =
   'rounded border border-gray-500 px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
-
-export function GenelHata({ ileti }: Readonly<{ ileti: string | null }>) {
-  if (ileti === null) {
-    return null;
-  }
-  return (
-    <p role="alert" className="font-medium text-red-700">
-      {ileti}
-    </p>
-  );
-}
 
 // Kaydın adını değiştiren form; başarıda eylem sayfayı tazeler.
 export function AdFormu({ id, eylem }: Readonly<{ id: string; eylem: IsEylemi }>) {
