@@ -521,13 +521,23 @@ it('f) ret kaydı yazılamazsa (ret_kaydi tablosunun adı değiştirilmişken) c
 
   expect(ret.status).toBe(403);
   expect(ret.body).toEqual(RET_GOVDESI);
-  expect(
-    hatalar.mock.calls.filter(([ileti]) =>
-      String(ileti).startsWith(
-        `istek ${istekKimligi(ret)}: ret kaydı yazılamadı:`,
-      ),
-    ),
-  ).toHaveLength(1);
+  const yazilamadi = hatalar.mock.calls
+    .map(([ileti]) => String(ileti))
+    .filter((ileti) =>
+      ileti.startsWith(`istek ${istekKimligi(ret)}: ret kaydı yazılamadı:`),
+    );
+  expect(yazilamadi).toHaveLength(1);
+  // Satır hata süzgecinin biçimindedir: sınıf ve kod, sonra yalnız yığın çerçeveleri; hatanın metni
+  // (tablonun adı ve "yok" bildirimi) yazılmaz (KR-013 Seçim 9, taslak).
+  const [baslik, ...cerceveler] = String(yazilamadi[0]).split('\n');
+  expect(baslik).toBe(
+    `istek ${istekKimligi(ret)}: ret kaydı yazılamadı: PrismaClientKnownRequestError (kod P2021)`,
+  );
+  expect(cerceveler.length).toBeGreaterThan(0);
+  for (const cerceve of cerceveler) {
+    expect(cerceve).toMatch(/^\s+at /);
+  }
+  expect(yazilamadi[0]).not.toMatch(/ret_kaydi|does not exist/);
   expect(await retKayitlari(kisi)).toEqual([]);
   expect(await oturumSatiri(baskasi.oturum)).toEqual(onceki);
 });

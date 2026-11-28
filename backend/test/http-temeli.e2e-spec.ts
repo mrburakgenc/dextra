@@ -44,6 +44,9 @@ import { type AppDatabases, createAppDatabases } from './test-database.js';
 const UUID_V7 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+// Hatanın metnine girdiyle giren değer; günlüğe girmemelidir (KR-013 Seçim 9, taslak).
+const SIZINTI_ISARETI = 'SIZINTI5551234';
+
 const govdeSemasi = z.object({ ad: z.string().min(1) });
 const sorguSemasi = z.object({ sayi: z.coerce.number().int() });
 const hataKoduSemasi = z.enum(
@@ -139,6 +142,27 @@ class SinamaController {
       where: { id: yeniKimlik() },
       data: { surum: 2 },
     });
+  }
+
+  @Post('dogrulama-sizintisi')
+  @HerkeseAcik()
+  async dogrulamaSizintisi(): Promise<void> {
+    // Yanlış türde alan (surum) ve komşu alanda işaret: gerçek PrismaClientValidationError; metni
+    // çağrının bütün argümanlarını çok satırda yazar.
+    await this.prisma.outboxIz.create({
+      data: {
+        id: yeniKimlik(),
+        surum: 'bir' as unknown as number,
+        govde: { isaret: SIZINTI_ISARETI },
+      },
+    });
+  }
+
+  @Post('ham-uuid')
+  @HerkeseAcik()
+  async hamUuid(): Promise<void> {
+    // Ham sorguda geçersiz uuid çevirmesi: gerçek P2010; metni çevrilemeyen değeri taşır.
+    await this.prisma.$queryRaw`select ${SIZINTI_ISARETI}::uuid`;
   }
 
   @Get('sure-asimi')
@@ -323,13 +347,53 @@ describe('HTTP temeli', () => {
       expect(cevap.text).not.toContain('.ts');
       expect(cevap.text).not.toContain('/');
       expect(cevap.text).not.toMatch(/\bat /);
-      expect(gunluk).toHaveBeenCalledWith(
-        expect.stringContaining('gizli ileti'),
-      );
+      // Günlüğe hatanın metni yazılmaz; sınıfı ve yığının çerçeveleri yazılır (KR-013 Seçim 9, taslak).
+      expect(gunluk).toHaveBeenCalledTimes(1);
+      const satir = String(gunluk.mock.calls[0]?.[0]);
+      expect(satir).not.toContain('gizli');
+      expect(satir).not.toContain('select');
+      expect(satir).toMatch(/^istek [^:]+: Error\n/);
+      expect(satir).toMatch(/^\s+at /m);
     } finally {
       gunluk.mockRestore();
     }
   });
+
+  it.each([
+    [
+      'doğrulama hatası (PrismaClientValidationError)',
+      '/sinama/dogrulama-sizintisi',
+      'PrismaClientValidationError',
+    ],
+    [
+      'ham sorguda geçersiz uuid (P2010)',
+      '/sinama/ham-uuid',
+      'PrismaClientKnownRequestError (kod P2010)',
+    ],
+  ])(
+    'c) gerçek Prisma hatası, %s, 500 döner; günlük satırı istek kimliğini ve sınıfı taşır, hatanın metnini taşımaz',
+    async (_ad, yol, sinif) => {
+      const gunluk = hataGunluguGozle();
+      try {
+        const cevap = await request(sunucu()).post(yol);
+
+        expect(cevap.status).toBe(500);
+        expect(cevap.body).toEqual({
+          kod: 'beklenmeyen_hata',
+          ileti: 'Beklenmeyen bir hata oluştu',
+          ayrinti: null,
+        });
+        expect(gunluk).toHaveBeenCalledTimes(1);
+        const satir = String(gunluk.mock.calls[0]?.[0]);
+        expect(satir).not.toContain(SIZINTI_ISARETI);
+        expect(satir.split('\n')[0]).toBe(
+          `istek ${String(cevap.headers[ISTEK_KIMLIGI_BASLIGI])}: ${sinif}`,
+        );
+      } finally {
+        gunluk.mockRestore();
+      }
+    },
+  );
 
   describe('d) veritabanı hataları', () => {
     it('tekil kısıt hatası 409 cakisma olur', async () => {
