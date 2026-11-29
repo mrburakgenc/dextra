@@ -11,7 +11,7 @@ import type { PrismaClient as IzPrismaClient } from '../../database/iz/generated
 import { Registrar } from '../../database/infrastructure/registrar.js';
 import { UnitOfWork } from '../../database/infrastructure/unit-of-work.js';
 import { KOMUT_BAGLAMI } from '../../messaging/komut-baglami.module.js';
-import { IzAktarici } from './iz-aktarici.js';
+import { IzAktarici, izSaklamaGunu } from './iz-aktarici.js';
 import { outboxIzRepoKaydet } from './outbox-iz.prisma-repository.js';
 
 // İz aktarıcısı. Döngüsü uygulama açılınca başlar (komut bağlamında başlamaz; komut-baglami.module.ts),
@@ -23,8 +23,9 @@ import { outboxIzRepoKaydet } from './outbox-iz.prisma-repository.js';
   providers: [
     {
       provide: IzAktarici,
+      // Saklama süresi IZ_SAKLAMA_GUN'den okunur; geçersiz değer uygulamayı açtırmaz (TS-011 AK-4).
       useFactory: (uow: UnitOfWork, izIstemci: IzPrismaClient): IzAktarici =>
-        new IzAktarici(uow, izIstemci),
+        new IzAktarici(uow, izIstemci, izSaklamaGunu(process.env)),
       inject: [UnitOfWork, IZ_PRISMA_CLIENT],
     },
   ],

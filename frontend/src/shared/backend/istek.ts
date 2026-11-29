@@ -12,6 +12,8 @@ import { imzaBasliklari } from './imza';
 const BACKEND_ADRESI = 'BACKEND_ADRESI';
 const ARACI_KATMAN_SIRRI = 'ARACI_KATMAN_SIRRI';
 const SIR_EN_AZ_UZUNLUK = 32;
+// Önde duran güvenilen ters vekil sayısı (TS-011 "Yapı" C 6; AK-5); verilmezse 1.
+const GUVENILEN_VEKIL_SAYISI = 'GUVENILEN_VEKIL_SAYISI';
 // Backend cevap vermezse istek bu süre dolunca bırakılır ve ulaşılamadı sayılır.
 const ISTEK_SURE_SINIRI_MS = 10_000;
 
@@ -64,6 +66,10 @@ export async function backendCagrisi(
       `${ARACI_KATMAN_SIRRI} en az ${String(SIR_EN_AZ_UZUNLUK)} karakter olmalı`,
     );
   }
+  const vekilSayisi = process.env[GUVENILEN_VEKIL_SAYISI] ?? '1';
+  if (!/^[1-9]\d*$/.test(vekilSayisi)) {
+    throw new Error(`${GUVENILEN_VEKIL_SAYISI} pozitif tam sayı olmalı`);
+  }
 
   // Yol tek '/' ile başlar; '//' ile başlayan, şema taşıyan ya da başka kökene çözülen yol
   // belirteci ve imzalı başlıkları başka bir kökene götürebileceği için istek atılmadan
@@ -89,9 +95,16 @@ export async function backendCagrisi(
     throw new Error('Backend isteğinin yolu başka bir kökene çözülüyor');
   }
 
-  // İstemci adresi x-forwarded-for başlığının ilk değeridir (TS-004 Yapı).
+  // İstemci adresi x-forwarded-for başlığının sondan vekil sayısı'ncı değeridir (TS-011 AK-5): her
+  // güvenilen vekil sona bir değer ekler, öncekileri istemci yazmış olabilir. Başlık o kadar değer
+  // taşımıyorsa adres boştur; istemcinin yazdığı değere düşülmez.
   const basliklar: Record<string, string> = imzaBasliklari(sir, {
-    adres: gelen.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '',
+    adres:
+      gelen
+        .get('x-forwarded-for')
+        ?.split(',')
+        .at(-Number(vekilSayisi))
+        ?.trim() ?? '',
     tarayici: gelen.get('user-agent') ?? '',
     zaman: Date.now(),
   });

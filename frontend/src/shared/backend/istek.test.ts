@@ -50,7 +50,8 @@ beforeEach(() => {
   vi.stubGlobal('fetch', sahteFetch);
   vi.mocked(headers).mockResolvedValue(
     new Headers({
-      'x-forwarded-for': '203.0.113.7, 10.0.0.1',
+      // İstemcinin yazdığı değer başta, güvenilen vekilin yazdığı değer sonda (TS-011 AK-5).
+      'x-forwarded-for': '10.0.0.1, 203.0.113.7',
       'user-agent': 'Mozilla/5.0 (deneme)',
     }),
   );
@@ -332,4 +333,67 @@ describe('ortam değişkenleri', () => {
     expect(ileti).not.toContain('gizli-deger');
     expect(sahteFetch).not.toHaveBeenCalled();
   });
+});
+
+// İstemci adresi x-forwarded-for başlığının sondan GUVENILEN_VEKIL_SAYISI'ncı değeridir (TS-011
+// "Yapı" C 6; AK-5).
+describe('istemci adresi', () => {
+  // Verilen başlık (null: başlık yok) ve vekil sayısıyla (undefined: değişken yok) imzalanan adres;
+  // imzanın imzalanan adresle tuttuğu da sınanır.
+  async function imzalananAdres(
+    baslik: string | null,
+    sayi: string | undefined,
+  ): Promise<string | null> {
+    const basliklar = new Headers({ 'user-agent': 'Mozilla/5.0 (deneme)' });
+    if (baslik !== null) {
+      basliklar.set('x-forwarded-for', baslik);
+    }
+    vi.mocked(headers).mockResolvedValue(basliklar);
+    if (sayi !== undefined) {
+      vi.stubEnv('GUVENILEN_VEKIL_SAYISI', sayi);
+    }
+    await backendIstegi({ yol: '/x', yontem: 'GET', oturumlu: false });
+    const imzali = sonIstek().basliklar;
+    const adres = imzali.get('x-istemci-adresi');
+    expect(imzali.get('x-istemci-imza')).toBe(
+      createHmac('sha256', SIR)
+        .update(`${adres ?? ''}\nMozilla/5.0 (deneme)\n${String(SIMDI)}`, 'utf8')
+        .digest('hex'),
+    );
+    return adres;
+  }
+
+  it.each([
+    ['1.1.1.1, 2.2.2.2', undefined, '2.2.2.2'],
+    ['1.1.1.1, 2.2.2.2', '1', '2.2.2.2'],
+    ['1.1.1.1, 2.2.2.2', '2', '1.1.1.1'],
+    ['1.1.1.1', '2', ''],
+    [null, undefined, ''],
+    [null, '2', ''],
+    ['9.9.9.9, 1.1.1.1, 2.2.2.2', '1', '2.2.2.2'],
+    ['9.9.9.9, 1.1.1.1, 2.2.2.2', '2', '1.1.1.1'],
+  ])('başlık %j, GUVENILEN_VEKIL_SAYISI %j iken adres %j', async (baslik, sayi, beklenen) => {
+    expect(await imzalananAdres(baslik, sayi)).toBe(beklenen);
+  });
+
+  it.each(['1', '2'])(
+    'istemcinin başa eklediği değer (sayı %s) adres olmaz',
+    async (sayi) => {
+      expect(await imzalananAdres('9.9.9.9, 1.1.1.1, 2.2.2.2', sayi)).not.toBe(
+        '9.9.9.9',
+      );
+    },
+  );
+
+  it.each(['0', '-1', 'abc', '1.5', ''])(
+    'GUVENILEN_VEKIL_SAYISI=%j açık hatadır: hata değişkenin adını söyler, istek atılmaz',
+    async (sayi) => {
+      vi.stubEnv('GUVENILEN_VEKIL_SAYISI', sayi);
+
+      await expect(
+        backendIstegi({ yol: '/x', yontem: 'GET', oturumlu: false }),
+      ).rejects.toThrow('GUVENILEN_VEKIL_SAYISI');
+      expect(sahteFetch).not.toHaveBeenCalled();
+    },
+  );
 });

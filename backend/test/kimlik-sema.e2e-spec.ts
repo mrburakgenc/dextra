@@ -15,7 +15,8 @@ const backendDir = fileURLToPath(new URL('..', import.meta.url));
 const gocKlasoru = `${backendDir}prisma/migrations`;
 const kimlikGocu = '20261124230000_kimlik';
 
-// Bu görevden önceki göç dosyalarının SHA-256 özetleri (HEAD ac5be71).
+// Bu görevden önceki göç dosyalarının SHA-256 özetleri (HEAD ac5be71); kimlik göçünden deneme sayacı
+// göçüne kadar olanlar dizin göçünden önceki hâlleridir (GV-193, HEAD 62ba3b0).
 const oncekiGocOzetleri: Record<string, string> = {
   '20261124163457_outbox':
     'a32d08e15b19ddc59eb92d90620aff9af00083d3a85aa7c85f134f9f7c8706e8',
@@ -25,6 +26,14 @@ const oncekiGocOzetleri: Record<string, string> = {
     '4bdf4ea2d6e1344e317110536b281abd52e323424614c99a29225885fd1a8644',
   '20261124220000_islenen_olay_sahip_id':
     '088d120132194db5ac0e31b6793fa577e4747cdacb3950d4b94d4bb3441be849',
+  '20261124230000_kimlik':
+    'dbca07e47217c52a85db009a1f418189fe1ca73fa36a471ffc4a03ea926a84e1',
+  '20261124233000_tohum_gocu':
+    '3b326c0a1404cec1c466b9a8fdd1bb26e2d79cf55016825e3bc30651fd77d0a6',
+  '20261126000000_yetenek_giremez_oncelik':
+    '87e83037532f1936b4811de2dfc669f76be16e360a43f5473f38ea5173a09f62',
+  '20261129000000_deneme_sayaci':
+    '4fde7ecf75e9c2d144493080ed99b49ff7b8d324d37945844ad5717908e0d9ec',
 };
 
 const zaman = 'timestamp with time zone';
@@ -233,9 +242,16 @@ const beklenenDizinler = [
     'parola_baglantisi_kullanici_id_tekil',
     '(kullanici_id) WHERE (kullanilma_zamani IS NULL)',
   ),
+  dizin(
+    'parola_baglantisi',
+    'parola_baglantisi_olusturan_id_dizin',
+    '(olusturan_id)',
+    false,
+  ),
   dizin('rol', 'rol_ba', '(id)'),
   dizin('rol', 'rol_kod_tekil', '(kod)'),
   dizin('uyelik', 'uyelik_ba', '(id)'),
+  dizin('uyelik', 'uyelik_grup_id_dizin', '(grup_id)', false),
   dizin(
     'uyelik',
     'uyelik_kullanici_id_dizin',
@@ -247,6 +263,7 @@ const beklenenDizinler = [
     'uyelik_kullanici_id_grup_id_rol_id_tekil',
     '(kullanici_id, grup_id, rol_id) WHERE (silinme_zamani IS NULL)',
   ),
+  dizin('uyelik', 'uyelik_rol_id_dizin', '(rol_id)', false),
   dizin('yetenek', 'yetenek_ba', '(id)'),
   dizin(
     'yetenek',
@@ -254,10 +271,18 @@ const beklenenDizinler = [
     '(grup_id, rol_id) WHERE (silinme_zamani IS NULL)',
     false,
   ),
+  dizin('yetenek', 'yetenek_izin_id_dizin', '(izin_id)', false),
+  dizin('yetenek', 'yetenek_rol_id_dizin', '(rol_id)', false),
   dizin(
     'yetenek',
     'yetenek_tohum_anahtari_tekil',
     '(tohum_anahtari) WHERE (silinme_zamani IS NULL)',
+  ),
+  dizin(
+    'yetenek',
+    'yetenek_yerine_gectigi_id_dizin',
+    '(yerine_gectigi_id)',
+    false,
   ),
   dizin('yetki_surumu', 'yetki_surumu_ba', '(id)'),
 ];
@@ -464,6 +489,29 @@ describe('a-b) kimlik tablolarının yapısı', () => {
       [tabloAdlari],
     );
     expect(rows.map((row) => row.dizin)).toEqual(beklenenDizinler);
+  });
+
+  it('b) dizinsiz kalan altı yabancı anahtar kolonunun her birini ilk kolon olarak taşıyan bir dizin vardır (GV-193; TS-011 "Yapı" B 5)', async () => {
+    const kolonlar = [
+      'parola_baglantisi.olusturan_id',
+      'uyelik.grup_id',
+      'uyelik.rol_id',
+      'yetenek.izin_id',
+      'yetenek.rol_id',
+      'yetenek.yerine_gectigi_id',
+    ];
+    const rows = await query<{ kolon: string }>(
+      database.url,
+      `select distinct tablo.relname || '.' || kolon.attname as kolon
+         from pg_index i
+         join pg_class tablo on tablo.oid = i.indrelid
+         join pg_attribute kolon on kolon.attrelid = i.indrelid and kolon.attnum = i.indkey[0]
+        where tablo.relnamespace = 'public'::regnamespace
+          and tablo.relname || '.' || kolon.attname = any($1)
+        order by 1`,
+      [kolonlar],
+    );
+    expect(rows.map((row) => row.kolon)).toEqual(kolonlar);
   });
 
   it('b) bütün kısıt ve dizin adları tablo adıyla başlar ve ad kuralının ekiyle biter', () => {

@@ -28,6 +28,8 @@ model DegisiklikKaydi {
   olusmaZamani          DateTime @map("olusma_zamani") @db.Timestamptz
   yazilmaZamani         DateTime @default(dbgenerated("clock_timestamp()")) @map("yazilma_zamani") @db.Timestamptz
 
+  // Saklama temizliği oluşma zamanına göre siler (TS-011 AK-4).
+  @@index([olusmaZamani], map: "degisiklik_kaydi_olusma_zamani_dizin")
   @@map("degisiklik_kaydi")
 }
 
@@ -46,6 +48,8 @@ model ErisimKaydi {
   yetenekler    ErisimKaydiYetenek[]
   uyelikler     ErisimKaydiUyelik[]
 
+  // Saklama temizliği oluşma zamanına göre siler (TS-011 AK-4).
+  @@index([olusmaZamani], map: "erisim_kaydi_olusma_zamani_dizin")
   @@map("erisim_kaydi")
 }
 
