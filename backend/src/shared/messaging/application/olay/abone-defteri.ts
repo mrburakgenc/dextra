@@ -17,4 +17,9 @@ export class AboneDefteri {
       .filter(([, dinlenen]) => dinlenen === olay)
       .map(([tuketici]) => tuketici);
   }
+
+  // Bildirilen bütün tüketicilerin (yani kayıtlı kuyrukların) adları, bildirildikleri sırayla.
+  kuyruklar(): string[] {
+    return [...this.tuketiciler.keys()];
+  }
 }

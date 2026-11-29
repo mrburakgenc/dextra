@@ -17,7 +17,8 @@ import { OlayAktarici } from './infrastructure/olay/olay-aktarici.js';
 import { outboxOlayRepoKaydet } from './infrastructure/olay/outbox-olay.prisma-repository.js';
 
 // Olay yolu: abone defteri, olay aktarıcısı ve kuyruk kapısı. Dışa abone defteri ve kuyruk kapısı
-// verilir; tüketici tabanı (tuketiciBaslat) Unit of Work ile kuyruk kapısını bunlardan alır.
+// verilir; tüketici tabanı (tuketiciBaslat) Unit of Work ile kuyruk kapısını bunlardan alır. Aktarıcı
+// yalnız ölçülerini okuyan ölçü ucu için dışa verilir (TS-011 "Yapı" A 2).
 // Aktarıcının döngüsü uygulama açılınca başlar (komut bağlamında başlamaz; komut-baglami.module.ts),
 // kapanırken veritabanı ve kuyruk bağlantıları kapanmadan (onApplicationShutdown) önce durur.
 // Kuyruk göçü burada koşmaz.
@@ -35,7 +36,7 @@ import { outboxOlayRepoKaydet } from './infrastructure/olay/outbox-olay.prisma-r
       inject: [UnitOfWork, AboneDefteri, IS_KUYRUGU],
     },
   ],
-  exports: [AboneDefteri, KuyrukModule],
+  exports: [AboneDefteri, KuyrukModule, OlayAktarici],
 })
 export class OlayModule
   implements OnApplicationBootstrap, BeforeApplicationShutdown

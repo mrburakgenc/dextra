@@ -20,6 +20,7 @@ import { MessagingModule } from './shared/messaging/messaging.module.js';
 import { OlayModule } from './shared/messaging/olay.module.js';
 import { ErisimModule } from './shared/observability/erisim/erisim.module.js';
 import { IzModule } from './shared/observability/iz/iz.module.js';
+import { OlcuModule } from './shared/observability/olcu/olcu.module.js';
 import { prismaKaynakKatalogu } from './shared/yetki/infrastructure/prisma-kaynak-katalogu.js';
 import { YetkiBellegi } from './shared/yetki/infrastructure/yetki-bellegi.js';
 import { YetkiGuard } from './shared/yetki/infrastructure/yetki.guard.js';
@@ -33,6 +34,7 @@ import { YetkiModule } from './shared/yetki/yetki.module.js';
     MessagingModule,
     OlayModule,
     IzModule,
+    OlcuModule,
     ErisimModule,
     KimlikModule,
     GuvenlikModule,
