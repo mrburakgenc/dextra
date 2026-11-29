@@ -15,11 +15,14 @@
     "tohum:kuru": "node dist/tohum.js --kuru",
     "kurulum": "node dist/kurulum.js",
     "yasak-tarama": "node dist/yasak-tarama.js",
+    "kuyruk-gocu": "node dist/kuyruk-gocu.js",
+    "kuyruk-yeniden-sur": "node dist/kuyruk-yeniden-sur.js",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "olcum:yetki-derleme": "node test/olcum/yetki-derleme-olcumu.ts",
     "prisma:generate": "prisma generate && prisma generate --config prisma.iz.config.ts && prisma generate --config test/deneme/prisma.config.ts"
   },
   "dependencies": {

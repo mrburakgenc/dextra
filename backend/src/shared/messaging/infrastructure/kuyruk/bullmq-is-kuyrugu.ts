@@ -8,7 +8,9 @@ import {
   type PostgresConnectionOptions,
   type PostgresQueueBackend,
 } from 'bullmq';
+import pg from 'pg';
 import {
+  BilinmeyenKuyrukHatasi,
   type Dinleyici,
   GecersizIsKimligiHatasi,
   type IsIsleyici,
@@ -105,11 +107,41 @@ export class BullmqIsKuyrugu implements IsKuyrugu, OnApplicationShutdown {
     return this.kuyruk(kuyruk).getFailedCount();
   }
 
+  // Paketin PostgreSQL arka ucunun toplu yeniden denemesi: başarısız işler deneme sayısı sıfırlanarak
+  // bekleyenlere döner, dönen sayı sürülen iş sayısıdır. Kuyruklar paketin meta tablosundan okunur:
+  // paket orada ilk iş konunca ve dinleyici açılınca kuyruğun satırını yazar.
+  async basarisizlariYenidenSur(kuyruk?: string): Promise<number> {
+    const kuyruklar = await this.kuyrukAdlari();
+    if (kuyruk !== undefined && !kuyruklar.includes(kuyruk)) {
+      throw new BilinmeyenKuyrukHatasi(kuyruk);
+    }
+    let surulen = 0;
+    for (const ad of kuyruk === undefined ? kuyruklar : [kuyruk]) {
+      surulen += await this.kuyruk(ad).backend.retryFinishedJobs('failed');
+    }
+    return surulen;
+  }
+
   async onApplicationShutdown(): Promise<void> {
     await Promise.all([...this.dinleyiciler].map((w) => w.close()));
     this.dinleyiciler.clear();
     await Promise.all([...this.kuyruklar.values()].map((q) => q.close()));
     this.kuyruklar.clear();
+  }
+
+  private async kuyrukAdlari(): Promise<string[]> {
+    const istemci = new pg.Client({
+      connectionString: this.baglanti.connectionString,
+    });
+    await istemci.connect();
+    try {
+      const { rows } = await istemci.query<{ queue: string }>(
+        `select distinct queue from ${KUYRUK_SEMASI}.meta order by queue`,
+      );
+      return rows.map((r) => r.queue);
+    } finally {
+      await istemci.end();
+    }
   }
 
   private kuyruk(ad: string): Kuyruk {

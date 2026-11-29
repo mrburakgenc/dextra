@@ -295,6 +295,15 @@ async function ac() {
     yaz(`Yasak taraması: ${tarama}`);
     await gocleriUygula();
   }
+  // Kuyruk göçü (TS-012 Yapı 3): kuyruğun şemasını uygulama açılırken kendisi kurmaz ve başka bir adım
+  // da kurmaz. Derlenmiş komut olduğu için derlemeden (4a) ve asıl göçlerden (2) sonra, iki kipte de
+  // koşar; uygulanmış göçü yeniden uygulamaz.
+  await adim('2b. Kuyruk şemasının göçü uygulandı', () =>
+    kos('Kuyruk göçü', 'pnpm', ['run', 'kuyruk-gocu'], {
+      cwd: backendDir,
+      env: backendOrtami,
+    }),
+  );
   await adim('4b. Tohum komutu koştu', () =>
     kos('Tohum komutu', 'pnpm', ['run', 'tohum'], {
       cwd: backendDir,
