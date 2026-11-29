@@ -9,6 +9,7 @@ import { isHatasi as ortakIsHatasi, KAYIT_BULUNAMADI } from '../_shared/is-hatas
 import {
   GorunenAdSemasi,
   KullaniciAcSemasi,
+  KullaniciAdiSemasi,
   KullaniciKimligi,
   semaAlanHatalari,
 } from '../_shared/semalar';
@@ -103,7 +104,7 @@ export async function gorunenAdiDegistir(
 // Gövdesiz kayıt işi: POST kimlik/kullanici/:id/<is>.
 async function kayitIsi(
   form: FormData,
-  is: 'pasife-al' | 'yeniden-ac' | 'parola-baglantisi',
+  is: 'pasife-al' | 'yeniden-ac' | 'unut' | 'parola-baglantisi',
 ) {
   const id = KullaniciKimligi.safeParse(form.get('id'));
   if (!id.success) {
@@ -118,7 +119,7 @@ async function kayitIsi(
 
 async function durumuDegistir(
   form: FormData,
-  is: 'pasife-al' | 'yeniden-ac',
+  is: 'pasife-al' | 'yeniden-ac' | 'unut',
 ): Promise<KullaniciIsDurumu> {
   const sonuc = await kayitIsi(form, is);
   if (sonuc === null) {
@@ -143,6 +144,51 @@ export async function yenidenAc(
   form: FormData,
 ): Promise<KullaniciIsDurumu> {
   return durumuDegistir(form, 'yeniden-ac');
+}
+
+// Giriş bilgisini değiştir (TS-011 "Yapı" 9): gövde yalnız kullanıcı adıdır. Ad değişince
+// backend kişinin bütün oturumlarını kapatır; bugünkü adla gelen istek etkisizdir.
+export async function kullaniciAdiniDegistir(
+  _onceki: KullaniciIsDurumu,
+  form: FormData,
+): Promise<KullaniciIsDurumu> {
+  const id = KullaniciKimligi.safeParse(form.get('id'));
+  if (!id.success) {
+    return genelHata(KAYIT_BULUNAMADI);
+  }
+  const girdi = KullaniciAdiSemasi.safeParse({ kullaniciAdi: form.get('kullaniciAdi') });
+  if (!girdi.success) {
+    return { ...BASARILI, alanHatalari: semaAlanHatalari(girdi.error) };
+  }
+
+  const sonuc = await backendIstegi({
+    yol: `/kimlik/kullanici/${id.data}/giris-bilgisini-degistir`,
+    yontem: 'POST',
+    govde: girdi.data,
+    oturumlu: true,
+  });
+  if (!sonuc.basarili) {
+    return isHatasi(sonuc.hata);
+  }
+  refresh();
+  return BASARILI;
+}
+
+const AD_TUTMUYOR = 'Yazdığın ad kişinin görünen adıyla aynı değil';
+
+// Unut (TS-011 "Yapı" 10) geri alınamaz: yazılan ad kaydın görünen adı değilse backend çağrılmaz.
+// Kaydın adı, formu çizen sayfanın okuduğu kayıttan gizli alanla gelir; denetim betiksiz formda
+// da burada yapılır. Başarıda sayfa tazelenir ve kayıt unutulmuş olarak çizilir.
+export async function kullaniciyiUnut(
+  _onceki: KullaniciIsDurumu,
+  form: FormData,
+): Promise<KullaniciIsDurumu> {
+  const kayitAdi = form.get('kayitAdi');
+  const onayAdi = form.get('onayAdi');
+  if (typeof kayitAdi !== 'string' || typeof onayAdi !== 'string' || onayAdi.trim() !== kayitAdi) {
+    return { ...BASARILI, alanHatalari: { onayAdi: AD_TUTMUYOR } };
+  }
+  return durumuDegistir(form, 'unut');
 }
 
 // Kayıt değişmediği için sayfa tazelenmez; kod yalnız bu işin cevabında bir kez gösterilir.
