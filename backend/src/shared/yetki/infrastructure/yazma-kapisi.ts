@@ -8,8 +8,8 @@ import {
 } from '../../database/infrastructure/registrar.js';
 import type { Islem } from '../../database/domain/islem.js';
 import {
-  type IstekOturumu,
   istekBaglami,
+  isteyenKimligi,
 } from '../../observability/istek-baglami/istek-baglami.js';
 import { KodluHata } from '../../http/domain/kodlu-hata.js';
 import {
@@ -124,7 +124,7 @@ type JsonDegeri = Extract<
 // güvenceyi motor yürütür: adayları dener, satırı yeteneğin şartıyla kilitler, eski hâli okur, değişen
 // alanları ve kolon sınırını denetler, deyimi kendi verdiği koşul ve veriyle koşturur, iki hâl
 // kuralını ve değişiklik kaydı notunu kapatır. Yazma yalnız run içinde, işin işlem nesnesiyle
-// yapılır; yetki parametre değildir, istek bağlamındaki oturumdan ve derlenmiş yetkiden alınır. Kapı
+// yapılır; yetki parametre değildir, istek bağlamındaki isteyenden ve derlenmiş yetkiden alınır. Kapı
 // reddi hata olarak atar ve run'dan çıkan hata bütün işi geri alır (ya hep ya hiç; KR-010 Seçim 26):
 // reddi yakalayıp aynı işlemde süren çağıran bu güvenceyi bozar.
 //
@@ -510,17 +510,17 @@ function bilinenVeri(
   return Object.fromEntries(tanimli);
 }
 
-// Yazan kişi oturumdan alınır; oturumsuz yazma (sistem aktörü) bu kapıda yoktur.
+// Yazan isteyendir: insan isteğinde oturumun kişisi, aktör bağlamında sistem aktörü (TS-012 Yapı 1).
 function yazmaBaglami(): {
   istekKimligi: string;
-  oturum: IstekOturumu;
+  yazanId: string;
   yetki: DerlemeSonucu;
 } {
-  const { istekKimligi, oturum, yetki } = istekBaglami();
-  if (oturum === undefined || yetki === undefined) {
-    throw new Error('İstek bağlamında oturum ya da derlenmiş yetki yok');
+  const { istekKimligi, yetki } = istekBaglami();
+  if (yetki === undefined) {
+    throw new Error('İstek bağlamında derlenmiş yetki yok');
   }
-  return { istekKimligi, oturum, yetki };
+  return { istekKimligi, yazanId: isteyenKimligi(), yetki };
 }
 
 // Koşan isteğin o kaynak ve eylem için kuralları, derlendikleri sırayla.
@@ -655,10 +655,10 @@ function notunOrtakAlanlari(
   kayitId: string,
   kural: YetenekKurali,
 ): NotunOrtakAlanlari {
-  const { istekKimligi, oturum, yetki } = yazmaBaglami();
+  const { istekKimligi, yazanId, yetki } = yazmaBaglami();
   return {
     istek_id: istekKimligi,
-    kullanici_id: oturum.kullaniciId,
+    kullanici_id: yazanId,
     uyelik_id: yetki.uyelikler[kural.yetenekId] ?? null,
     yetenek_id: kural.yetenekId,
     is_adi: isAdi,

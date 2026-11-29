@@ -41,6 +41,7 @@ import {
 import { baglantiSayisi, kalanBaglantiSayisi } from './baglanti-sayisi.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
+import { kuralsizYetkiBellegi, ornekKayit } from './yardimci/ornek-aktor.js';
 
 // Bir olay ya da kayıt "gelmeyecek" denmeden önce beklenen süre: aktarıcıların boşta bekleme
 // aralığının (BOS_BEKLEME_MS, 1 sn) üç katı; bu sürede iki döngü en az iki kez daha okur.
@@ -147,10 +148,16 @@ describe('uygulama göçleri uygulanmış veritabanlarıyla', () => {
   ): Promise<{ zarf: Zarf; an: number }[]> {
     const gelen: { zarf: Zarf; an: number }[] = [];
     defter.bildir(tuketici, olay);
-    await tuketiciBaslat(uow, kuyruk, tuketici, (zarf) => {
-      gelen.push({ zarf, an: performance.now() });
-      return Promise.resolve();
-    });
+    await tuketiciBaslat(
+      uow,
+      kuyruk,
+      kuralsizYetkiBellegi(),
+      ornekKayit(tuketici),
+      (zarf) => {
+        gelen.push({ zarf, an: performance.now() });
+        return Promise.resolve();
+      },
+    );
     return gelen;
   }
 

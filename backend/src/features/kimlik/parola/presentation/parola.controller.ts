@@ -16,7 +16,10 @@ import {
 import { IstemciAdresiDogrulayici } from '../../../../shared/guvenlik/application/istemci-adresi-imzasi.js';
 import { sahibinHesabi } from '../../../../shared/guvenlik/domain/deneme-siniri.js';
 import { KodluHata } from '../../../../shared/http/domain/kodlu-hata.js';
-import { istekBaglami } from '../../../../shared/observability/istek-baglami/istek-baglami.js';
+import {
+  istekBaglami,
+  isteyenKimligi,
+} from '../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
   type ParolaBelirleKomutu,
   parolaBelirleKomutuSemasi,
@@ -85,20 +88,21 @@ export class ParolaController {
     if (oturum === undefined) {
       throw new Error('İstek bağlamında oturum yok');
     }
+    const isteyen = isteyenKimligi();
     const adres = this.adresler.dogrula(basliklar);
     // Guard imzayı az önce doğruladı; arada imzanın süresi dolduysa guard'ın cevabı verilir.
     if (!adres.gecerli) {
       throw new KodluHata('kimlik_gerekli', 'Kimlik doğrulanamadı');
     }
     const anahtar = {
-      hesap: sahibinHesabi('Kullanici', oturum.kullaniciId),
+      hesap: sahibinHesabi('Kullanici', isteyen),
       adres: adres.istemci.adres,
     };
     await this.denemeSiniri.hakAyir(anahtar);
     // Kimlik alanları gövdeden sonra yazılır: gövde onların üstüne yazamaz (KU-013).
     await this.parolaDegistir.calistir({
       ...govde,
-      kullaniciId: oturum.kullaniciId,
+      kullaniciId: isteyen,
       oturumId: oturum.oturumId,
     });
     await this.denemeSiniri.basarili(anahtar);

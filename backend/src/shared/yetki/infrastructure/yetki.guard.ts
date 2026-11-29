@@ -7,6 +7,7 @@ import { isaretleriOku } from '../../guvenlik/application/isaretler.js';
 import {
   istekBaglami,
   istekYetkisiniYaz,
+  isteyenKimligi,
 } from '../../observability/istek-baglami/istek-baglami.js';
 import { KodluHata } from '../../http/domain/kodlu-hata.js';
 import { YetkiBellegi } from './yetki-bellegi.js';
@@ -34,7 +35,7 @@ export class YetkiGuard implements CanActivate {
       }
       return true;
     }
-    const yetki = await this.bellek.al(oturum.kullaniciId, oturum);
+    const yetki = await this.bellek.al(isteyenKimligi(), oturum);
     istekYetkisiniYaz(yetki);
     if (isaret.tur !== 'izin') {
       return true;

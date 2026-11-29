@@ -28,12 +28,12 @@ export class ErisimKaydiYazici implements NestInterceptor {
     // ile biten istekte veri çıkmamıştır.
     return sonraki.handle().pipe(
       concatMap(async (cevap: unknown) => {
-        const { istekKimligi, oturum, yazmaAcildi } = istekBaglami();
+        const { istekKimligi, isteyen, yazmaAcildi } = istekBaglami();
         const birikim = okumaBirikimi();
         // Kapı okumaya katılan her kuralın yeteneğini biriktirir. Yetenek yoksa ya kapıdan okuma
         // yapılmamıştır ya da okumaya hiçbir kural katılmadığı için hiçbir kayıt dönmemiştir.
         if (
-          oturum !== undefined &&
+          isteyen !== undefined &&
           birikim.yetenekIdleri.length > 0 &&
           !yazmaAcildi
         ) {
@@ -41,7 +41,7 @@ export class ErisimKaydiYazici implements NestInterceptor {
             data: {
               id: yeniKimlik(),
               istekId: istekKimligi,
-              kullaniciId: oturum.kullaniciId,
+              kullaniciId: isteyen.kullaniciId,
               isAdi: `${baglam.getClass().name}.${baglam.getHandler().name}`,
               // Rota deseni; adresin kendisi ve sorgu dizgesi yazılmaz.
               erisilenYer: baglam

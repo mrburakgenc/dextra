@@ -3,12 +3,16 @@
 // işleyiciyi çağır → tamamlandı yaz; işleyici hata atarsa sahiplenme bırakılır.
 // Kabul edilen sınır: işleyici başarıyla bitip "tamamlandı" yazılamadan süreç ölürse süre dolunca
 // olay yeniden işlenir. Bu yüzden işleyicinin çağırdığı komut tekrar güvenli yazılır.
+// İşleyici tüketicinin sistem aktörünün bağlamında çalışır (TS-012 Yapı 1): aktörün yetkisi sahiplenmeden
+// sonra derlenir; derleme hata verirse de sahiplenme bırakılır.
 import { Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { yeniKimlik } from '../../../database/domain/kimlik.js';
 import type { UnitOfWork } from '../../../database/infrastructure/unit-of-work.js';
+import { aktorBaglamindaKos } from '../../../observability/istek-baglami/istek-baglami.js';
 import type { IsKuyrugu, KuyrukIsi } from '../../domain/kuyruk/is-kuyrugu.js';
 import { ISLENEN_OLAY_REPO } from '../../domain/tuketici/i-islenen-olay.repository.js';
+import type { YetkiBellegi } from '../../../yetki/infrastructure/yetki-bellegi.js';
 
 // Sahiplenmenin süresi; dolunca başka işçi devralabilir. Kuyruğun yeniden deneme penceresi bundan
 // uzun tutulur (testle): işçisi ölen olay, sahiplenme dolduktan sonraki bir denemede işlenir.
@@ -38,22 +42,31 @@ const isVerisi = z.object({
   govde: z.record(z.string(), z.unknown()),
 });
 
-// Tüketici adıyla aynı adlı kuyruğu dinler.
+// Tüketicinin kaydı: adı (kuyruğunun da adıdır) ve feature'ının sistem aktörünün kullanıcı kimliği
+// (KR-012 Seçim 3; TS-012 Yapı 1). İşleyici o aktörün o anki yetkisiyle çalışır.
+export interface TuketiciKaydi {
+  readonly ad: string;
+  readonly aktorId: string;
+}
+
+// Tüketici adıyla aynı adlı kuyruğu dinler. Aktörün yetkisi her işte yetki belleğinden alınır.
 export async function tuketiciBaslat(
   uow: UnitOfWork,
   kuyruk: IsKuyrugu,
-  tuketici: string,
+  bellek: YetkiBellegi,
+  kayit: TuketiciKaydi,
   isleyici: OlayIsleyici,
 ): Promise<Tuketici> {
-  const dinleyici = await kuyruk.dinle(tuketici, (is) =>
-    olayiIsle(uow, tuketici, isleyici, is),
+  const dinleyici = await kuyruk.dinle(kayit.ad, (is) =>
+    olayiIsle(uow, bellek, kayit, isleyici, is),
   );
   return { durdur: () => dinleyici.kapat() };
 }
 
 async function olayiIsle(
   uow: UnitOfWork,
-  tuketici: string,
+  bellek: YetkiBellegi,
+  { ad: tuketici, aktorId }: TuketiciKaydi,
   isleyici: OlayIsleyici,
   is: KuyrukIsi,
 ): Promise<void> {
@@ -78,7 +91,8 @@ async function olayiIsle(
   }
 
   try {
-    await isleyici(zarf);
+    const yetki = await bellek.kisininYetkisi(aktorId);
+    await aktorBaglamindaKos(aktorId, yetki, () => isleyici(zarf));
   } catch (error) {
     // Bırakma da hata verirse çağırana işleyicinin özgün hatası gider; bırakma hatası yalnız
     // günlüğe yazılır (olayın gövdesi yazılmaz). Satır kalırsa sahiplenme dolunca devralınır.

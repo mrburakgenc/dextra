@@ -3,7 +3,10 @@
 // Kural 1 ve 2).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import {
+  istekBaglami,
+  isteyenKimligi,
+} from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
   type HataKodu,
   KodluHata,
@@ -84,12 +87,9 @@ export class KullaniciUnutHandler {
   ) {}
 
   calistir({ id }: KullaniciUnutKomutu): Promise<void> {
-    const { oturum, istekKimligi } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
-    const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
+    const { istekKimligi } = istekBaglami();
+    const isteyen = isteyenKimligi();
+    const iz: IzBilgisi = { yazanId: isteyen, isAdi: IS_ADI };
     return this.uow.run(async (islem) => {
       await this.genelSayac.kilitle(islem, { artir: false });
       await this.repo.unutNiyeti(islem, IS_ADI, id);
@@ -100,7 +100,7 @@ export class KullaniciUnutHandler {
         ),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
-          oturum.kullaniciId,
+          isteyen,
         ),
         sistemAktoruMu: await this.butunluk.kisiSistemAktoruMu(islem, id),
         unutulmusMu: await this.butunluk.kisiUnutulmusMu(islem, id),
@@ -128,7 +128,7 @@ export class KullaniciUnutHandler {
         ...KULLANICI_UNUTULDU_V1,
         veri: { kullanici_id: id } satisfies KullaniciUnutulduV1,
         korelasyon_id: istekKimligi,
-        baslatan_kullanici_id: oturum.kullaniciId,
+        baslatan_kullanici_id: isteyen,
       });
     });
   }

@@ -1,7 +1,7 @@
 // Parola bağlantısı üret işinin işleyicisi (TS-002 "İşlem sınırları"; KR-008 Seçim 47; KR-009 Seçim 9).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
   type HataKodu,
   KodluHata,
@@ -61,12 +61,8 @@ export class ParolaBaglantisiUretHandler {
   calistir({
     id,
   }: ParolaBaglantisiUretKomutu): Promise<ParolaBaglantisiUretSonucu> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
-    const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
+    const isteyen = isteyenKimligi();
+    const iz: IzBilgisi = { yazanId: isteyen, isAdi: IS_ADI };
     return this.uow.run(async (islem) => {
       await this.repo.parolaBaglantisiNiyeti(islem, IS_ADI, id);
       const karar = parolaBaglantisiUretmeKarari({
@@ -76,7 +72,7 @@ export class ParolaBaglantisiUretHandler {
         ),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
-          oturum.kullaniciId,
+          isteyen,
         ),
         sistemAktoruMu: await this.butunluk.kisiSistemAktoruMu(islem, id),
         pasifMi: await this.butunluk.kisiPasifMi(islem, id),
@@ -90,7 +86,7 @@ export class ParolaBaglantisiUretHandler {
       return {
         parolaBaglantisiKodu: await this.baglanti.uret(
           islem,
-          { kullaniciId: id, olusturanId: oturum.kullaniciId },
+          { kullaniciId: id, olusturanId: isteyen },
           iz,
         ),
       };

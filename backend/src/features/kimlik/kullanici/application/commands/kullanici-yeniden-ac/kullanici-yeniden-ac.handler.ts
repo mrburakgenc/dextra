@@ -2,7 +2,7 @@
 // eki).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import { ButunlukSorusu } from '../../../../_shared/application/butunluk-sorusu.js';
 import type { IzBilgisi } from '../../../../_shared/application/iz.js';
@@ -48,12 +48,8 @@ export class KullaniciYenidenAcHandler {
   ) {}
 
   calistir({ id }: KullaniciYenidenAcKomutu): Promise<void> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
-    const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
+    const isteyen = isteyenKimligi();
+    const iz: IzBilgisi = { yazanId: isteyen, isAdi: IS_ADI };
     return this.uow.run(async (islem) => {
       await this.repo.yenidenAcNiyeti(islem, IS_ADI, id, false);
       const karar = kullaniciYenidenAcmaKarari({
