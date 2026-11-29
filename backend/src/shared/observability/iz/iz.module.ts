@@ -16,7 +16,8 @@ import { outboxIzRepoKaydet } from './outbox-iz.prisma-repository.js';
 
 // İz aktarıcısı. Döngüsü uygulama açılınca başlar (komut bağlamında başlamaz; komut-baglami.module.ts),
 // kapanırken veritabanı bağlantıları kapanmadan
-// (onApplicationShutdown) önce durur. Dışa bir şey verilmez.
+// (onApplicationShutdown) önce durur. Aktarıcı yalnız ölçülerini okuyan ölçü ucu için dışa verilir
+// (TS-011 "Yapı" A 2).
 @Module({
   imports: [DatabaseModule],
   providers: [
@@ -27,6 +28,7 @@ import { outboxIzRepoKaydet } from './outbox-iz.prisma-repository.js';
       inject: [UnitOfWork, IZ_PRISMA_CLIENT],
     },
   ],
+  exports: [IzAktarici],
 })
 export class IzModule
   implements OnApplicationBootstrap, BeforeApplicationShutdown

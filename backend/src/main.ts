@@ -2,8 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { httpUygulamasiniKur } from './shared/http/infrastructure/http-uygulamasi.js';
+import { gunlukBiciminiKur } from './shared/observability/gunluk/gunluk-bicimi.js';
 
 async function bootstrap(): Promise<void> {
+  // Günlük biçimi GUNLUK_BICIMI'nden okunur; geçersiz değer uygulamayı açtırmaz (TS-011 AK-3).
+  gunlukBiciminiKur(process.env);
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Tür koklama yasağı ve açık gövde boyu sınırı (TS-010 "Yapı" D 15).
   httpUygulamasiniKur(app);
