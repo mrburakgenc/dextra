@@ -13,6 +13,12 @@ import { type IzBilgisi, notunOrtakAlanlari } from './iz.js';
 export class KisiKilidi {
   constructor(private readonly yazici: OutboxYazici) {}
 
+  // Aynı kilit, oturumları kapatmadan; kişi yoksa hata atmaz: kişiye bağlanan satırı eklemeden önce
+  // kişiyi kilitleyen iş, var olmayan kişide cevabını yabancı anahtar kısıtına bırakır (TS-011 AK-10).
+  async kilitleVarsa(islem: Islem, kullaniciId: string): Promise<void> {
+    await islem.repo(KULLANICI_CEKIRDEK_REPO).kilitleVarsa(kullaniciId);
+  }
+
   async kilitle(
     islem: Islem,
     kullaniciId: string,

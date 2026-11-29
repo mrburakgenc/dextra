@@ -114,6 +114,104 @@ export function kullaniciYenidenAcmaKarari(
   return tamam();
 }
 
+export interface GirisBilgisiDegistirmeOlgulari extends SuperAdminKorumasiOlgulari {
+  readonly sistemAktoruMu: boolean;
+  readonly unutulmusMu: boolean;
+  // Değişiklikten sonra kişinin kullanıcı adı dolu kalıyor mu.
+  readonly kullaniciAdiKaliyorMu: boolean;
+  // İstenen ad kişinin saklanan adıyla aynı mı.
+  readonly adDegismiyorMu: boolean;
+}
+
+export type GirisBilgisiDegistirmeReddi =
+  | 'superadmin_korumasi'
+  | 'sistem_aktoru'
+  | 'unutulmus'
+  | 'giris_bilgisiz';
+
+// Etkisiz istek hiçbir şey yazmaz ve başarı cevabını alır (TS-011 AK-10).
+export type GirisBilgisiDegisikligi = 'degistir' | 'etkisiz';
+
+// Önce SuperAdmin koruması; sonra sistem aktörünün ve unutulmuş kişinin giriş bilgisi değişmez; sonra
+// kişi açık yöntemin giriş bilgisi olmadan bırakılmaz: açık tek yöntem parola olduğu için kullanıcı adı
+// boşaltılamaz (TS-002 değişmez 16 ve 19; KR-008 Seçim 47). Retlerden sonra, kişinin bugünkü adıyla
+// gelen istek etkisizdir (TS-011 AK-10): retlerden önce gelseydi, korunan kişinin adı cevaptan
+// tahmin edilebilirdi.
+export function girisBilgisiDegistirmeKarari(
+  olgular: GirisBilgisiDegistirmeOlgulari,
+): Sonuc<GirisBilgisiDegisikligi, GirisBilgisiDegistirmeReddi> {
+  if (superAdminKorumasinaTakilirMi(olgular)) {
+    return ret('superadmin_korumasi');
+  }
+  if (olgular.sistemAktoruMu) {
+    return ret('sistem_aktoru');
+  }
+  if (olgular.unutulmusMu) {
+    return ret('unutulmus');
+  }
+  if (!olgular.kullaniciAdiKaliyorMu) {
+    return ret('giris_bilgisiz');
+  }
+  return tamam(olgular.adDegismiyorMu ? 'etkisiz' : 'degistir');
+}
+
+export interface KullaniciUnutmaOlgulari extends SuperAdminKorumasiOlgulari {
+  readonly sistemAktoruMu: boolean;
+  readonly unutulmusMu: boolean;
+  // Kişi girebilen son (Kök, SuperAdmin) üyesi mi.
+  readonly sonGirebilenKokSuperAdminMi: boolean;
+}
+
+export type KullaniciUnutmaReddi =
+  | 'superadmin_korumasi'
+  | 'sistem_aktoru'
+  | 'unutulmus'
+  | 'son_girebilen_superadmin';
+
+// Önce SuperAdmin koruması; sonra sistem aktörü ve zaten unutulmuş kişi unutulmaz; sonra girebilen son
+// SuperAdmin unutulmaz (TS-002 değişmez 4, 16 ve "İşlem sınırları"; KR-008 Seçim 47).
+export function kullaniciUnutmaKarari(
+  olgular: KullaniciUnutmaOlgulari,
+): Sonuc<void, KullaniciUnutmaReddi> {
+  if (superAdminKorumasinaTakilirMi(olgular)) {
+    return ret('superadmin_korumasi');
+  }
+  if (olgular.sistemAktoruMu) {
+    return ret('sistem_aktoru');
+  }
+  if (olgular.unutulmusMu) {
+    return ret('unutulmus');
+  }
+  if (olgular.sonGirebilenKokSuperAdminMi) {
+    return ret('son_girebilen_superadmin');
+  }
+  return tamam();
+}
+
+// Unutulmuş kişinin görünen adı: kişiye geri götürmeyen sabit değer (KR-012 Seçim 4; TS-011 AK-8).
+export const UNUTULMUS_GORUNEN_AD = 'Unutulmuş kullanıcı';
+
+// Unutulan kişinin satırına yazılacak hâl: kullanıcı adı ve telefon boşalır (değişmez 15), görünen ad
+// sabit değer olur, unutulma zamanı yazılır; pasif olmayan kişi aynı anda pasif olur (TS-002 "Unut":
+// unutma pasife almanın üstüne kurulur).
+export interface UnutulmusHal {
+  readonly kullaniciAdi: null;
+  readonly telefon: null;
+  readonly gorunenAd: typeof UNUTULMUS_GORUNEN_AD;
+  readonly unutulmaZamani: Date;
+  readonly pasifZamani?: Date;
+}
+
+export function unutulmusHal(zaman: Date, pasifMi: boolean): UnutulmusHal {
+  return {
+    kullaniciAdi: null,
+    telefon: null,
+    gorunenAd: UNUTULMUS_GORUNEN_AD,
+    unutulmaZamani: zaman,
+    ...(pasifMi ? {} : { pasifZamani: zaman }),
+  };
+}
+
 export interface ParolaBaglantisiUretmeOlgulari extends SuperAdminKorumasiOlgulari {
   readonly sistemAktoruMu: boolean;
   readonly pasifMi: boolean;

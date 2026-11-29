@@ -26,8 +26,15 @@ const SAHTE_OZET =
   '$argon2id$v=19$m=19456,t=2,p=1$g0vBgwaGyBEMylmGSjjebw$FNLMoomc3bsxeuAg6YylGjCtwpExOu6SVl3ml7tB/CE';
 
 // Parola ile giriş yöntemi (TS-002 "Yapı", "İşlem sınırları"; KR-009 Seçim 10). Doğrulama işlemin
-// dışında koşar; kanıt sırrın doğrulama anındaki güncelleme zamanıdır. Kesinleştirme, kişinin kilidi
-// altında sırrın o zamandan beri değişmediğine bakar (parola belirleme kişiyi kilitleyip yazar).
+// dışında koşar; kanıt sırrın doğrulama anındaki güncelleme zamanı ile aranan kullanıcı adıdır.
+// Kesinleştirme, kişinin kilidi altında sırrın o zamandan beri değişmediğine (parola belirleme kişiyi
+// kilitleyip yazar), sonra adın hâlâ kişinin olduğuna bakar (giriş bilgisini değiştirme kişiyi
+// kilitleyip yazar; TS-011 "Yapı" 9).
+interface ParolaKaniti {
+  readonly zaman: string;
+  readonly kullaniciAdi: string;
+}
+
 @Injectable()
 export class ParolaGirisYontemi implements GirisYontemi<ParolaGirisGovdesi> {
   readonly ad = 'parola';
@@ -44,9 +51,8 @@ export class ParolaGirisYontemi implements GirisYontemi<ParolaGirisGovdesi> {
     kullaniciAdi,
     parola,
   }: ParolaGirisGovdesi): Promise<GirisDogrulamaSonucu> {
-    const sir = await this.uow
-      .read(PAROLA_REPO)
-      .girisSirri(kullaniciAdi.toLowerCase());
+    const aranan = kullaniciAdi.toLowerCase();
+    const sir = await this.uow.read(PAROLA_REPO).girisSirri(aranan);
     const karar = girisKarari({
       sir,
       parolaDogruMu: await this.ozetleyici.dogrula(
@@ -60,7 +66,10 @@ export class ParolaGirisYontemi implements GirisYontemi<ParolaGirisGovdesi> {
     return {
       sonuc: 'tamam',
       kullaniciId: karar.deger.kullaniciId,
-      kanit: karar.deger.guncellemeZamani.toISOString(),
+      kanit: JSON.stringify({
+        zaman: karar.deger.guncellemeZamani.toISOString(),
+        kullaniciAdi: aranan,
+      } satisfies ParolaKaniti),
     };
   }
 
@@ -69,9 +78,13 @@ export class ParolaGirisYontemi implements GirisYontemi<ParolaGirisGovdesi> {
     kullaniciId: string,
     kanit: string,
   ): Promise<GirisKesinlestirmeSonucu> {
+    const { zaman, kullaniciAdi } = JSON.parse(kanit) as ParolaKaniti;
+    const repo = islem.repo(PAROLA_REPO);
     const karar = girisKesinlestirmeKarari({
-      kanit,
-      kilitAltindakiZaman: await islem.repo(PAROLA_REPO).sirZamani(kullaniciId),
+      kanit: zaman,
+      kilitAltindakiZaman: await repo.sirZamani(kullaniciId),
+      kullaniciAdiKisininMi:
+        (await repo.kullaniciAdiylaBul(kullaniciAdi)) === kullaniciId,
     });
     return karar.tur === 'tamam' ? 'tamam' : 'gecersiz';
   }

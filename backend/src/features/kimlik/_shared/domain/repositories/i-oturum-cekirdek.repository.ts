@@ -15,6 +15,14 @@ export interface OturumCekirdekRepo {
     kullaniciId: string,
     neden: KapatilmaNedeni,
   ): Promise<KapananOturum[]>;
+  // Kişinin bütün oturum satırlarında adresi ve tarayıcı bilgisini verilen değer yapar; değişen
+  // oturumların kimliklerini döner.
+  adresVeTarayiciyiDegistir(
+    kullaniciId: string,
+    deger: string,
+  ): Promise<string[]>;
+  // Kişinin oturumlarının sır satırlarını siler; silinenlerin oturum kimliklerini döner.
+  sirlariSil(kullaniciId: string): Promise<string[]>;
 }
 
 export const OTURUM_CEKIRDEK_REPO = new RepoBelirteci<

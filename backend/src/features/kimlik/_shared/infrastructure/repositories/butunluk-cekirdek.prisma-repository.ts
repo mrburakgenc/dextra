@@ -131,6 +131,11 @@ export function butunlukCekirdekRepo(
         where: { id: kullaniciId, kullaniciAdi: { not: null } },
         select: { id: true },
       })) !== null,
+    kisininKullaniciAdiMi: async (kullaniciId, kullaniciAdi) =>
+      (await istemci.kullanici.findFirst({
+        where: { id: kullaniciId, kullaniciAdi },
+        select: { id: true },
+      })) !== null,
     izinKatalogdaMi: async (izinId) =>
       (await istemci.izin.findUnique({
         where: { id: izinId },

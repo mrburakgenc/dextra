@@ -25,6 +25,11 @@ export interface ButunlukCekirdekRepo {
   kisiUnutulmusMu(kullaniciId: string): Promise<boolean>;
   kisiSistemAktoruMu(kullaniciId: string): Promise<boolean>;
   kullaniciAdiDoluMu(kullaniciId: string): Promise<boolean>;
+  // Kişinin saklanan (küçük harfli) kullanıcı adı tam olarak bu mu (TS-011 AK-10).
+  kisininKullaniciAdiMi(
+    kullaniciId: string,
+    kullaniciAdi: string,
+  ): Promise<boolean>;
   izinKatalogdaMi(izinId: string): Promise<boolean>;
   // Künyeler (TS-002 AK-43); kayıt yoksa undefined.
   uyelikKunyesi(uyelikId: string): Promise<UyelikKunyesi | undefined>;

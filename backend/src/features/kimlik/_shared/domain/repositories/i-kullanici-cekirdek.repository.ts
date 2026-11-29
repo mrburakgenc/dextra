@@ -15,6 +15,8 @@ export interface KullaniciCekirdekRepo {
   // Kişinin satırını anahtar dışı güncelleme kilidiyle kilitler (değer değiştirmeyen güncelleme).
   // Kişi yoksa Prisma'nın "kayıt yok" hatası atılır.
   kilitle(id: string): Promise<void>;
+  // Aynı kilit; kişi yoksa hata atmaz, hiçbir şey yapmaz.
+  kilitleVarsa(id: string): Promise<void>;
   // Kişinin yetki sayısını bir artırır ve yeni değeri döner; satırı aynı kiple kilitler.
   surumuArtir(id: string): Promise<number>;
   // Kullanıcıyı yazar; oluşturma zamanını ve sayıyı veritabanının varsayılanı verir.
