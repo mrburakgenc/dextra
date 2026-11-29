@@ -25,6 +25,15 @@ export class GecersizIsKimligiHatasi extends Error {
   }
 }
 
+// Adı verilen kuyruk kuyruk şemasında yoksa (hiç iş almamış ve hiç dinlenmemişse)
+// basarisizlariYenidenSur() bu hatayı atar.
+export class BilinmeyenKuyrukHatasi extends Error {
+  constructor(kuyruk: string) {
+    super(`${kuyruk} kuyruğu yok`);
+    this.name = 'BilinmeyenKuyrukHatasi';
+  }
+}
+
 export interface IsKuyrugu {
   // Aynı kimlikle konan iş, ilki kuyrukta dururken yeni iş üretmez.
   // Kimlik kısıtı: yalnız rakamlardan oluşan ("123") ya da iki nokta (:) içeren kimlik kabul
@@ -32,6 +41,9 @@ export interface IsKuyrugu {
   koy(kuyruk: string, is: KuyrukIsi): Promise<void>;
   dinle(kuyruk: string, isleyici: IsIsleyici): Promise<Dinleyici>;
   basarisizSayisi(kuyruk: string): Promise<number>;
+  // Denemesi biten (başarısız) işleri deneme sayısı sıfırlanmış olarak bekleyenlere geri koyar ve
+  // kaç iş sürüldüğünü döner (TS-012 Yapı 4). Kuyruk verilmezse bütün kuyruklarınkini.
+  basarisizlariYenidenSur(kuyruk?: string): Promise<number>;
 }
 
 // Arayüz bu belirteçle enjekte edilir.

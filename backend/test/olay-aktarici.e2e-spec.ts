@@ -261,6 +261,7 @@ describe('b-f) olay aktarıcısının tek geçişi', () => {
           : kuyruk.koy(ad, is),
       dinle: (ad, isleyici) => kuyruk.dinle(ad, isleyici),
       basarisizSayisi: (ad) => kuyruk.basarisizSayisi(ad),
+      basarisizlariYenidenSur: (ad) => kuyruk.basarisizlariYenidenSur(ad),
     };
     const aktarici = new OlayAktarici(uow, defter, sinamaKuyrugu);
     const [takilan = ''] = await notBirak('d.olay');

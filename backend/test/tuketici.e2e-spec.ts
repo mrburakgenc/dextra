@@ -817,6 +817,7 @@ describe('GV-021) sertleştirme', () => {
         return Promise.resolve({ kapat: () => Promise.resolve() });
       },
       basarisizSayisi: () => Promise.resolve(0),
+      basarisizlariYenidenSur: () => Promise.resolve(0),
     };
     class BirakmaHatasi extends Error {}
     const ozgunHata = new Error('işleyicinin özgün hatası');

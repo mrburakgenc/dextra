@@ -157,6 +157,7 @@ function sinamaKuyrugu(
     koy: (ad, is) => engel(ad, is) ?? kuyruk.koy(ad, is),
     dinle: (ad, isleyici) => kuyruk.dinle(ad, isleyici),
     basarisizSayisi: (ad) => kuyruk.basarisizSayisi(ad),
+    basarisizlariYenidenSur: (ad) => kuyruk.basarisizlariYenidenSur(ad),
   };
 }
 
