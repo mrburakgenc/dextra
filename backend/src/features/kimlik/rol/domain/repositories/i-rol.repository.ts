@@ -31,6 +31,8 @@ export interface IRolOkumaRepo {
   roller(siralama: readonly Siralama[], sayfa: Sayfa): Promise<RolGorunumu[]>;
   // Görülemeyen ya da var olmayan rol için bulunamadi.
   rol(id: string): Promise<RolGorunumu>;
+  // Kayıt isteyenin okuma süzgecinden geçiyor mu (silinmiş kayıt da sayılır); yoksa hayır.
+  gorunurMu(id: string): Promise<boolean>;
   // İzin kataloğu.
   izinler(siralama: readonly Siralama[], sayfa: Sayfa): Promise<IzinGorunumu[]>;
 }

@@ -1,5 +1,6 @@
 // Üyelik kaldır işinin işleyicisi (TS-002 "İşlem sınırları"; KR-008 Seçim 47; AK-39, AK-43).
 import { Inject, Injectable } from '@nestjs/common';
+import { yeniKimlik } from '../../../../../../shared/database/domain/kimlik.js';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
 import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
@@ -16,6 +17,7 @@ import {
 } from '../../../domain/entities/uyelik.entity.js';
 import {
   type IUyelikYazmaRepo,
+  UYELIK_OKUMA_REPO,
   UYELIK_YAZMA_REPO,
 } from '../../../domain/repositories/i-uyelik.repository.js';
 import type { UyelikKaldirKomutu } from './uyelik-kaldir.command.js';
@@ -54,7 +56,7 @@ export class UyelikKaldirHandler {
     @Inject(UYELIK_YAZMA_REPO) private readonly yazma: IUyelikYazmaRepo,
   ) {}
 
-  calistir({ id }: UyelikKaldirKomutu): Promise<void> {
+  calistir({ id: istenen }: UyelikKaldirKomutu): Promise<void> {
     const { oturum } = istekBaglami();
     // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
     if (oturum === undefined) {
@@ -62,6 +64,11 @@ export class UyelikKaldirHandler {
     }
     return this.uow.run(async (islem) => {
       await this.genelSayac.kilitle(islem, { artir: false });
+      // İsteyenin göremediği üyelik var olmayan üyelik gibi işlenir (TS-011 "Yapı" 8; değişmez:
+      // grup-sil).
+      const id = (await islem.repo(UYELIK_OKUMA_REPO).gorunurMu(istenen))
+        ? istenen
+        : yeniKimlik();
       const kunye = await this.butunluk.uyelikKunyesi(islem, id);
       if (
         kunye === undefined ||
