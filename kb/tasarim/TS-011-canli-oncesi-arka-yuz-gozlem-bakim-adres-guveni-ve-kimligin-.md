@@ -43,7 +43,7 @@ Kullanıcının seçimleri adıyla, ayrıntılar ajan kararı olarak yazılıdı
 
 **B. Bakım**
 
-4. **İz kayıtlarının saklama süresi.** `IZ_SAKLAMA_GUN` verilirse iz veritabanındaki değişiklik, erişim (bağlı satırlarıyla) ve ret kayıtlarından o günden eski olanlar dönemsel silinir; verilmezse temizlik yapılmaz (KR-013'ün teyitli önerisi). Değer pozitif tam sayıdır; başka değer açılışta hatadır. Temizlik var olan döngü kalıbıyla, partiler hâlinde yapılır (AK-4).
+4. **İz kayıtlarının saklama süresi.** `IZ_SAKLAMA_GUN` verilirse iz veritabanındaki değişiklik ve erişim (bağlı satırlarıyla) kayıtlarından o günden eski olanlar dönemsel silinir; verilmezse temizlik yapılmaz (KR-013'ün teyitli önerisi). Ret kayıtları silinmez: kullanıcının kabul edilmiş kararı "Süresiz, her ret ayrı satır"dır (TS-008 kapanan açık uç 31). İlk yazımda ret kayıtları da kapsamdaydı; EP-020 GV-193 incelemesi çelişkiyi yakaladı ve 2026-11-29'da düzeltildi. Temizlik sorguları dizinden yürüsün diye iki tabloya oluşma zamanı dizini eklenir. Değer pozitif tam sayıdır; başka değer açılışta hatadır. Temizlik var olan döngü kalıbıyla, partiler hâlinde yapılır (AK-4).
 5. **Dizinler** (kullanıcı: "Şimdi ekle"). Altı yabancı anahtar kolonuna tek göçle birer dizin eklenir; adları adlandırma kuralına uyar.
 
 **C. Adres güveni** (kullanıcı: "Ayarla, varsayılan tek vekil")
@@ -77,7 +77,7 @@ Kullanıcının seçimleri adıyla, ayrıntılar ajan kararı olarak yazılıdı
 - Hazır olma: asıl ya da iz veritabanı cevap vermezken `GET /health/ready` 503 ve o bağımlılığın adını döner; ikisi de ayaktayken 200; `GET /health` her iki durumda 200.
 - Ölçü ucu: çıktı Prometheus sergileme biçimindedir (satır satır sınanır); karantinaya alınmış bir iz notu ve başarısız bir iş sayılarda görünür; uç imzasız çağrılır ve hız sınırında sayılmaz.
 - Günlük: `GUNLUK_BICIMI=json` ile her satır geçerli JSON'dur; geçersiz değerle uygulama açılmaz.
-- Saklama: `IZ_SAKLAMA_GUN` verilince eski kayıtlar silinir, yeniler kalır; verilmeyince hiçbir kayıt silinmez.
+- Saklama: `IZ_SAKLAMA_GUN` verilince eski değişiklik ve erişim kayıtları silinir, yeniler kalır; ret kayıtları hiçbir durumda silinmez; değişken verilmeyince hiçbir kayıt silinmez.
 - Dizinler: göçten sonra altı dizin vardır ve adlandırma testi geçer.
 - Adres: iki değerli başlıkta varsayılanla sondaki değer, sayı 2 iken sondan ikinci değer okunur; istemcinin başa yazdığı değer hiçbir ayarda adres olmaz.
 - Süzgeç: yalnız kendi grubunu görebilen ve ilgili izni taşıyan kişi, göremediği gruba silme, taşıma ya da üyelik verme istediğinde "bulunamadı" alır ve cevap, var olmayan kayıttakiyle aynıdır.
@@ -88,7 +88,7 @@ Kullanıcının seçimleri adıyla, ayrıntılar ajan kararı olarak yazılıdı
 - AK-1 Hazır olma ucunun yolu `GET /health/ready`, canlılık `GET /health` olarak kalır: yerel deneme betiği ve sunucu tarafı kapı bugün `/health` çağırır; yol değişmez. Hazır olma yalnız iki veritabanına bakar: çalışan kod Redis kullanmaz (kuyruk PostgreSQL'dedir).
 - AK-2 Ölçü ucunun yolu `GET /metrics` (toplayıcıların varsayılan yolu). Ölçü adları `dextra_` önekiyle başlar ve Türkçedir; birim eki Prometheus geleneğindeki gibi sonda durur (örnek: `dextra_outbox_iz_karantinadaki_not`, `dextra_outbox_olay_en_eski_denenmemis_yas_saniye`). Ad listesi uygulamada kesinleşir ve bitiş kaydına yazılır. Uç genel hız sınırında sayılmaz ve imza istemez; bunun bedeli iç ağdaki herkesin sayıları görebilmesidir.
 - AK-3 Günlük ayarının adı `GUNLUK_BICIMI`, değerleri `json` ve `metin`; verilmezse `metin`.
-- AK-4 Saklama ayarının adı `IZ_SAKLAMA_GUN`; üç kayıt türüne aynı süre uygulanır (tür başına ayrı süre istenmedi). Silme, kayıtların oluşma zamanına göre yapılır.
+- AK-4 Saklama ayarının adı `IZ_SAKLAMA_GUN`; değişiklik ve erişim kayıtlarına aynı süre uygulanır (tür başına ayrı süre istenmedi); ret kayıtları kapsam dışıdır (TS-008 kapanan açık uç 31). Silme, kayıtların oluşma zamanına göre yapılır. Değer en çok 36500 gündür (yüz yıl); daha büyüğü açılışta hatadır (veritabanında zaman taşması yerine açık hata).
 - AK-5 Vekil sayısı ayarının adı `GUVENILEN_VEKIL_SAYISI`, varsayılanı 1. Başlık yeterli değer taşımıyorsa adres boş sayılır: eksik başlıkta istemcinin yazdığı değere düşmek, ayarın amacını boşa çıkarırdı.
 - AK-6 Dinlenen adres ayarının adı `DINLENEN_ADRES`; varsayılanı bugünkü davranıştır (bütün arayüzler), çünkü kapsayıcı içinde yalnız yerel arayüzü dinleyen süreç dışarıdan ulaşılamaz olur.
 - AK-7 Giriş bilgisi değişince kişinin bütün oturumları kapanır ve yetki sürümü artar: kapatılma nedeni bunun için tanımlanmıştı; değişen giriş bilgisiyle açık kalan oturum, hesabı devralan kişinin eski sahibini içeride bırakmasına yol açardı.
@@ -96,3 +96,4 @@ Kullanıcının seçimleri adıyla, ayrıntılar ajan kararı olarak yazılıdı
 
 ## Açık uçlar
 - AU-1: Unutulan kişinin iz veritabanındaki ESKİ değişiklik kayıtlarında duran kişisel değerler ne olacak (taranıp değiştirilsin mi, saklama süresine mi bırakılsın)? Hukuki değerlendirme projeye aittir (KR-012 "Açık"; kullanıcı 2026-11-29: açık uç olarak kalsın).
+- AU-2: Ret kayıtları saklama süresine dahil edilsin mi? Bugün süresiz saklanır (TS-008 kapanan açık uç 31; orada 'erişim ve değişiklik kaydının saklama süresiyle birlikte sonra karara bağlanabilir' denmişti). Saklama süresi artık kuruldu; ret kayıtları kapsam dışında bırakıldı.
