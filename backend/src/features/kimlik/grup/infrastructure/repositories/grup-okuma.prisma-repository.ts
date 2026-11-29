@@ -76,5 +76,16 @@ export function grupOkumaPrismaRepository(
       }
       return kayit;
     },
+    gorunurMu: async (id) => {
+      const yetki = kapi.yetki('Grup', { bakilan: [] });
+      const satirlar = await istemci.grup.findMany({
+        where: { AND: [{ id }, yetki.satirlar] },
+        select: yetki.kolonlar,
+      });
+      const kayitlar = await yetki.kayitlar(satirlar, (where, select) =>
+        istemci.grup.findMany({ where, select }),
+      );
+      return kayitlar.length > 0;
+    },
   });
 }

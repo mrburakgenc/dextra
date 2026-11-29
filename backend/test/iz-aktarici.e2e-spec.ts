@@ -201,16 +201,22 @@ describe('a) iz şemasının ilk göçü', () => {
     );
   });
 
-  it('degisiklik_kaydi tablosunda birincil anahtardan başka dizin ve hiçbir yabancı anahtar yoktur; değişiklik kaydı ve göç defteri vardır', async () => {
+  it('degisiklik_kaydi tablosunda birincil anahtardan ve oluşma zamanı dizininden (TS-011 AK-4) başka dizin ve hiçbir yabancı anahtar yoktur; değişiklik kaydı ve göç defteri vardır', async () => {
     const dizinler = await izSql.query(
       `select indexname, indexdef from pg_indexes
-        where schemaname = 'public' and tablename = 'degisiklik_kaydi'`,
+        where schemaname = 'public' and tablename = 'degisiklik_kaydi'
+        order by indexname`,
     );
     expect(dizinler.rows).toEqual([
       {
         indexname: 'degisiklik_kaydi_ba',
         indexdef:
           'CREATE UNIQUE INDEX degisiklik_kaydi_ba ON public.degisiklik_kaydi USING btree (id)',
+      },
+      {
+        indexname: 'degisiklik_kaydi_olusma_zamani_dizin',
+        indexdef:
+          'CREATE INDEX degisiklik_kaydi_olusma_zamani_dizin ON public.degisiklik_kaydi USING btree (olusma_zamani)',
       },
     ]);
     const yabanciAnahtarlar = await izSql.query(

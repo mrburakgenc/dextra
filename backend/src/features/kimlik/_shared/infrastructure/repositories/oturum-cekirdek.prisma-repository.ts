@@ -16,5 +16,26 @@ export function oturumCekirdekRepo(istemci: RepoIstemcisi): OturumCekirdekRepo {
       });
       return kapananlar.map(({ id }) => ({ id, kapatilmaZamani }));
     },
+    adresVeTarayiciyiDegistir: async (kullaniciId, deger) => {
+      const degisenler = await istemci.oturum.updateManyAndReturn({
+        where: { kullaniciId },
+        data: { ipAdresi: deger, tarayiciBilgisi: deger },
+        select: { id: true },
+      });
+      return degisenler.map(({ id }) => id);
+    },
+    // Çağıran kişinin kilidini tutar: kişinin yeni oturumu ve sırrı bu arada yazılamaz (giriş ve
+    // yenileme kişiyi kilitler).
+    sirlariSil: async (kullaniciId) => {
+      const sirlar = await istemci.oturumSirri.findMany({
+        where: { oturum: { kullaniciId } },
+        select: { oturumId: true },
+      });
+      const idler = sirlar.map(({ oturumId }) => oturumId);
+      await istemci.oturumSirri.deleteMany({
+        where: { oturumId: { in: idler } },
+      });
+      return idler;
+    },
   };
 }

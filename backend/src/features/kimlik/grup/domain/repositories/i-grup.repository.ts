@@ -29,6 +29,8 @@ export interface IGrupOkumaRepo {
   liste(istek: GrupListeIstegi): Promise<GrupGorunumu[]>;
   // Görülemeyen ya da var olmayan kayıt için bulunamadi.
   tek(id: string): Promise<GrupGorunumu>;
+  // Kayıt isteyenin okuma süzgecinden geçiyor mu (silinmiş kayıt da sayılır); yoksa hayır.
+  gorunurMu(id: string): Promise<boolean>;
 }
 
 export const GRUP_OKUMA_REPO = new RepoBelirteci<

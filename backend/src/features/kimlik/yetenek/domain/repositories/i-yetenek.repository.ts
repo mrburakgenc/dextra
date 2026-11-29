@@ -55,6 +55,12 @@ export interface IYetenekOkumaRepo {
 export interface IYetenekRepo extends IYetenekOkumaRepo {
   // İzin kaynağından o kimlikteki kayıt; görülemiyor ya da yoksa undefined.
   izin(id: string): Promise<IzinGorunumu | undefined>;
+  // Yazılacak yeteneğin grubu ve rolü isteyenin okuma süzgecinden geçiyor mu (silinmiş kayıt da
+  // sayılır); var olmayan kayıt için hayır.
+  hedeflerGorunurMu(hedef: {
+    readonly grupId: string;
+    readonly rolId: string;
+  }): Promise<Record<'grupId' | 'rolId', boolean>>;
 }
 
 export const YETENEK_REPO = new RepoBelirteci<IYetenekOkumaRepo, IYetenekRepo>(

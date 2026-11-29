@@ -24,7 +24,8 @@ function jsonCevap(govde: unknown, durum: number): Response {
 // Panel sayfasına gelen istek; cerez: tarayıcının gönderdiği çerez başlığı.
 function panelIstegi(cerez: string | null): NextRequest {
   const basliklar = new Headers({
-    'x-forwarded-for': `${ADRES}, 10.0.0.1`,
+    // İstemcinin yazdığı değer başta, güvenilen vekilin yazdığı değer sonda (TS-011 AK-5).
+    'x-forwarded-for': `10.0.0.1, ${ADRES}`,
     'user-agent': TARAYICI,
   });
   if (cerez !== null) {

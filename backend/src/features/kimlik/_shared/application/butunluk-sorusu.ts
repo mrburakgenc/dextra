@@ -102,6 +102,16 @@ export class ButunlukSorusu {
     return islem.repo(BUTUNLUK_CEKIRDEK_REPO).kullaniciAdiDoluMu(kullaniciId);
   }
 
+  kisininKullaniciAdiMi(
+    islem: Islem,
+    kullaniciId: string,
+    kullaniciAdi: string,
+  ): Promise<boolean> {
+    return islem
+      .repo(BUTUNLUK_CEKIRDEK_REPO)
+      .kisininKullaniciAdiMi(kullaniciId, kullaniciAdi);
+  }
+
   izinKatalogdaMi(islem: Islem, izinId: string): Promise<boolean> {
     return islem.repo(BUTUNLUK_CEKIRDEK_REPO).izinKatalogdaMi(izinId);
   }

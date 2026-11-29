@@ -222,6 +222,7 @@ export class EskiYazmaKapisi {
     eylem: string,
     id: string,
     veri: YazmaVerisi,
+    notaGirmez?: readonly string[],
   ): Promise<void> {
     return this.kapi.deyimleNiyet(
       islem,
@@ -231,6 +232,8 @@ export class EskiYazmaKapisi {
       id,
       veri,
       (vt, where, data) => yazmaVekili(vt, kaynak).updateMany({ where, data }),
+      undefined,
+      notaGirmez,
     );
   }
 

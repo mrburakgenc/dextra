@@ -104,16 +104,22 @@ export interface GirisKesinlestirmeOlgulari {
   readonly kanit: string;
   // Kişinin kilidi altında okunan güncelleme zamanı; sır satırı yoksa null.
   readonly kilitAltindakiZaman: Date | null;
+  // Girişte kullanılan kullanıcı adı kişinin kilidi altında hâlâ bu kişinin mi.
+  readonly kullaniciAdiKisininMi: boolean;
 }
 
-export type GirisKesinlestirmeReddi = 'sir_degisti';
+export type GirisKesinlestirmeReddi = 'sir_degisti' | 'kullanici_adi_degisti';
 
-// Sır doğrulamadan beri değiştiyse giriş kesinleşmez (KR-009 Seçim 10).
+// Sır doğrulamadan beri değiştiyse, sonra girişte kullanılan ad artık kişinin değilse giriş kesinleşmez
+// (KR-009 Seçim 10 ve Kural 12; TS-011 "Yapı" 9: giriş bilgisini değiştirmeyle yarışan giriş oturum
+// bırakmaz).
 export function girisKesinlestirmeKarari({
   kanit,
   kilitAltindakiZaman,
+  kullaniciAdiKisininMi,
 }: GirisKesinlestirmeOlgulari): Sonuc<void, GirisKesinlestirmeReddi> {
-  return kilitAltindakiZaman?.toISOString() === kanit
-    ? tamam()
-    : ret('sir_degisti');
+  if (kilitAltindakiZaman?.toISOString() !== kanit) {
+    return ret('sir_degisti');
+  }
+  return kullaniciAdiKisininMi ? tamam() : ret('kullanici_adi_degisti');
 }

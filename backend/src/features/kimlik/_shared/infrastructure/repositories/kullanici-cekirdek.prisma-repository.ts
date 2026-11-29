@@ -14,6 +14,12 @@ export function kullaniciCekirdekRepo(
         select: { id: true },
       });
     },
+    kilitleVarsa: async (id) => {
+      await istemci.kullanici.updateMany({
+        where: { id },
+        data: { yetkiSurumu: { increment: 0 } },
+      });
+    },
     surumuArtir: async (id) => {
       const satir = await istemci.kullanici.update({
         where: { id },

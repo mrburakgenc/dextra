@@ -69,6 +69,17 @@ export function rolOkumaPrismaRepository(
       }
       return kayit;
     },
+    gorunurMu: async (id) => {
+      const yetki = kapi.yetki('Rol', { bakilan: [] });
+      const satirlar = await istemci.rol.findMany({
+        where: { AND: [{ id }, yetki.satirlar] },
+        select: yetki.kolonlar,
+      });
+      const kayitlar = await yetki.kayitlar(satirlar, (where, select) =>
+        istemci.rol.findMany({ where, select }),
+      );
+      return kayitlar.length > 0;
+    },
     izinler: async (siralama, sayfa) => {
       const yetki = kapi.yetki('Izin', {
         bakilan: siralama.map(({ alan }) => alan),

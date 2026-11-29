@@ -1,5 +1,6 @@
 // Üyelik ver işinin işleyicisi (TS-002 "İşlem sınırları"; KR-008 Seçim 47 ve eki; AK-39).
 import { Inject, Injectable } from '@nestjs/common';
+import { yeniKimlik } from '../../../../../../shared/database/domain/kimlik.js';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
 import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
@@ -20,6 +21,7 @@ import {
 } from '../../../domain/entities/uyelik.entity.js';
 import {
   type IUyelikYazmaRepo,
+  UYELIK_OKUMA_REPO,
   UYELIK_YAZMA_REPO,
 } from '../../../domain/repositories/i-uyelik.repository.js';
 import type { UyelikVerKomutu } from './uyelik-ver.command.js';
@@ -51,8 +53,8 @@ const RET_HATASI: Record<
 // Tek işlemde: genel sayaç satırı kilitlenir ama artırılmaz; olgular bütünlük sorusuyla sorulur
 // (isteyenin okuma yeteneğinden bağımsız), karar ve denetimlerin sırası varlıktandır; satır yetki
 // kapısından (Uyelik:olustur yeteneğiyle) yazılır; kişinin sayısı artar. Aynı canlı üçlü varsa
-// veritabanının kısmi tekil kısıtı cakisma verir. Kimliği sıfırlanacaksa kişi de kilitlenir (kilit
-// sırası: genel sayaç, kişi, bağlantı, oturumlar); parola sırrı silinir, bağlantı varlığın dediği gibi
+// veritabanının kısmi tekil kısıtı cakisma verir. Kişi, satır yazılmadan önce kilitlenir (kilit
+// sırası: genel sayaç, kişi, üyelik, bağlantı, oturumlar). Kimliği sıfırlanacaksa parola sırrı silinir, bağlantı varlığın dediği gibi
 // üretilir ya da silinir ve kişinin bütün oturumları yetki_yukseltme nedeniyle kapanır. Olay yazılmaz
 // (AK-39).
 @Injectable()
@@ -75,10 +77,21 @@ export class UyelikVerHandler {
       throw new Error('İstek bağlamında oturum yok');
     }
     const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
-    const { kullaniciId, grupId, rolId } = komut;
     return this.uow.run(async (islem) => {
       await this.genelSayac.kilitle(islem, { artir: false });
-      const karar = uyelikVer(komut, {
+      // İsteyenin göremediği kişi, grup ya da rol var olmayan kayıt gibi işlenir (TS-011 "Yapı" 8):
+      // kimliği hiçbir kayda karşılık gelmeyen yeni bir kimlikle değişir, cevap var olmayan
+      // kayıttakiyle aynıdır.
+      const gorunur = await islem
+        .repo(UYELIK_OKUMA_REPO)
+        .hedeflerGorunurMu(komut);
+      const hedef = {
+        kullaniciId: gorunur.kullaniciId ? komut.kullaniciId : yeniKimlik(),
+        grupId: gorunur.grupId ? komut.grupId : yeniKimlik(),
+        rolId: gorunur.rolId ? komut.rolId : yeniKimlik(),
+      };
+      const { kullaniciId, grupId, rolId } = hedef;
+      const karar = uyelikVer(hedef, {
         superAdminUyeligiMi: await this.butunluk.kokSuperAdminKumesiMi(
           islem,
           grupId,
@@ -109,8 +122,14 @@ export class UyelikVerHandler {
         throw new KodluHata(kod, ileti);
       }
       const { uyelik, kimlikSifirlanirMi } = karar.deger;
+      // Kişi, üyelik satırından önce kilitlenir (TS-011 AK-10): önce eklemek kişide yabancı anahtarın
+      // zayıf kilidini bırakır ve kişiyi kilitleyip adını değiştiren eşzamanlı işle kilitlenme döngüsü
+      // doğurur. Sıfırlanacak kimlikte var olmayan kişi bugünkü gibi bulunamadi alır; öbüründe cevabı
+      // yine yabancı anahtar kısıtı verir.
       if (kimlikSifirlanirMi) {
         await this.kisiKilidi.kilitle(islem, kullaniciId);
+      } else {
+        await this.kisiKilidi.kilitleVarsa(islem, kullaniciId);
       }
       const id = await this.yazma.olustur(islem, IS_ADI, uyelik);
       await this.kisininSayisi.artir(islem, kullaniciId, iz);

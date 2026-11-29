@@ -970,6 +970,69 @@ it('i) soranın okuyamadığı kayıt ve kişi için cevap bulunamadıdır (süz
   ).toBe(200);
 });
 
+it('i2) ret kayıtları yalnız teşhis edilen kişiyi görebilen sorana döner; göremeyen soran, var olmayan kişi için verilen cevabın aynısını alır (GV-194)', async () => {
+  const gizli = await kisiKur(30);
+  const gorulen = await kisiKur(31);
+  const soran = await kisiKur(32);
+  for (const kisi of [gizli, gorulen]) {
+    await yetenekEkle({ grup: kisi.grup, rol: MUDUR });
+  }
+  await yetenekEkle({
+    grup: soran.grup,
+    rol: MUDUR,
+    kaynak: 'Yetenek',
+    eylem: 'teshis',
+  });
+  await yetenekEkle({ grup: soran.grup, rol: MUDUR, kaynak: 'Izin' });
+  // Okuma süzgeci: soran yalnız görülen kişiyi ve sorulan kaydı (Hedef İki) görür.
+  await yetenekEkle({
+    grup: soran.grup,
+    rol: MUDUR,
+    sart: [{ alan: 'id', islec: 'listede', deger: [gorulen.id, H2] }],
+  });
+  for (const [no, kisi] of [
+    [101, gizli],
+    [102, gorulen],
+  ] as const) {
+    await izGozlemci.query(
+      `insert into ret_kaydi (id, istek_id, kullanici_id, eylem, kaynak, kayit_id,
+                              karar_veren_yasak_id, olusma_zamani)
+       values ($1, $2, $3, 'kapat', 'Oturum', $4, $5, clock_timestamp())`,
+      [
+        kimlik('c7', no),
+        kimlik('c8', no),
+        kisi.id,
+        kimlik('c9', no),
+        kimlik('c4', 990),
+      ],
+    );
+  }
+  const sorgu = (kullaniciId: string): TeshisSorgusu => ({
+    kullaniciId,
+    kaynak: 'Kullanici',
+    eylem: 'oku',
+    kayitId: H2,
+  });
+
+  const gorulmeyen = await teshisIstegi(soran, sorgu(gizli.id));
+  const yok = await teshisIstegi(soran, sorgu(kimlik('c0', 998)));
+  const gorulenCevabi = await teshisIstegi(soran, sorgu(gorulen.id));
+
+  expect(yok.status).toBe(404);
+  expect({ status: gorulmeyen.status, body: gorulmeyen.body as unknown }).toEqual({
+    status: yok.status,
+    body: yok.body as unknown,
+  });
+  expect(gorulenCevabi.status).toBe(200);
+  expect(
+    (gorulenCevabi.body as TeshisCevabi).retKayitlari.map((r) => r.kayitId),
+  ).toEqual([kimlik('c9', 102)]);
+  // Kök yönetici gizli kişiyi görür ve onun ret kaydını alır.
+  expect(
+    (await teshis(sorgu(gizli.id))).retKayitlari.map((r) => r.kayitId),
+  ).toEqual([kimlik('c9', 101)]);
+});
+
 it('k) katalogda olmayan kaynak ya da eylem doğrulama hatasıdır', async () => {
   const kisi = await kisiKur(12);
   const gecersizler = [

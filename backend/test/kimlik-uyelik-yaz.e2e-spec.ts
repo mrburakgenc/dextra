@@ -551,6 +551,11 @@ describe('f) SuperAdmin olmayan üyelik yöneticisi', () => {
     );
     await yetenekYaz(GRUP_X, ROL_YONETICI, 'Uyelik', 'olustur');
     await yetenekYaz(GRUP_X, ROL_YONETICI, 'Uyelik', 'sil');
+    // Yönetici kişileri, grupları, rolleri ve üyelikleri görür: üyelik verirken ve kaldırırken hedefler
+    // okuma süzgecinden geçer (GV-194); bu test yalnız yazma yeteneğini ve SuperAdmin korumasını sınar.
+    for (const kaynak of ['Kullanici', 'Grup', 'Rol', 'Uyelik']) {
+      await yetenekYaz(GRUP_X, ROL_YONETICI, kaynak, 'oku');
+    }
     const hedef = await ortam.kullaniciAc('yonetilen');
 
     const olagan = await ver(

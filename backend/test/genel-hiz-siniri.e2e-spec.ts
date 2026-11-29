@@ -319,8 +319,12 @@ describe('d) sağlık ucu sayılmaz ve imza istemez', () => {
 });
 
 describe('g) imza zorunluluğu', () => {
-  it('imzasız çağrılabilen uçların listesi yalnız sağlık ucunu taşır', () => {
-    expect(IMZASIZ_UCLAR).toEqual(['HealthController.check']);
+  it('imzasız çağrılabilen uçların listesi yalnız sağlık, hazır olma ve ölçü uçlarını taşır', () => {
+    expect(IMZASIZ_UCLAR).toEqual([
+      'HealthController.check',
+      'HazirOlmaController.hazir',
+      'OlcuController.olculer',
+    ]);
   });
 
   it.each([
