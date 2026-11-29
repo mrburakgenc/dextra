@@ -1222,8 +1222,8 @@ def kos(kok: pathlib.Path, kimlik: str, cevap: str = None, notu: str = None, tas
         komsular = {a: _agac_ozeti(a) for a in {kok.resolve(), h.ortak_kok(kok).resolve()}}
         istem = kart + _onceki_bulgular(kayit) + _cevaplar(kayit) + _notlar(kayit) + onceki_kayit
         devam, ek = g["kendiliginden_devam"], ""
+        kosu_basla = basla   # ilk oturum koşuyla aynı anda başlar: `kosuldu` ile geçmişin satırı tek saat okumasıdır
         while True:
-            kosu_basla = datetime.datetime.now()
             cikti, sorunlar, zaman_asimi = _oturum_kos(g, istem + ek, agac, kimlik, d["rol"], g["model"])
             kosu_sure = round((datetime.datetime.now() - kosu_basla).total_seconds(), 1)
             if (yerel / "bitis.json").is_file():   # öz değerlendirme ağaçta kalmaz: inceleyici onu görmemeli
@@ -1238,6 +1238,7 @@ def kos(kok: pathlib.Path, kimlik: str, cevap: str = None, notu: str = None, tas
             sinir = "süre sınırında" if zaman_asimi else "tur sınırında"
             ek = DEVAM_NOTU % sinir
             print("[harness] %s: işçi %s kesildi; kaldığı yerden kendiliğinden sürdürülüyor" % (kimlik, sinir), flush=True)
+            kosu_basla = datetime.datetime.now()   # sürdürülen oturumun başlangıcı
     (kayit / "sonuc.json").write_text(cikti or "", encoding="utf-8")
     uyarilar = []
     for komsu, once in komsular.items():   # işçi kendi ağacından çıkıp orchestrator'ın ya da ana ağacın dosyasına yazdı mı

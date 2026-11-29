@@ -16,7 +16,9 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+import unittest.mock
 
 sys.dont_write_bytecode = True
 BURASI = pathlib.Path(__file__).resolve().parent
@@ -113,6 +115,19 @@ def olu_pid():
     return p.pid
 
 
+def adimli_saat():
+    """gorev modülünün gördüğü saat: her okuma bir öncekinden tam bir saniye sonradır; ayrı iki okuma hiçbir zaman
+    aynı saniyeye düşmez. Gerçek saatte bu, iki okumanın arasına saniye sınırının girdiği andır."""
+    class Saat(datetime.datetime):
+        okuma = 0
+
+        @classmethod
+        def now(cls, tz=None):
+            cls.okuma += 1
+            return datetime.datetime(2026, 1, 1) + datetime.timedelta(seconds=cls.okuma)
+    return types.SimpleNamespace(datetime=Saat)
+
+
 def tablo_satiri(kok, kimlik):
     for s in rapor.tablo(kok, [kimlik]).split("\n"):
         if s.startswith("| %s |" % kimlik):
@@ -199,6 +214,35 @@ class Gecmis(Ortam):
         self.assertEqual(s[5], "%.1f" % (sum(k["sure_sn"] for k in gecmis if k["tip"] == "isci") / 60))
         self.assertEqual(s[6], "%.1f" % (sum(k["sure_sn"] for k in gecmis if k["tip"] == "inceleme") / 60))
         self.assertEqual(s[7], "2.00")   # son koşu ve son inceleme olsaydı 0.75
+
+    def test_tek_oturumlu_kosuda_kosuldu_ile_gecmis_ayni_saat_okumasidir(self):
+        """Durumdaki `kosuldu` ile geçmiş satırının `basla`'sı ayrı saat okumalarından gelirse, aralarına saniye
+        sınırı girdiğinde ayrışırlar (2026-11-29'da ana dalın kapısı bu yüzden bir kez kırmızı verdi)."""
+        kok = kayit_deposu()
+        kimlik = dolu_kart(kok)
+        with unittest.mock.patch.object(gorev, "datetime", adimli_saat()):
+            gorev.kos(kok, kimlik)
+            gorev.incele(kok, kimlik)
+        gecmis = gorev.kosu_gecmisi(kayit(kok, kimlik))
+        son = json.loads((kayit(kok, kimlik) / "rapor.json").read_text(encoding="utf-8"))
+        d = json.loads((kayit(kok, kimlik) / "durum.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["kosuldu"], gecmis[0]["basla"])
+        self.assertEqual(son["sure_sn"], gecmis[0]["sure_sn"])
+        self.assertEqual(d["incelendi"], gecmis[1]["basla"])
+
+    def test_surdurulen_oturumun_satiri_kendi_baslangicini_tasir(self):
+        """Kendiliğinden sürdürülen koşuda yalnız ilk satır koşunun başlangıcıdır; sonraki oturumun saati yeniden
+        okunur (okunmazsa ikinci satır bütün koşunun süresini alır ve tablo çift sayar)."""
+        os.environ["KAYIT_MOD"] = "tur-siniri"
+        kok = kayit_deposu()
+        kimlik = dolu_kart(kok)
+        with unittest.mock.patch.object(gorev, "datetime", adimli_saat()):
+            gorev.kos(kok, kimlik)
+        gecmis = gorev.kosu_gecmisi(kayit(kok, kimlik))
+        d = json.loads((kayit(kok, kimlik) / "durum.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(gecmis), 2)
+        self.assertEqual(d["kosuldu"], gecmis[0]["basla"])
+        self.assertGreater(gecmis[1]["basla"], gecmis[0]["basla"])
 
     def test_sahte_gecmisle_tablo_toplami(self):
         kok = kayit_deposu()
