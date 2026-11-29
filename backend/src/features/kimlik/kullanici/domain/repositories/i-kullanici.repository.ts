@@ -5,8 +5,12 @@
 import { RepoBelirteci } from '../../../../../shared/database/domain/repo-belirteci.js';
 import type { Islem } from '../../../../../shared/database/domain/islem.js';
 import type { Siralama } from '../../../../../shared/yetki/domain/okuma-tipleri.js';
-import type { YeniKullanici } from '../entities/kullanici.entity.js';
+import type {
+  UnutulmusHal,
+  YeniKullanici,
+} from '../entities/kullanici.entity.js';
 import type { GorunenAd } from '../value-objects/gorunen-ad.js';
+import type { KullaniciAdi } from '../value-objects/kullanici-adi.js';
 
 export interface KullaniciListeIstegi {
   // Verilirse yalnız pasif (true) ya da yalnız pasif olmayan (false) kişiler.
@@ -87,6 +91,34 @@ export interface IKullaniciYazmaRepo {
     id: string,
     isaretiKaldir: boolean,
   ): Promise<void>;
+
+  // Giriş bilgisini değiştirme niyeti (Kullanici:giris_bilgisini_degistir): kişinin satırını yeteneğin
+  // şartıyla kilitler ve not bırakır; giriş bilgisi verilirse kullanıcı adını (boş değer dahil) yazar,
+  // verilmezse hiçbir kolon yazmaz. Satırı tutan yetenek yoksa bulunamadi; başka kişinin adı tekil
+  // kısıttan cakisma.
+  girisBilgisiNiyeti(
+    islem: Islem,
+    isAdi: string,
+    id: string,
+    giris?: GirisBilgisi,
+  ): Promise<void>;
+
+  // Unutma niyeti (Kullanici:unut): kişinin satırını yeteneğin şartıyla kilitler ve not bırakır; hâl
+  // verilirse onu yazar, verilmezse hiçbir kolon yazmaz. Notu kişisel alanları (kullanıcı adı,
+  // telefon, görünen ad) taşımaz: eski değer nota girmez (TS-002 "Unutma isteğinde..."). Satırı tutan
+  // yetenek yoksa bulunamadi.
+  unutNiyeti(
+    islem: Islem,
+    isAdi: string,
+    id: string,
+    hal?: UnutulmusHal,
+  ): Promise<void>;
+}
+
+// Giriş bilgisinin yazılacak alanı: null ad boşaltılır. Telefon yazım kanonu kararlaştırılana kadar
+// yoktur (TS-002 "Kullanıcı aç").
+export interface GirisBilgisi {
+  readonly kullaniciAdi: KullaniciAdi | null;
 }
 
 // Nest sağlayıcı belirteci: modül gerçeklemeyi bununla sağlar, işleyici bununla enjekte eder.

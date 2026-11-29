@@ -53,8 +53,8 @@ const RET_HATASI: Record<
 // Tek işlemde: genel sayaç satırı kilitlenir ama artırılmaz; olgular bütünlük sorusuyla sorulur
 // (isteyenin okuma yeteneğinden bağımsız), karar ve denetimlerin sırası varlıktandır; satır yetki
 // kapısından (Uyelik:olustur yeteneğiyle) yazılır; kişinin sayısı artar. Aynı canlı üçlü varsa
-// veritabanının kısmi tekil kısıtı cakisma verir. Kimliği sıfırlanacaksa kişi de kilitlenir (kilit
-// sırası: genel sayaç, kişi, bağlantı, oturumlar); parola sırrı silinir, bağlantı varlığın dediği gibi
+// veritabanının kısmi tekil kısıtı cakisma verir. Kişi, satır yazılmadan önce kilitlenir (kilit
+// sırası: genel sayaç, kişi, üyelik, bağlantı, oturumlar). Kimliği sıfırlanacaksa parola sırrı silinir, bağlantı varlığın dediği gibi
 // üretilir ya da silinir ve kişinin bütün oturumları yetki_yukseltme nedeniyle kapanır. Olay yazılmaz
 // (AK-39).
 @Injectable()
@@ -122,8 +122,14 @@ export class UyelikVerHandler {
         throw new KodluHata(kod, ileti);
       }
       const { uyelik, kimlikSifirlanirMi } = karar.deger;
+      // Kişi, üyelik satırından önce kilitlenir (TS-011 AK-10): önce eklemek kişide yabancı anahtarın
+      // zayıf kilidini bırakır ve kişiyi kilitleyip adını değiştiren eşzamanlı işle kilitlenme döngüsü
+      // doğurur. Sıfırlanacak kimlikte var olmayan kişi bugünkü gibi bulunamadi alır; öbüründe cevabı
+      // yine yabancı anahtar kısıtı verir.
       if (kimlikSifirlanirMi) {
         await this.kisiKilidi.kilitle(islem, kullaniciId);
+      } else {
+        await this.kisiKilidi.kilitleVarsa(islem, kullaniciId);
       }
       const id = await this.yazma.olustur(islem, IS_ADI, uyelik);
       await this.kisininSayisi.artir(islem, kullaniciId, iz);

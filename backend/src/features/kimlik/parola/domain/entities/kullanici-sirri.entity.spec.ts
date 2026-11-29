@@ -119,16 +119,36 @@ describe('kullanıcı sırrı varlığı', () => {
 
   it.each([
     [
-      { kanit: ONCE.toISOString(), kilitAltindakiZaman: new Date(ONCE) },
+      {
+        kanit: ONCE.toISOString(),
+        kilitAltindakiZaman: new Date(ONCE),
+        kullaniciAdiKisininMi: true,
+      },
       { tur: 'tamam' },
     ],
     [
-      { kanit: ONCE.toISOString(), kilitAltindakiZaman: SIMDI },
+      {
+        kanit: ONCE.toISOString(),
+        kilitAltindakiZaman: SIMDI,
+        kullaniciAdiKisininMi: true,
+      },
       { tur: 'ret', neden: 'sir_degisti' },
     ],
     [
-      { kanit: ONCE.toISOString(), kilitAltindakiZaman: null },
+      {
+        kanit: ONCE.toISOString(),
+        kilitAltindakiZaman: null,
+        kullaniciAdiKisininMi: true,
+      },
       { tur: 'ret', neden: 'sir_degisti' },
+    ],
+    [
+      {
+        kanit: ONCE.toISOString(),
+        kilitAltindakiZaman: new Date(ONCE),
+        kullaniciAdiKisininMi: false,
+      },
+      { tur: 'ret', neden: 'kullanici_adi_degisti' },
     ],
   ])('giriş kesinleştirme kararı %j için %j', (olgular, beklenen) => {
     expect(girisKesinlestirmeKarari(olgular)).toEqual(beklenen);

@@ -4,8 +4,14 @@
 import { Injectable } from '@nestjs/common';
 import type { Islem } from '../../../../../shared/database/domain/islem.js';
 import { YazmaKapisi } from '../../../../../shared/yetki/infrastructure/yazma-kapisi.js';
-import type { YeniKullanici } from '../../domain/entities/kullanici.entity.js';
-import type { IKullaniciYazmaRepo } from '../../domain/repositories/i-kullanici.repository.js';
+import type {
+  UnutulmusHal,
+  YeniKullanici,
+} from '../../domain/entities/kullanici.entity.js';
+import type {
+  GirisBilgisi,
+  IKullaniciYazmaRepo,
+} from '../../domain/repositories/i-kullanici.repository.js';
 import type { GorunenAd } from '../../domain/value-objects/gorunen-ad.js';
 
 @Injectable()
@@ -91,4 +97,43 @@ export class PrismaKullaniciYazmaRepo implements IKullaniciYazmaRepo {
       (vt, where, veri) => vt.kullanici.updateMany({ where, data: veri }),
     );
   }
+
+  girisBilgisiNiyeti(
+    islem: Islem,
+    isAdi: string,
+    id: string,
+    giris?: GirisBilgisi,
+  ): Promise<void> {
+    return this.kapi.deyimleNiyet(
+      islem,
+      isAdi,
+      'Kullanici',
+      'giris_bilgisini_degistir',
+      id,
+      giris === undefined ? {} : { kullaniciAdi: giris.kullaniciAdi },
+      (vt, where, veri) => vt.kullanici.updateMany({ where, data: veri }),
+    );
+  }
+
+  unutNiyeti(
+    islem: Islem,
+    isAdi: string,
+    id: string,
+    hal?: UnutulmusHal,
+  ): Promise<void> {
+    return this.kapi.deyimleNiyet(
+      islem,
+      isAdi,
+      'Kullanici',
+      'unut',
+      id,
+      hal === undefined ? {} : { ...hal },
+      (vt, where, veri) => vt.kullanici.updateMany({ where, data: veri }),
+      undefined,
+      KISISEL_ALANLAR,
+    );
+  }
 }
+
+// Unutmanın notuna girmeyen alanlar: eski değerleri kişiye geri götürür.
+const KISISEL_ALANLAR = ['kullaniciAdi', 'telefon', 'gorunenAd'];

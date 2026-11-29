@@ -1029,6 +1029,50 @@ describe('yetki kapısı - yazma', () => {
     ).rejects.toThrow('Niyet eylemi değil: guncelle');
   });
 
+  it('niyet eylemi: nota girmeyen alan yazılır ama notta yer almaz; kaynağın alanı olmayan ad hatadır ve hiçbir şey yazılmaz', async () => {
+    const yetki = await yetkiAl(AYSE, [AYSE_A], [
+      yetenek({ eylem: 'unut', butunKayitlar: true, butunKolonlar: true }),
+    ]);
+    const unut = (notaGirmez: readonly string[]): Promise<void> =>
+      yaz(AYSE, yetki, (islem) =>
+        kapi.niyet(
+          islem,
+          'kullanici.unut',
+          'Kullanici',
+          'unut',
+          ECE,
+          { gorunenAd: 'Unutulmuş', pasifZamani: new Date() },
+          notaGirmez,
+        ),
+      );
+
+    // Yazım hatalı ad sessizce yok sayılsaydı eski değer nota girerdi.
+    await expect(unut(['gorunenAdi'])).rejects.toThrow(
+      'Bilinmeyen alan: gorunenAdi',
+    );
+    expect(await kisiSatiri(ECE)).toMatchObject({
+      gorunen_ad: 'Ece',
+      pasif_zamani: null,
+    });
+    expect(await notlar()).toEqual([]);
+
+    await unut(['gorunenAd']);
+    const satir = await kisiSatiri(ECE);
+    expect(satir?.gorunen_ad).toBe('Unutulmuş');
+    expect(await notlar()).toEqual([
+      expect.objectContaining({
+        eylem: 'guncelleme',
+        is_adi: 'kullanici.unut',
+        degisen: {
+          pasif_zamani: {
+            eski: null,
+            yeni: satir?.pasif_zamani?.toISOString(),
+          },
+        },
+      }),
+    ]);
+  });
+
   it('kapı yalnız katalogdaki kaynak ve alanlarla çalışır', async () => {
     const yetki = await yetkiAl(AYSE, [AYSE_A], [
       yetenek({ butunKayitlar: true, butunKolonlar: true }),

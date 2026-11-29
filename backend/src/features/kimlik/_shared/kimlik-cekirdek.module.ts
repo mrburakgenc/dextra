@@ -9,6 +9,7 @@ import { GenelSayac } from './application/genel-sayac.js';
 import { KisiKilidi } from './application/kisi-kilidi.js';
 import { KisininSayisi } from './application/kisinin-sayisi.js';
 import { KokUyelik } from './application/kok-uyelik.js';
+import { OturumKisiselVerisi } from './application/oturum-kisisel-verisi.js';
 import { ParolaBaglantisi } from './application/parola-baglantisi.js';
 import { ParolaSirri } from './application/parola-sirri.js';
 import { TohumYardimcisi } from './application/tohum-yardimcisi.js';
@@ -53,6 +54,7 @@ import {
     ParolaBaglantisi,
     ButunlukSorusu,
     ParolaSirri,
+    OturumKisiselVerisi,
   ],
   exports: [
     GenelSayac,
@@ -62,6 +64,7 @@ import {
     ParolaBaglantisi,
     ButunlukSorusu,
     ParolaSirri,
+    OturumKisiselVerisi,
   ],
 })
 export class KimlikCekirdekModule {

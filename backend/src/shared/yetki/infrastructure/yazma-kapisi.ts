@@ -245,6 +245,8 @@ export class YazmaKapisi {
   }
 
   // Niyet eylemi (KR-008 Seçim 34 ve 42): veriyi komutun kodu verir; sistem alanları yazılabilir.
+  // notaGirmez verilirse o alanlar yazılır ama notun değişen kolonlarında yer almaz: eski değeri iz
+  // kaydına girmemesi gereken yazmalar içindir (unutma; TS-002 "Unutma isteğinde...").
   async deyimleNiyet<M extends Prisma.ModelName>(
     islem: Islem,
     isAdi: string,
@@ -254,6 +256,7 @@ export class YazmaKapisi {
     veri: YazmaVerisi,
     deyim: YazmaDeyimi<M>,
     ekIzin?: EkIzin,
+    notaGirmez: readonly string[] = [],
   ): Promise<void> {
     if (DUZ_EYLEMLER.includes(eylem)) {
       throw new Error(`Niyet eylemi değil: ${eylem}`);
@@ -261,6 +264,12 @@ export class YazmaKapisi {
     const yaz = deyim as unknown as GenelYazmaDeyimi;
     const vt = islem.repo(ISLEM_ISTEMCISI);
     const { alanlar, vekil } = this.kaynak(vt, kaynak);
+    // Bilinmeyen ad sessizce yok sayılsaydı, alanın adı değişince eski değer yeniden nota girerdi.
+    for (const alan of notaGirmez) {
+      if (!alanlar.includes(alan)) {
+        throw new Error(`Bilinmeyen alan: ${alan}`);
+      }
+    }
     await this.sartliGuncelle(islem, vekil, {
       isAdi,
       kaynak,
@@ -271,6 +280,7 @@ export class YazmaKapisi {
       yumusak: alanlar.includes(SILINME_ALANI),
       yaz: (where, data) => yaz(vt, where, data),
       ekIzin,
+      notaGirmez,
     });
   }
 
@@ -342,6 +352,7 @@ export class YazmaKapisi {
         veri: Record<string, unknown>,
       ) => Promise<unknown>;
       ekIzin?: EkIzin | undefined;
+      notaGirmez?: readonly string[];
     },
   ): Promise<void> {
     const { isAdi, kaynak, eylem, id, veri, duz, yumusak, yaz, ekIzin } = istek;
@@ -434,10 +445,12 @@ export class YazmaKapisi {
       ...notunOrtakAlanlari(isAdi, kaynak, id, yazan),
       eylem: 'guncelleme',
       degisen: Object.fromEntries(
-        Object.entries(degisen).map(([alan, yeni]) => [
-          kolonAdi(alan),
-          { eski: jsonDegeri(onceki[alan]), yeni: jsonDegeri(yeni) },
-        ]),
+        Object.entries(degisen)
+          .filter(([alan]) => istek.notaGirmez?.includes(alan) !== true)
+          .map(([alan, yeni]) => [
+            kolonAdi(alan),
+            { eski: jsonDegeri(onceki[alan]), yeni: jsonDegeri(yeni) },
+          ]),
       ),
     });
   }

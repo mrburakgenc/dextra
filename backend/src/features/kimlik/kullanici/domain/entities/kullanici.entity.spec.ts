@@ -6,11 +6,14 @@ import {
   kullaniciAdi,
 } from '../value-objects/kullanici-adi.js';
 import {
+  girisBilgisiDegistirmeKarari,
   kullaniciGuncellemeKarari,
   kullaniciOlustur,
   kullaniciPasifeAlmaKarari,
+  kullaniciUnutmaKarari,
   kullaniciYenidenAcmaKarari,
   parolaBaglantisiUretmeKarari,
+  unutulmusHal,
 } from './kullanici.entity.js';
 
 function kAdi(ham: string): KullaniciAdi {
@@ -125,6 +128,112 @@ describe('kullanıcı varlığı', () => {
     ],
   ])('yeniden açma kararı %j için %j', (olgular, beklenen) => {
     expect(kullaniciYenidenAcmaKarari(olgular)).toEqual(beklenen);
+  });
+
+  const girisBilgisi = {
+    ...ENGELSIZ,
+    kullaniciAdiKaliyorMu: true,
+    adDegismiyorMu: false,
+  };
+  it.each([
+    [{}, { tur: 'tamam', deger: 'degistir' }],
+    [
+      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { tur: 'tamam', deger: 'degistir' },
+    ],
+    // Pasif kişinin giriş bilgisi değişebilir.
+    [{ pasifMi: true }, { tur: 'tamam', deger: 'degistir' }],
+    // Kişinin bugünkü adıyla gelen istek etkisizdir (TS-011 AK-10).
+    [{ adDegismiyorMu: true }, { tur: 'tamam', deger: 'etkisiz' }],
+    // Etkisiz istek retlerden sonra gelir: korunan kişinin adı tahminle sınanamaz.
+    [
+      { hedefKokSuperAdminMi: true, adDegismiyorMu: true },
+      { tur: 'ret', neden: 'superadmin_korumasi' },
+    ],
+    [
+      { sistemAktoruMu: true, adDegismiyorMu: true },
+      { tur: 'ret', neden: 'sistem_aktoru' },
+    ],
+    [
+      {
+        hedefKokSuperAdminMi: true,
+        sistemAktoruMu: true,
+        unutulmusMu: true,
+        kullaniciAdiKaliyorMu: false,
+      },
+      { tur: 'ret', neden: 'superadmin_korumasi' },
+    ],
+    [
+      { sistemAktoruMu: true, unutulmusMu: true, kullaniciAdiKaliyorMu: false },
+      { tur: 'ret', neden: 'sistem_aktoru' },
+    ],
+    [
+      { unutulmusMu: true, kullaniciAdiKaliyorMu: false },
+      { tur: 'ret', neden: 'unutulmus' },
+    ],
+    [{ kullaniciAdiKaliyorMu: false }, { tur: 'ret', neden: 'giris_bilgisiz' }],
+  ])('giriş bilgisini değiştirme kararı %j için %j', (degisen, beklenen) => {
+    expect(
+      girisBilgisiDegistirmeKarari({ ...girisBilgisi, ...degisen }),
+    ).toEqual(beklenen);
+  });
+
+  const unutma = { ...ENGELSIZ, sonGirebilenKokSuperAdminMi: false };
+  it.each([
+    [{}, { tur: 'tamam' }],
+    [{ pasifMi: true }, { tur: 'tamam' }],
+    [
+      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { tur: 'tamam' },
+    ],
+    [
+      {
+        hedefKokSuperAdminMi: true,
+        sistemAktoruMu: true,
+        unutulmusMu: true,
+        sonGirebilenKokSuperAdminMi: true,
+      },
+      { tur: 'ret', neden: 'superadmin_korumasi' },
+    ],
+    [
+      {
+        sistemAktoruMu: true,
+        unutulmusMu: true,
+        sonGirebilenKokSuperAdminMi: true,
+      },
+      { tur: 'ret', neden: 'sistem_aktoru' },
+    ],
+    [
+      { unutulmusMu: true, sonGirebilenKokSuperAdminMi: true },
+      { tur: 'ret', neden: 'unutulmus' },
+    ],
+    [
+      {
+        hedefKokSuperAdminMi: true,
+        isteyenKokSuperAdminMi: true,
+        sonGirebilenKokSuperAdminMi: true,
+      },
+      { tur: 'ret', neden: 'son_girebilen_superadmin' },
+    ],
+  ])('unutma kararı %j için %j', (degisen, beklenen) => {
+    expect(kullaniciUnutmaKarari({ ...unutma, ...degisen })).toEqual(beklenen);
+  });
+
+  it('unutulmuş hâl kişisel alanları boşaltır, görünen adı sabit değer yapar; pasif zamanını yalnız pasif olmayan kişide yazar', () => {
+    const zaman = new Date('2026-11-29T10:00:00.000Z');
+    expect(unutulmusHal(zaman, false)).toEqual({
+      kullaniciAdi: null,
+      telefon: null,
+      gorunenAd: 'Unutulmuş kullanıcı',
+      unutulmaZamani: zaman,
+      pasifZamani: zaman,
+    });
+    expect(unutulmusHal(zaman, true)).toEqual({
+      kullaniciAdi: null,
+      telefon: null,
+      gorunenAd: 'Unutulmuş kullanıcı',
+      unutulmaZamani: zaman,
+    });
   });
 
   const baglanti = { ...ENGELSIZ, kullaniciAdiDoluMu: true };
