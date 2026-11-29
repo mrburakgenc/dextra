@@ -84,6 +84,8 @@ Kullanıcının seçimleri adıyla, ayrıntılar ajan kararı olarak yazılıdı
 - Giriş bilgisi: değişiklikten sonra kişinin oturumları kapanır; tekillik, sistem aktörü, SuperAdmin koruması ve "giriş bilgisiz bırakmama" kuralları testle gösterilir.
 - Unutma: uçtan sonra kişinin satırında kişisel alan kalmaz, kişi giremez ve yeniden açılamaz; outbox'ta yalnız kimliği taşıyan olay vardır; değişiklik kaydı eski değeri taşımaz; son SuperAdmin ve sistem aktörü unutulamaz.
 
+**Kurulum durumu (2026-11-29).** Altı aşamanın altısı da EP-020 ile kuruldu (GV-192 gözlem; GV-193 bakım ve adres güveni; GV-194 süzgeçsiz okumalar; GV-195 giriş bilgisi ve unutma); her görev ayrı bir oturumda incelendi ve yukarıdaki maddeler e2e testleriyle gösterildi. Ölçülmeyenler: gerçek bir Prometheus toplayıcısıyla kazıma; saklama temizliğinin ve ölçülerin gerçek yük altındaki davranışı; kilit sırasının giriş bilgisi ile üyelik verme dışındaki eşzamanlı çiftleri. Ayrıntı: `docs/rapor/2026-11-29-canli-oncesi-arka-yuz-olay-yolunun-tabani-ve-kullanici-ayrin.md`.
+
 ### Ajan kararları
 - AK-1 Hazır olma ucunun yolu `GET /health/ready`, canlılık `GET /health` olarak kalır: yerel deneme betiği ve sunucu tarafı kapı bugün `/health` çağırır; yol değişmez. Hazır olma yalnız iki veritabanına bakar: çalışan kod Redis kullanmaz (kuyruk PostgreSQL'dedir).
 - AK-2 Ölçü ucunun yolu `GET /metrics` (toplayıcıların varsayılan yolu). Ölçü adları `dextra_` önekiyle başlar ve Türkçedir; birim eki Prometheus geleneğindeki gibi sonda durur (örnek: `dextra_outbox_iz_karantinadaki_not`, `dextra_outbox_olay_en_eski_denenmemis_yas_saniye`). Ad listesi uygulamada kesinleşir ve bitiş kaydına yazılır. Uç genel hız sınırında sayılmaz ve imza istemez; bunun bedeli iç ağdaki herkesin sayıları görebilmesidir.
