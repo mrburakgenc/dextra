@@ -25,9 +25,30 @@ export const BOS_BEKLEME_MS = 1000;
 // Parti hatasından sonra bekleme: ilk hatada taban, her ardışık hatada iki katı, üst sınırda durur.
 export const PARTI_HATASI_TABAN_BEKLEME_MS = 1000;
 export const PARTI_HATASI_UST_BEKLEME_MS = 60_000;
-// Temizlik döngüsünün iki koşusu arasındaki süre ve bir temizlik partisinde en çok silinen not.
+// Temizlik döngüsünün iki koşusu arasındaki süre ve bir temizlik partisinde en çok silinen not. İz
+// kayıtlarının saklama temizliği de aynı aralık ve parti boyuyla koşar.
 export const TEMIZLIK_ARALIGI_MS = 3_600_000;
 export const TEMIZLIK_PARTI_BOYU = 1000;
+// Değişiklik ve erişim kayıtlarının saklama süresi (gün; TS-011 "Yapı" B 4; AK-4). Verilmezse iz
+// kayıtları silinmez (KR-013); ret kayıtları hiçbir durumda silinmez (TS-008 kapanan açık uç 31).
+// 1 ile 36500 arasında olmayan ya da tam sayı olmayan değer açılışta hatadır.
+export const IZ_SAKLAMA_GUN_DEGISKENI = 'IZ_SAKLAMA_GUN';
+const IZ_SAKLAMA_UST_GUN = 36500;
+
+export function izSaklamaGunu(
+  ortam: Readonly<Record<string, string | undefined>>,
+): number | undefined {
+  const deger = ortam[IZ_SAKLAMA_GUN_DEGISKENI];
+  if (deger === undefined) {
+    return undefined;
+  }
+  if (!/^[1-9]\d*$/.test(deger) || Number(deger) > IZ_SAKLAMA_UST_GUN) {
+    throw new Error(
+      `${IZ_SAKLAMA_GUN_DEGISKENI} ortam değişkeni 1 ile ${String(IZ_SAKLAMA_UST_GUN)} arasında tam sayı olmalı`,
+    );
+  }
+  return Number(deger);
+}
 // İşlemin sonunda asıl veritabanındaki işaretlemelere ayrılan süre.
 const ISARETLEME_PAYI_MS = 1000;
 // Geçişin başından bu kadar süre geçtiyse yeni bir tek tek deneme başlatılmaz: en uzun deneme
@@ -103,16 +124,30 @@ export class IzAktarici {
     hataBeklemeTabanMs: PARTI_HATASI_TABAN_BEKLEME_MS,
     hataBeklemeUstMs: PARTI_HATASI_UST_BEKLEME_MS,
   });
+  private readonly saklamaDongusu = new Dongu({
+    ad: 'iz-saklama',
+    adim: async () =>
+      (await this.saklamaTemizligi()) === TEMIZLIK_PARTI_BOYU,
+    bosBeklemeMs: TEMIZLIK_ARALIGI_MS,
+    hataBeklemeTabanMs: PARTI_HATASI_TABAN_BEKLEME_MS,
+    hataBeklemeUstMs: PARTI_HATASI_UST_BEKLEME_MS,
+  });
 
+  // saklamaGun: iz kayıtlarının saklama süresi; verilmezse iz kayıtları silinmez.
   constructor(
     private readonly uow: UnitOfWork,
     private readonly izIstemci: IzPrismaClient,
+    private readonly saklamaGun?: number,
   ) {}
 
-  // Aktarım ve temizlik döngülerini başlatır; ikisi de hemen bir kez koşar.
+  // Aktarım ve temizlik döngülerini, saklama süresi verildiyse saklama döngüsünü de başlatır; hepsi
+  // hemen bir kez koşar.
   baslat(): void {
     this.aktarimDongusu.baslat();
     this.temizlikDongusu.baslat();
+    if (this.saklamaGun !== undefined) {
+      this.saklamaDongusu.baslat();
+    }
   }
 
   // Süren geçişi bitirir; döndükten sonra açık zamanlayıcı kalmaz.
@@ -120,6 +155,7 @@ export class IzAktarici {
     await Promise.all([
       this.aktarimDongusu.durdur(),
       this.temizlikDongusu.durdur(),
+      this.saklamaDongusu.durdur(),
     ]);
   }
 
@@ -196,6 +232,36 @@ export class IzAktarici {
     return this.uow.run((islem) =>
       islem.repo(OUTBOX_IZ_REPO).eskileriSil(TEMIZLIK_PARTI_BOYU),
     );
+  }
+
+  // Oluşma zamanı saklama süresinden eski değişiklik ve erişim kayıtlarından toplam en çok bir parti
+  // siler, silinen kayıt sayısını döner (erişim kaydının bağlı satırları sayıya girmez); ret
+  // kayıtlarına dokunmaz. Saklama süresi verilmediyse hiçbir şey silmez. Erişim kaydının bağlı
+  // satırları kaydın kendisinden önce silinir (yabancı anahtar Restrict); adım arada kesilirse kalan
+  // eski kayıt sonraki adımda silinir. Sınır now() ile hesaplanır: clock_timestamp() volatile olduğu
+  // için koşul oluşma zamanı dizinini kullanamaz ve tablo baştan sona taranır.
+  async saklamaTemizligi(): Promise<number> {
+    const gun = this.saklamaGun;
+    if (gun === undefined) {
+      return 0;
+    }
+    let kalan = TEMIZLIK_PARTI_BOYU;
+    kalan -= await this.izIstemci.$executeRaw`delete from degisiklik_kaydi where id in (
+        select id from degisiklik_kaydi
+         where olusma_zamani < now() - make_interval(days => ${gun})
+         limit ${kalan})`;
+    const erisimler = await this.izIstemci.$queryRaw<{ id: string }[]>`
+      select id from erisim_kaydi
+       where olusma_zamani < now() - make_interval(days => ${gun})
+       limit ${kalan}`;
+    const kimlikler = erisimler.map((satir) => satir.id);
+    await this.izIstemci.$executeRaw`delete from erisim_kaydi_yetenek
+                                      where erisim_kaydi_id = any(${kimlikler}::uuid[])`;
+    await this.izIstemci.$executeRaw`delete from erisim_kaydi_uyelik
+                                      where erisim_kaydi_id = any(${kimlikler}::uuid[])`;
+    kalan -= await this.izIstemci.$executeRaw`delete from erisim_kaydi
+                                               where id = any(${kimlikler}::uuid[])`;
+    return TEMIZLIK_PARTI_BOYU - kalan;
   }
 
   olculer(): Promise<OutboxIzOlculeri> {

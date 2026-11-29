@@ -37,6 +37,8 @@ const ESKI_GOC_OZETLERI = {
     '0797d7bbde3e4694e9c3f29d4330ade75b5449f591185c42c33e65c9c3db634a',
 };
 const YENI_GOC = '20261126120000_ret_kaydi';
+// Bu göçten sonra eklenen iz göçleri (GV-193: oluşma zamanı dizinleri).
+const SONRAKI_GOCLER = ['20261129130000_olusma_zamani_dizinleri'];
 
 const IP = '203.0.113.36';
 const TARAYICI = 'Mozilla/5.0 ret kaydi deneme';
@@ -357,7 +359,11 @@ describe('g) göç', () => {
       .filter((g) => g.isDirectory())
       .map((g) => g.name)
       .sort();
-    expect(klasorler).toEqual([...Object.keys(ESKI_GOC_OZETLERI), YENI_GOC]);
+    expect(klasorler).toEqual([
+      ...Object.keys(ESKI_GOC_OZETLERI),
+      YENI_GOC,
+      ...SONRAKI_GOCLER,
+    ]);
     const uygulanan = await izGozlemci.query<{ ad: string }>(
       'select migration_name as ad from _prisma_migrations where finished_at is not null order by 1',
     );

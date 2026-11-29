@@ -165,6 +165,7 @@ model ParolaBaglantisi {
 
   // Bir kişinin aynı anda en çok bir kullanılmamış bağlantısı olur.
   @@unique([kullaniciId], map: "parola_baglantisi_kullanici_id_tekil", where: raw("kullanilma_zamani IS NULL"))
+  @@index([olusturanId], map: "parola_baglantisi_olusturan_id_dizin")
   @@map("parola_baglantisi")
 }
 
@@ -221,6 +222,8 @@ model Uyelik {
 
   @@unique([kullaniciId, grupId, rolId], map: "uyelik_kullanici_id_grup_id_rol_id_tekil", where: raw("silinme_zamani IS NULL"))
   @@index([kullaniciId], map: "uyelik_kullanici_id_dizin", where: raw("silinme_zamani IS NULL"))
+  @@index([grupId], map: "uyelik_grup_id_dizin")
+  @@index([rolId], map: "uyelik_rol_id_dizin")
   @@map("uyelik")
 }
 
@@ -253,6 +256,9 @@ model Yetenek {
 
   @@unique([tohumAnahtari], map: "yetenek_tohum_anahtari_tekil", where: raw("silinme_zamani IS NULL"))
   @@index([grupId, rolId], map: "yetenek_grup_id_rol_id_dizin", where: raw("silinme_zamani IS NULL"))
+  @@index([rolId], map: "yetenek_rol_id_dizin")
+  @@index([izinId], map: "yetenek_izin_id_dizin")
+  @@index([yerineGectigiId], map: "yetenek_yerine_gectigi_id_dizin")
   @@map("yetenek")
 }
 
