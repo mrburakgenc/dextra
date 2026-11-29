@@ -9,7 +9,11 @@
 import { createHash } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/kullanici';
@@ -62,7 +66,7 @@ function gonder(
   const istek = request(ortam.app.getHttpServer())[yontem](yol);
   const basli =
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci));
   return govde === undefined ? basli : basli.send(govde as object);
 }
@@ -236,6 +240,7 @@ async function yetkiVer(
 async function parolaBelirle(kod: string): Promise<request.Response> {
   return request(ortam.app.getHttpServer())
     .post('/kimlik/parola/belirle')
+    .set(imzaliAdresBasliklari())
     .send({ kod, parola: PAROLA });
 }
 

@@ -11,10 +11,12 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  DenemeSinirli,
   HerkeseAcik,
   Izin,
   YalnizKendisi,
 } from '../../../../shared/guvenlik/application/isaretler.js';
+import { DenemeSiniri } from '../../../../shared/guvenlik/application/deneme-siniri.js';
 import { IstemciAdresiDogrulayici } from '../../../../shared/guvenlik/application/istemci-adresi-imzasi.js';
 import { istekBaglami } from '../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { ekranKurallari } from '../../../../shared/yetki/application/ekran-kurallari.js';
@@ -54,8 +56,8 @@ import { OturumOkuHandler } from '../application/queries/oturum-oku/oturum-oku.h
 import { oturumOkuIdSemasi } from '../application/queries/oturum-oku/oturum-oku.query.js';
 import type { OturumOkuSonucu } from '../application/queries/oturum-oku/oturum-oku.result.js';
 
-// Oturum uçları (TS-002 "Uçlar ve izinler"; AK-7). Giriş oturumsuzdur (herkese açık); deneme sınırı
-// sonraki görevlerde gelir ve uç ondan önce yayına çıkmaz. Belirteçler cevap gövdesinde verilir.
+// Oturum uçları (TS-002 "Uçlar ve izinler"; AK-7). Giriş ve yenileme oturumsuzdur (herkese açık) ve
+// deneme sınırı altındadır (TS-010). Belirteçler cevap gövdesinde verilir.
 @Controller('kimlik/oturum')
 export class OturumController {
   constructor(
@@ -64,17 +66,22 @@ export class OturumController {
     private readonly yenileHandler: YenileHandler,
     private readonly parolaYontemi: ParolaGirisYontemi,
     private readonly adresler: IstemciAdresiDogrulayici,
+    private readonly denemeSiniri: DenemeSiniri,
     private readonly listeleHandler: OturumListeleHandler,
     private readonly okuHandler: OturumOkuHandler,
     private readonly kapatHandler: OturumKapatHandler,
   ) {}
 
   // Parola ile giriş. Guard herkese açık uçta adrese bakmadığı için imza burada doğrulanır; imzası
-  // doğrulanmayan istek, öbür başarısızlıklarla aynı cevabı alır ve yöntem çağrılmaz.
+  // doğrulanmayan istek, öbür başarısızlıklarla aynı cevabı alır ve yöntem çağrılmaz. Sonra deneme
+  // sınırından hak ayrılır (TS-010 "Yapı" A): sınır doluysa ya da sayaca ulaşılamıyorsa parola
+  // sınanmaz. Hesap, yöntemin aradığı gibi küçük harfe çevrilmiş kullanıcı adıdır; böylece yazımı
+  // değiştirmek yeni bir hesap sayacı açmaz.
   @Post('giris')
   @HerkeseAcik()
+  @DenemeSinirli()
   @HttpCode(HttpStatus.OK)
-  giris(
+  async giris(
     @Body({ schema: parolaGirisSemasi }) govde: ParolaGirisGovdesi,
     @Headers() basliklar: IncomingHttpHeaders,
   ): Promise<GirisSonucu> {
@@ -82,19 +89,28 @@ export class OturumController {
     if (!adres.gecerli) {
       throw girisBasarisiz();
     }
-    return this.girisHandler.calistir({
+    const anahtar = {
+      hesap: govde.kullaniciAdi.toLowerCase(),
+      adres: adres.istemci.adres,
+    };
+    await this.denemeSiniri.hakAyir(anahtar);
+    const sonuc = await this.girisHandler.calistir({
       yontem: this.parolaYontemi,
       girdi: govde,
       ipAdresi: adres.istemci.adres,
       tarayiciBilgisi: adres.istemci.tarayici,
     });
+    await this.denemeSiniri.basarili(anahtar);
+    return sonuc;
   }
 
   // Oturum yenileme (TS-002 AK-49). Herkese açıktır: erişim belirtecinin süresi dolmuş olabilir.
   // Adres imzası girişteki gibi burada doğrulanır; imzasız istek hiçbir satıra dokunmadan, öbür
-  // başarısızlıklarla aynı cevabı alır.
+  // başarısızlıklarla aynı cevabı alır. Deneme sınırının anahtarı belirteçteki oturumdur; belirteç
+  // işleyicide doğrulandığı için sınır orada denetlenir (TS-010 AK-13).
   @Post('yenile')
   @HerkeseAcik()
+  @DenemeSinirli()
   @HttpCode(HttpStatus.OK)
   yenile(
     @Body({ schema: yenileGovdesiSemasi }) govde: YenileGovdesi,

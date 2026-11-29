@@ -9,7 +9,11 @@
 // bölüm ilk yöneticiyi pasife alır.
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/kullanici';
@@ -60,7 +64,9 @@ function niyet(
     `${YOL}/${id}/${eylem}`,
   );
   const basli =
-    belirtec === undefined ? istek : istek.set(ortam.basliklar(belirtec));
+    belirtec === undefined
+      ? istek.set(imzaliAdresBasliklari())
+      : istek.set(ortam.basliklar(belirtec));
   return govde === undefined ? basli : basli.send(govde as object);
 }
 

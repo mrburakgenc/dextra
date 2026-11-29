@@ -12,7 +12,11 @@ import { IZ_PRISMA_CLIENT } from '../src/shared/database/domain/istemci-belirtec
 import type { PrismaClient as IzPrismaClient } from '../src/shared/database/iz/generated/client.js';
 import { ISTEK_KIMLIGI_BASLIGI } from '../src/shared/observability/istek-baglami/istek-baglami.js';
 import { IzAktarici } from '../src/shared/observability/iz/iz-aktarici.js';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 // Senaryoda açılan iki kişinin parolası; parola kuralını geçen uzun bir cümle.
@@ -242,6 +246,7 @@ describe('kimlik ve yetkinin uçtan uca senaryosu', () => {
 
       const belirle = await request(ortam.app.getHttpServer())
         .post('/kimlik/parola/belirle')
+        .set(imzaliAdresBasliklari())
         .send({ kod: parolaBaglantisiKodu, parola: PAROLA });
       expect(belirle.status).toBe(204);
 

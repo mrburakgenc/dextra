@@ -7,7 +7,11 @@
 // yetenek satırlarının tamamı ve outbox_iz notları istekten önceki hâliyle karşılaştırılır.
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { yasakKisitiniBaglantiylaDusur } from './yardimci/yasak-kisiti.js';
 
@@ -92,7 +96,7 @@ function yenile(
   const istek = request(ortam.app.getHttpServer()).post(`${YOL}/${id}/yenile`);
   return (
     erisimBelirteci === undefined
-      ? istek
+      ? istek.set(imzaliAdresBasliklari())
       : istek.set(ortam.basliklar(erisimBelirteci))
   ).send(govde);
 }

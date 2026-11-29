@@ -173,7 +173,10 @@ function cikis(erisimBelirteci: string): request.Test {
 }
 
 function bagla(kod: string, parola: string): request.Test {
-  return request(sunucu()).post('/kimlik/parola/belirle').send({ kod, parola });
+  return request(sunucu())
+    .post('/kimlik/parola/belirle')
+    .set(adresBasliklari())
+    .send({ kod, parola });
 }
 
 function oturumlar(): Promise<OturumSatiri[]> {
@@ -585,7 +588,7 @@ describe('h) parola bağlantıyla yeniden belirlenince', () => {
 });
 
 describe('i) adres imzası', () => {
-  it('imzasız ya da imzası tutmayan giriş, öbür başarısızlıklarla aynı cevapla reddedilir ve oturum oluşmaz', async () => {
+  it('imzasız ya da imzası tutmayan giriş, öbür başarısızlıklarla aynı durum ve kodla, zincirin ilk halkasının iletisiyle reddedilir ve oturum oluşmaz', async () => {
     const dogrula = vi.spyOn(al(ParolaGirisYontemi), 'dogrula');
     const bozuk = {
       ...adresBasliklari(),
@@ -597,10 +600,17 @@ describe('i) adres imzası', () => {
       await giris('superadmin', PAROLA, bozuk),
     ];
 
+    // GV-190 (TS-010 "Yapı" C 13): imzasız ya da imzası tutmayan istek uca ulaşmaz; guard zincirinin
+    // ilk halkası (adres sayacı) kimlik guard'ının cevabıyla reddeder. Durum ve kod öbür
+    // başarısızlıklarla aynıdır.
     for (const cevap of cevaplar) {
       expect({ durum: cevap.status, govde: cevap.body as unknown }).toEqual({
         durum: RET_DURUMU,
-        govde: RET_GOVDESI,
+        govde: {
+          kod: RET_GOVDESI.kod,
+          ileti: 'Kimlik doğrulanamadı',
+          ayrinti: null,
+        },
       });
     }
     expect(dogrula).not.toHaveBeenCalled();

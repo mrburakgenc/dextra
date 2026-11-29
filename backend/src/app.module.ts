@@ -9,7 +9,9 @@ import {
 import { OturumDenetimiHandler } from './features/kimlik/oturum/application/commands/oturum-denetimi/oturum-denetimi.handler.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { GuvenlikModule } from './shared/guvenlik/guvenlik.module.js';
+import { AdresSayaciGuard } from './shared/guvenlik/infrastructure/adres-sayaci.guard.js';
 import { KimlikGuard } from './shared/guvenlik/infrastructure/kimlik.guard.js';
+import { OturumSayaciGuard } from './shared/guvenlik/infrastructure/oturum-sayaci.guard.js';
 import { HealthModule } from './shared/observability/health/health.module.js';
 import { HttpTemeliModule } from './shared/http/http-temeli.module.js';
 import { OTURUM_DENETIMI } from './shared/kimlik/domain/i-oturum-denetimi.contract.js';
@@ -39,14 +41,17 @@ import { YetkiModule } from './shared/yetki/yetki.module.js';
       prismaKaynakKatalogu(KIMLIK_KAYNAKLARI, KIMLIK_SISTEM_ALANLARI),
     ),
   ],
-  // Ortak koddaki sözleşmeler burada uygulayan feature sınıfına bağlanır (TS-002 "Yapı"). Kimlik
-  // guard'ı ve ardından yetki guard'ı bütün uçlara burada bağlanır; genel guard'lar bu sırayla
-  // çalışır. İkisi de sözleşmeleri bu modülden alır (TS-002 AK-12, AK-18).
+  // Ortak koddaki sözleşmeler burada uygulayan feature sınıfına bağlanır (TS-002 "Yapı"). Genel guard
+  // zinciri bütün uçlara burada bağlanır ve bu sırayla çalışır (TS-010 "Yapı" B 10): adres sayacı
+  // (imza zorunluluğu ve belirteçsiz isteğin sayımı), kimlik, oturum sayacı, yetki. Kimlik ve yetki
+  // guard'ları sözleşmeleri bu modülden alır (TS-002 AK-12, AK-18).
   providers: [
     { provide: OTURUM_DENETIMI, useExisting: OturumDenetimiHandler },
     { provide: YETKI_VERISI, useExisting: KimlikYetkiVerisi },
     YetkiBellegi,
+    { provide: APP_GUARD, useClass: AdresSayaciGuard },
     { provide: APP_GUARD, useClass: KimlikGuard },
+    { provide: APP_GUARD, useClass: OturumSayaciGuard },
     { provide: APP_GUARD, useClass: YetkiGuard },
   ],
 })

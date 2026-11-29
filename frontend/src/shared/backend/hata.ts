@@ -1,6 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { sure } from '../bicim/bicim';
 import { oturumCerezleriniSil } from '../oturum/cerezler';
 
 // Backend hatalarının tek okunduğu yer (TS-004 Yapı "Hata eşleme"; TS-002 AK-11).
@@ -25,6 +26,23 @@ const dogrulamaAyrintisi = z.array(
 
 const BEKLENMEYEN_HATA = 'Beklenmeyen bir hata oluştu';
 
+// Sınır reddi (TS-010 AK-5): 429 cevabının ayrıntısı kaç saniye sonra yeniden denenebileceğini
+// taşır; ileti o süreyle ön yüzde kurulur. Saniyesi eksik ya da bozuksa ileti süresizdir.
+const SINIR_ILETILERI = new Map([
+  ['cok_deneme', 'Çok fazla deneme yapıldı'],
+  ['cok_istek', 'Çok fazla istek yapıldı'],
+]);
+
+const sinirAyrintisi = z.object({
+  yenidenDenemeSn: z.number().int().positive(),
+});
+
+function sinirIletisi(bas: string, ayrinti: unknown): string {
+  const sonuc = sinirAyrintisi.safeParse(ayrinti);
+  const ne = sonuc.success ? sure(sonuc.data.yenidenDenemeSn) : 'bir süre';
+  return `${bas}; ${ne} sonra yeniden deneyin`;
+}
+
 // Biçimi tanınmayan hata gövdesi beklenmeyen hatadır; gövdenin içeriği iletiye taşınmaz.
 // 5xx cevabında kod korunur ama backend'in iletisi ekrana taşınmaz; ileti sabittir.
 export function hataGovdesiniOku(govde: unknown, durum: number): BackendHatasi {
@@ -38,6 +56,10 @@ export function hataGovdesiniOku(govde: unknown, durum: number): BackendHatasi {
     };
   }
   const { kod, ileti, ayrinti } = sonuc.data;
+  const sinir = SINIR_ILETILERI.get(kod);
+  if (sinir !== undefined) {
+    return { kod, ileti: sinirIletisi(sinir, ayrinti), ayrinti, durum };
+  }
   return { kod, ileti: durum >= 500 ? BEKLENMEYEN_HATA : ileti, ayrinti, durum };
 }
 

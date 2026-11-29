@@ -8,7 +8,11 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const YOL = '/kimlik/grup';
@@ -39,7 +43,9 @@ const tasi = (
 ): request.Test => {
   const istek = request(ortam.app.getHttpServer()).post(`${YOL}/${id}/tasi`);
   return (
-    belirtec === null ? istek : istek.set(ortam.basliklar(belirtec))
+    belirtec === null
+      ? istek.set(imzaliAdresBasliklari())
+      : istek.set(ortam.basliklar(belirtec))
   ).send(govde as object);
 };
 
@@ -48,7 +54,9 @@ const sil = (
   belirtec: string | null = ortam.superadmin.erisimBelirteci,
 ): request.Test => {
   const istek = request(ortam.app.getHttpServer()).delete(`${YOL}/${id}`);
-  return belirtec === null ? istek : istek.set(ortam.basliklar(belirtec));
+  return belirtec === null
+    ? istek.set(imzaliAdresBasliklari())
+    : istek.set(ortam.basliklar(belirtec));
 };
 
 // Verilen üst grubun altına grup yazar, kimliğini döner.

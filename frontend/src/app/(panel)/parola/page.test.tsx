@@ -180,6 +180,25 @@ describe('ParolaSayfasi backend', () => {
     expect(depo.delete).not.toHaveBeenCalled();
   });
 
+  it('429 cok_deneme dönünce süreli sınır iletisi genel hata olarak görünür', async () => {
+    sahteFetch.mockResolvedValueOnce(
+      jsonCevap(
+        {
+          kod: 'cok_deneme',
+          ileti: 'Çok fazla deneme yapıldı; bir süre sonra yeniden deneyin',
+          ayrinti: { yenidenDenemeSn: 90 },
+        },
+        429,
+      ),
+    );
+
+    await doldurVeGonder(ESKI, YENI, YENI);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Çok fazla deneme yapıldı; 1 dakika 30 saniye sonra yeniden deneyin',
+    );
+  });
+
   it('403 dönünce yetki iletisi görünür', async () => {
     sahteFetch.mockResolvedValueOnce(
       jsonCevap({ kod: 'yetki_yok', ileti: 'Yetki yok', ayrinti: null }, 403),

@@ -5,7 +5,11 @@
 // SQL ile yazılır.
 import pg from 'pg';
 import request from 'supertest';
-import { type KimlikOrtami, kimlikOrtamiKur } from './kimlik-yardimci.js';
+import {
+  imzaliAdresBasliklari,
+  type KimlikOrtami,
+  kimlikOrtamiKur,
+} from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 
 const LISTE = '/kimlik/yetenek';
@@ -67,7 +71,7 @@ let gocunYetenekleri: string[];
 function al(yol: string, erisimBelirteci?: string): request.Test {
   const istek = request(ortam.app.getHttpServer()).get(yol);
   return erisimBelirteci === undefined
-    ? istek
+    ? istek.set(imzaliAdresBasliklari())
     : istek.set(ortam.basliklar(erisimBelirteci));
 }
 

@@ -16,8 +16,9 @@ import type { ParolaBelirleKomutu } from './parola-belirle.command.js';
 const IS_ADI = 'kimlik:parola-belirle';
 
 // Bağlantı yok, kullanılmış ya da süresi geçmişse dönen tek tip hata; hangisi olduğu dışarıya verilmez.
-// Varlığın reddi (baglanti_gecersiz) ve kilit altındaki yeniden bakışın reddi bu hataya çevrilir.
-function gecersizBaglanti(): KodluHata {
+// Varlığın reddi (baglanti_gecersiz) ve kilit altındaki yeniden bakışın reddi bu hataya çevrilir;
+// adres imzası doğrulanmayan istek de bunu alır (uç).
+export function gecersizBaglanti(): KodluHata {
   return new KodluHata('bulunamadi', 'Parola bağlantısı geçersiz');
 }
 

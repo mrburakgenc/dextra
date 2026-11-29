@@ -63,6 +63,32 @@ describe('hata eşleme', () => {
     ).toEqual({ kod: 'cakisma', ileti: 'Bu ad kullanılıyor', ayrinti: null, durum: 409 });
   });
 
+  it.each([
+    ['cok_deneme', 'Çok fazla deneme yapıldı; 1 dakika 30 saniye sonra yeniden deneyin'],
+    ['cok_istek', 'Çok fazla istek yapıldı; 1 dakika 30 saniye sonra yeniden deneyin'],
+  ])('429 %s cevabında saniye okunur süreyle iletiye yazılır', (kod, ileti) => {
+    expect(
+      hataGovdesiniOku(
+        { kod, ileti: 'backend iletisi', ayrinti: { yenidenDenemeSn: 90 } },
+        429,
+      ).ileti,
+    ).toBe(ileti);
+  });
+
+  it.each([
+    ['saniye yok', null],
+    ['saniye metin', { yenidenDenemeSn: '90' }],
+    ['saniye sıfır', { yenidenDenemeSn: 0 }],
+    ['saniye kesirli', { yenidenDenemeSn: 1.5 }],
+  ])('429 cevabında %s ise süresiz genel ileti gösterilir', (_ad, ayrinti) => {
+    expect(
+      hataGovdesiniOku({ kod: 'cok_deneme', ileti: 'backend iletisi', ayrinti }, 429).ileti,
+    ).toBe('Çok fazla deneme yapıldı; bir süre sonra yeniden deneyin');
+    expect(
+      hataGovdesiniOku({ kod: 'cok_istek', ileti: 'backend iletisi', ayrinti }, 429).ileti,
+    ).toBe('Çok fazla istek yapıldı; bir süre sonra yeniden deneyin');
+  });
+
   it('dogrulama_hatasi ayrıntısını alan adından iletiye eşler; aynı alanın ilk iletisi kalır', () => {
     const hata = hataGovdesiniOku(
       {

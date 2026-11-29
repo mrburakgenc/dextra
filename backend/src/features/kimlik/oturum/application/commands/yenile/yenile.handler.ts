@@ -3,6 +3,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Islem } from '../../../../../../shared/database/domain/islem.js';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
 import { BelirtecServisi } from '../../../../../../shared/guvenlik/application/belirtec.js';
+import { DenemeSiniri } from '../../../../../../shared/guvenlik/application/deneme-siniri.js';
+import { sahibinHesabi } from '../../../../../../shared/guvenlik/domain/deneme-siniri.js';
 import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import { OutboxYazici } from '../../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
 import type { KapatilmaNedeni } from '../../../../_shared/domain/kapatilma-nedeni.js';
@@ -41,7 +43,12 @@ type IslemSonucu =
 
 // Yenileme (TS-002 "İşlem sınırları" Yenile, AK-49; KR-009 Kural 3, 4, 7, 8, 11). Sıra:
 // 1. Belirtecin imzası, süresi ve türü işlemin dışında doğrulanır; geçersizse hiçbir satıra
-//    dokunulmaz.
+//    dokunulmaz ve istek deneme sayacına girmez: oturum bilinmez (TS-010 AK-11).
+// 1a. Deneme sınırının (oturum, adres) çifti ve oturum sayacı denetlenir (TS-010 AK-8, AK-13): sınır
+//    doluysa ya da sayaca ulaşılamıyorsa belirteç oturumla sınanmaz. Hak önceden ayrılmaz: ön yüzün
+//    eşzamanlı yenilemeleri sınırı doldurmasın. Doğrulanmış belirteçle gelen her ret (kapatan ya da
+//    kapatmayan) işlemden sonra başarısız deneme sayılır; yenileme başarısı (pencere içi tekrar dahil)
+//    sayacı artırmaz, çiftin sayacını sıfırlar.
 // 2. Tek işlemde kişi, sonra oturum kilitlenir; sır satırı kilit altında okunur; karar
 //    varlığın yenilemeKarari'ndadır.
 // 3. Geçerli nesilde döndürülür (döndürmenin hâli varlıktandır); pencere içinde bir önceki nesille
@@ -58,6 +65,7 @@ export class YenileHandler {
     private readonly kisiKilidi: KisiKilidi,
     private readonly belirtecler: BelirtecServisi,
     private readonly yazici: OutboxYazici,
+    private readonly denemeSiniri: DenemeSiniri,
   ) {}
 
   async calistir(komut: YenileKomutu): Promise<YenileSonucu> {
@@ -68,6 +76,11 @@ export class YenileHandler {
       throw yenilemeBasarisiz();
     }
     const { kullaniciId, oturumId, nesil } = dogrulama.icerik;
+    const anahtar = {
+      hesap: sahibinHesabi('Oturum', oturumId),
+      adres: komut.ipAdresi,
+    };
+    await this.denemeSiniri.denetle(anahtar);
 
     const sonuc = await this.uow.run(async (islem): Promise<IslemSonucu> => {
       await this.kisiKilidi.kilitle(islem, kullaniciId);
@@ -154,6 +167,7 @@ export class YenileHandler {
     });
 
     if (sonuc.tur === 'tamam') {
+      await this.denemeSiniri.sifirla(anahtar);
       return {
         erisimBelirteci: await this.belirtecler.erisimBelirteciUret({
           kullaniciId,
@@ -174,6 +188,7 @@ export class YenileHandler {
         `Kapalı oturuma eski nesil geldi: oturum=${oturumId} neden=kapali_oturuma_eski_nesil`,
       );
     }
+    await this.denemeSiniri.basarisiz(anahtar);
     throw yenilemeBasarisiz();
   }
 

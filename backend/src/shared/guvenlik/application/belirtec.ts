@@ -205,3 +205,15 @@ function nedenBul(hata: unknown): GecersizlikNedeni {
   if (hata instanceof errors.JOSEError) return 'bicim';
   throw hata;
 }
+
+// Yetkilendirme şeması büyük-küçük harf duyarsızdır (RFC 7235); belirteç boşluk taşımaz.
+const BEARER = /^Bearer (\S+)$/i;
+
+// Authorization başlığındaki erişim belirteci; başlık yoksa ya da Bearer biçiminde değilse tanımsız.
+// İsteğin belirteç taşıyıp taşımadığını kimlik guard'ı ve genel hız sınırının iki sayacı bununla aynı
+// biçimde okur (TS-010 AK-6).
+export function erisimBelirteciniOku(
+  yetkilendirme: string | undefined,
+): string | undefined {
+  return BEARER.exec(yetkilendirme ?? '')?.[1];
+}

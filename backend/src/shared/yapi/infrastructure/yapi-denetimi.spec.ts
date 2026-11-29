@@ -925,24 +925,74 @@ describe('yapı denetimi: guard sırası, uç işaretleri, isteyen alanı, çapr
     neden: expect.any(String) as string,
   });
 
+  // Zincir (TS-010 "Yapı" B 10, C 13): adres sayacı (imza ve oturumsuz sayım; ilk halka), kimlik,
+  // oturum sayacı, yetki (son).
+  const ZINCIR = [
+    'AdresSayaciGuard',
+    'KimlikGuard',
+    'OturumSayaciGuard',
+    'YetkiGuard',
+  ];
+
   it.each<[string, string[]]>([
-    ['kimlik guardı ve ardından yetki guardı', ['KimlikGuard', 'YetkiGuard']],
+    ['adres sayacı, kimlik, oturum sayacı, yetki', ZINCIR],
     [
-      'kimlikten önce ve ikisinin arasında başka guard',
-      ['HizGuard', 'KimlikGuard', 'OturumHiziGuard', 'YetkiGuard'],
+      'kimlik ile oturum sayacı ve oturum sayacı ile yetki arasında başka guard',
+      [
+        'AdresSayaciGuard',
+        'KimlikGuard',
+        'BaskaGuard',
+        'OturumSayaciGuard',
+        'IkinciGuard',
+        'YetkiGuard',
+      ],
     ],
   ])('guard sırası: %s ihlal değildir', (_ad, guardlar) => {
     expect(guardSirasiniDenetle(kurSrc(appModulu(...guardlar)))).toEqual([]);
   });
 
   it.each<[string, string[]]>([
-    ['yetki guardı kimlik guardından önce', ['YetkiGuard', 'KimlikGuard']],
     [
-      'yetki guardından sonra üçüncü guard',
-      ['KimlikGuard', 'YetkiGuard', 'HizGuard'],
+      'yetki guardı kimlik guardından önce',
+      ['AdresSayaciGuard', 'YetkiGuard', 'KimlikGuard', 'OturumSayaciGuard'],
     ],
-    ['kimlik guardı yok', ['YetkiGuard']],
-    ['yetki guardı yok', ['KimlikGuard']],
+    [
+      'yetki guardından sonra başka guard',
+      [...ZINCIR, 'HizGuard'],
+    ],
+    [
+      'kimlik guardı yok',
+      ['AdresSayaciGuard', 'OturumSayaciGuard', 'YetkiGuard'],
+    ],
+    [
+      'yetki guardı yok',
+      ['AdresSayaciGuard', 'KimlikGuard', 'OturumSayaciGuard'],
+    ],
+    ['iki sayaç yok', ['KimlikGuard', 'YetkiGuard']],
+    [
+      'adres sayacı yok',
+      ['KimlikGuard', 'OturumSayaciGuard', 'YetkiGuard'],
+    ],
+    [
+      'oturum sayacı yok',
+      ['AdresSayaciGuard', 'KimlikGuard', 'YetkiGuard'],
+    ],
+    [
+      'adres sayacı kimlikten sonra',
+      ['KimlikGuard', 'AdresSayaciGuard', 'OturumSayaciGuard', 'YetkiGuard'],
+    ],
+    [
+      'adres sayacından önce başka guard (ilk halka adres sayacıdır)',
+      ['BaskaGuard', ...ZINCIR],
+    ],
+    [
+      'oturum sayacı kimlikten önce',
+      ['AdresSayaciGuard', 'OturumSayaciGuard', 'KimlikGuard', 'YetkiGuard'],
+    ],
+    [
+      'oturum sayacı yetkiden sonra',
+      ['AdresSayaciGuard', 'KimlikGuard', 'YetkiGuard', 'OturumSayaciGuard'],
+    ],
   ])('guard sırası: %s kural q ile yakalanır', (_ad, guardlar) => {
     expect(guardSirasiniDenetle(kurSrc(appModulu(...guardlar)))).toEqual([
       ihlal('q', 'app.module.ts'),
@@ -960,7 +1010,7 @@ describe('yapı denetimi: guard sırası, uç işaretleri, isteyen alanı, çapr
     ],
   ])('guard sırası: %s kural q ile yakalanır', (_ad, govde) => {
     const src = kurSrc({
-      ...appModulu('KimlikGuard', 'YetkiGuard'),
+      ...appModulu(...ZINCIR),
       ...denetleyici(govde),
     });
     expect(guardSirasiniDenetle(src)).toEqual([ihlal('q', DENETLEYICI)]);
@@ -1349,7 +1399,7 @@ describe('yapı denetimi: gerçek depo', () => {
     expect(testIceAktarmasiniDenetle(src)).toEqual([]);
   });
 
-  it('guard zinciri kimlik guardıyla başlar, yetki guardıyla biter; feature guard bağlamaz', () => {
+  it('guard zinciri adres sayacıyla başlar, kimlik ve oturum sayacından geçer, yetki guardıyla biter; feature guard bağlamaz', () => {
     const src = fileURLToPath(new URL('../../..', import.meta.url));
     expect(guardSirasiniDenetle(src)).toEqual([]);
   });

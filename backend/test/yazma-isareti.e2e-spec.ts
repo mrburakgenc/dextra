@@ -18,6 +18,8 @@ import {
   varsaIstekBaglami,
 } from '../src/shared/observability/istek-baglami/istek-baglami.js';
 import { kalanBaglantiSayisi } from './baglanti-sayisi.js';
+// Sağlık ucu dışındaki her istek aracı katmanın adres imzasını taşır (GV-190; TS-010 "Yapı" C 13).
+import { imzaliAdresBasliklari } from './kimlik-yardimci.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
 
@@ -144,32 +146,36 @@ afterAll(async () => {
 
 describe('istekte yazma işareti', () => {
   it('run açan uçta işaret doğrudur', async () => {
-    const cevap = await request(uygulama().getHttpServer()).get('/isaret/run');
+    const cevap = await request(uygulama().getHttpServer())
+      .get('/isaret/run')
+      .set(imzaliAdresBasliklari());
 
     expect(cevap.status).toBe(200);
     expect(cevap.body).toEqual({ yazmaAcildi: true });
   });
 
   it('yalnız read kullanan uçta işaret yanlıştır', async () => {
-    const cevap = await request(uygulama().getHttpServer()).get('/isaret/read');
+    const cevap = await request(uygulama().getHttpServer())
+      .get('/isaret/read')
+      .set(imzaliAdresBasliklari());
 
     expect(cevap.status).toBe(200);
     expect(cevap.body).toEqual({ yazmaAcildi: false });
   });
 
   it('ne run ne read kullanan uçta işaret yanlıştır', async () => {
-    const cevap = await request(uygulama().getHttpServer()).get(
-      '/isaret/hicbiri',
-    );
+    const cevap = await request(uygulama().getHttpServer())
+      .get('/isaret/hicbiri')
+      .set(imzaliAdresBasliklari());
 
     expect(cevap.status).toBe(200);
     expect(cevap.body).toEqual({ yazmaAcildi: false });
   });
 
   it('run hata ile geri alınsa da işaret doğrudur: işlem açılmıştır', async () => {
-    const cevap = await request(uygulama().getHttpServer()).get(
-      '/isaret/geri-alinan',
-    );
+    const cevap = await request(uygulama().getHttpServer())
+      .get('/isaret/geri-alinan')
+      .set(imzaliAdresBasliklari());
 
     expect(cevap.status).toBe(200);
     expect(cevap.body).toEqual({
@@ -180,8 +186,12 @@ describe('istekte yazma işareti', () => {
 
   it('işaret isteğe aittir: run açan istekten sonra gelen salt okuma isteğinde yanlıştır', async () => {
     const sunucu = uygulama().getHttpServer();
-    const once = await request(sunucu).get('/isaret/run');
-    const sonra = await request(sunucu).get('/isaret/read');
+    const once = await request(sunucu)
+      .get('/isaret/run')
+      .set(imzaliAdresBasliklari());
+    const sonra = await request(sunucu)
+      .get('/isaret/read')
+      .set(imzaliAdresBasliklari());
 
     expect(once.body).toEqual({ yazmaAcildi: true });
     expect(sonra.body).toEqual({ yazmaAcildi: false });

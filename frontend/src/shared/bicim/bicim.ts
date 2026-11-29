@@ -37,3 +37,17 @@ export function tarihSaat(an: Date | string): string {
 export function para(kurus: number): string {
   return paraBicimi.format(kurus / 100);
 }
+
+// saniye: pozitif tam sayı; "1 dakika 30 saniye" gibi yazılır, sıfır olan birim yazılmaz.
+export function sure(saniye: number): string {
+  const dakika = Math.floor(saniye / 60);
+  const kalan = saniye % 60;
+  const parcalar: string[] = [];
+  if (dakika > 0) {
+    parcalar.push(`${String(dakika)} dakika`);
+  }
+  if (kalan > 0) {
+    parcalar.push(`${String(kalan)} saniye`);
+  }
+  return parcalar.join(' ');
+}

@@ -127,6 +127,13 @@ export const ALAN_TIPLERI = {
     ad: 'metin',
     uygulanmaZamani: 'zaman',
   },
+  DenemeSayaci: {
+    tur: 'metin',
+    hesap: 'metin',
+    adres: 'metin',
+    sayi: 'sayi',
+    pencereBaslangici: 'zaman',
+  },
   Kullanici: {
     id: 'kimlik',
     kullaniciAdi: 'metin',
@@ -257,6 +264,13 @@ export const BOS_OLABILIRLIK = {
   TohumGocu: {
     ad: false,
     uygulanmaZamani: false,
+  },
+  DenemeSayaci: {
+    tur: false,
+    hesap: false,
+    adres: false,
+    sayi: false,
+    pencereBaslangici: false,
   },
   Kullanici: {
     id: false,
