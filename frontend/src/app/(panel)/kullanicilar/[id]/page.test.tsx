@@ -1170,3 +1170,162 @@ describe('KullaniciSayfasi üyelik düğme adları', () => {
     });
   });
 });
+
+// Kullanıcı adını değiştirme ve unutma (GV-199; TS-011 "Yapı" 9 ve 10).
+const GIRIS_VE_UNUT = [...kurallar(...ISLER), ...kurallar('giris_bilgisini_degistir', 'unut')];
+const UNUTULMA = '2026-04-01T12:00:00.000Z';
+const UNUTULMUS_KAYIT = {
+  ...ETKIN_KAYIT,
+  kullaniciAdi: null,
+  gorunenAd: 'Unutulmuş kullanıcı',
+  telefon: null,
+  pasifZamani: UNUTULMA,
+  unutulmaZamani: UNUTULMA,
+};
+const UNUTULDU = 'Bu kullanıcı unutuldu; kaydında iş yapılamaz.';
+
+describe('KullaniciSayfasi kullanıcı adını değiştir', () => {
+  it('yeni ad backend\'e POST ile gider, sayfa tazelenir ve güncel ad görünür', async () => {
+    const { rerender } = await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+    sahteFetch.mockResolvedValueOnce(bosCevap());
+
+    expect(screen.getByText('Ad değişince kişinin bütün oturumları kapanır.')).toBeDefined();
+    await userEvent.type(screen.getByLabelText('Yeni kullanıcı adı'), 'Ada.Kaya');
+    await userEvent.click(screen.getByRole('button', { name: 'Kullanıcı adını değiştir' }));
+
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(istekler()[SAYFA_ISTEKLERI]).toEqual({
+      yol: `${YOL}/giris-bilgisini-degistir`,
+      yontem: 'POST',
+      govde: { kullaniciAdi: 'ada.kaya' },
+    });
+
+    sahteFetch.mockResolvedValueOnce(jsonCevap({ ...ETKIN_KAYIT, kullaniciAdi: 'ada.kaya' }, 200));
+    rerender(await sayfa(GIRIS_VE_UNUT));
+
+    const satirlar = new Map(kayitSatirlari().map(([e, d]) => [e, d]));
+    expect(satirlar.get('Kullanıcı adı')).toBe('ada.kaya');
+  });
+
+  it('409 cakisma dönünce backend\'in iletisi formun üstünde görünür ve sayfa tazelenmez', async () => {
+    await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+    sahteFetch.mockResolvedValueOnce(hataCevabi('cakisma', 'Bu kullanıcı adı kullanılıyor', 409));
+
+    await userEvent.type(screen.getByLabelText('Yeni kullanıcı adı'), 'baska');
+    await userEvent.click(screen.getByRole('button', { name: 'Kullanıcı adını değiştir' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Bu kullanıcı adı kullanılıyor');
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('kurala uymayan ad backend çağrılmadan alanın yanında hata verir', async () => {
+    await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+
+    await userEvent.type(screen.getByLabelText('Yeni kullanıcı adı'), 'a b');
+    await userEvent.click(screen.getByRole('button', { name: 'Kullanıcı adını değiştir' }));
+
+    const uyari = await screen.findByRole('alert');
+    expect(uyari.textContent).toBe(
+      'Kullanıcı adı 3-64 karakter olmalı; yalnız a-z harfleri, rakam, nokta, tire ve alt çizgi taşıyabilir',
+    );
+    expect(screen.getByLabelText('Yeni kullanıcı adı').getAttribute('aria-describedby')).toBe(
+      uyari.id,
+    );
+    expect(sahteFetch).toHaveBeenCalledTimes(SAYFA_ISTEKLERI);
+  });
+
+  it('kuralı olmayan kişi formu görmez', async () => {
+    await goster(ETKIN_KAYIT);
+
+    expect(screen.queryByRole('form', { name: 'Kullanıcı adını değiştir' })).toBeNull();
+  });
+});
+
+describe('KullaniciSayfasi unut', () => {
+  it('onay adımında görünen ad doğru yazılınca POST .../unut gider; sayfa tazelenir ve kayıt unutulmuş çizilir', async () => {
+    const { rerender } = await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+
+    await userEvent.click(screen.getByText('Kullanıcıyı unut', { selector: 'summary' }));
+    await userEvent.type(
+      screen.getByLabelText('Onaylamak için kişinin görünen adını yaz: Ada Yılmaz'),
+      'Ada Yılmaz',
+    );
+    sahteFetch.mockResolvedValueOnce(bosCevap());
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, unut' }));
+
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(istekler()[SAYFA_ISTEKLERI]).toEqual({
+      yol: `${YOL}/unut`,
+      yontem: 'POST',
+      govde: null,
+    });
+
+    sahteFetch.mockResolvedValueOnce(jsonCevap(UNUTULMUS_KAYIT, 200));
+    rerender(await sayfa(GIRIS_VE_UNUT));
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Unutulmuş kullanıcı');
+    expect(screen.getByText(UNUTULDU)).toBeDefined();
+  });
+
+  it('yanlış yazılan ad backend çağrılmadan alanın yanında hata verir', async () => {
+    await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+
+    await userEvent.click(screen.getByText('Kullanıcıyı unut', { selector: 'summary' }));
+    await userEvent.type(
+      screen.getByLabelText('Onaylamak için kişinin görünen adını yaz: Ada Yılmaz'),
+      'Ada',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, unut' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Yazdığın ad kişinin görünen adıyla aynı değil',
+    );
+    expect(sahteFetch).toHaveBeenCalledTimes(SAYFA_ISTEKLERI);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('409 cakisma dönünce backend\'in iletisi görünür ve sayfa tazelenmez', async () => {
+    await goster(ETKIN_KAYIT, GIRIS_VE_UNUT);
+    sahteFetch.mockResolvedValueOnce(hataCevabi('cakisma', 'Son yönetici unutulamaz', 409));
+
+    await userEvent.click(screen.getByText('Kullanıcıyı unut', { selector: 'summary' }));
+    await userEvent.type(
+      screen.getByLabelText('Onaylamak için kişinin görünen adını yaz: Ada Yılmaz'),
+      'Ada Yılmaz',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, unut' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Son yönetici unutulamaz');
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('sistem aktöründe ve kuralı olmayan kişide iş görünmez', async () => {
+    await goster({ ...ETKIN_KAYIT, sistemAktoru: true }, GIRIS_VE_UNUT);
+    expect(screen.queryByText('Kullanıcıyı unut', { selector: 'summary' })).toBeNull();
+    expect(screen.queryByRole('form', { name: 'Kullanıcı adını değiştir' })).toBeNull();
+    cleanup();
+
+    await goster(ETKIN_KAYIT);
+    expect(screen.queryByText('Kullanıcıyı unut', { selector: 'summary' })).toBeNull();
+  });
+});
+
+describe('KullaniciSayfasi unutulmuş kişi', () => {
+  it('öbür iş formları çizilmez ve kaydın unutulduğu yazar', async () => {
+    await goster(UNUTULMUS_KAYIT, GIRIS_VE_UNUT);
+
+    expect(screen.getByText(UNUTULDU)).toBeDefined();
+    expect(screen.queryByRole('form', { name: 'Görünen adı değiştir' })).toBeNull();
+    expect(screen.queryByRole('form', { name: 'Kullanıcı adını değiştir' })).toBeNull();
+    expect(dugme('Pasife al')).toBeNull();
+    expect(dugme('Yeniden aç')).toBeNull();
+    expect(dugme('Parola belirleme kodu üret')).toBeNull();
+    expect(screen.queryByText('Kullanıcıyı unut', { selector: 'summary' })).toBeNull();
+    const satirlar = new Map(kayitSatirlari().map(([e, d]) => [e, d]));
+    expect(satirlar.get('Unutulma zamanı')).toBe(tarihSaat(UNUTULMA));
+  });
+});
