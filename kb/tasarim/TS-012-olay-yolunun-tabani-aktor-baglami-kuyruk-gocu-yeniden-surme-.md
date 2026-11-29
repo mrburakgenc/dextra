@@ -57,6 +57,10 @@ Kullanıcı (2026-11-29): canlıdan önce arka yüzde kurulması gereken her şe
 - Temizlik: saklama süresini aşmış tamamlanmış kayıt silinir; süresi dolmamış ve tamamlanmamış kayıt durur.
 - Ölçüm: betik iki farklı veri boyunda koşar ve sayıları yazar.
 
+**Kurulum durumu (2026-11-29).** Üç aşamanın üçü de EP-021 ile kuruldu (GV-196: aktör bağlamı, kuralsız kaynak hatası, işlenen olay temizliği; GV-197: kuyruk göçü ve yeniden sürme komutları, ölçüm betiği); iki görev de birer kez incelemede kaldı, yeniden koştu ve ayrı oturumda incelenip geçti. Yapı 1'in kodu (kullanıcı, 2026-11-29: "Tek alana geçir, yeniden koştur"): isteyenin kimliğini soran her kod onu istek bağlamındaki tek alandan (`isteyenKimligi()`) okur; oturum yalnız oturumun kendisi gerektiğinde okunur ve aktör bağlamında yoktur. Denenmeyenler: yeniden sürmenin ayrı bir arka yüz sürecinin dinlediği kuyruktaki davranışı; temizliğin büyük tablodaki süresi (dizin eklenmedi).
+
+**Ölçüm sonucu (2026-11-29; `pnpm -C backend olcum:yetki-derleme`; yerel PostgreSQL, tek makine, bellek boş).** 1.000 kişi, kişi başına 3 üyelik, 2.000 yetenek: ortanca 2,23 ms, yüzde 95'i 3,78 ms, 6 sorgu; 1.000 kişilik dalga 2,48 sn. 5.000 kişi, 3 üyelik, 2.000 yetenek: 2,15 ms, 3,73 ms, 6 sorgu; dalga 11,96 sn. 5.000 kişi, 5 üyelik, 20.000 yetenek: 2,99 ms, 4,55 ms, 6 sorgu; dalga 15,17 sn. Ölçülmeyenler: ağ üzerindeki veritabanı, eşzamanlı ilk istekler, yasaklı kişi (yedinci sorgu). Kullanıcı sonucu görünce Redis katmanı için "Tasarımını yazdır" dedi: tasarım TS-013'tedir (taslak) ve kurma kararı orada verilir; açık uç 1 o zamana kadar açıktır.
+
 ### Ajan kararları
 - AK-1 Yeniden sürmenin biçimi komut satırı aracıdır (uç değil): kuyruk bir kaynak değildir, izin ve ekran istemez; bedeli kabuk erişimi gerektirmesi ve izinin yalnız günlük satırı olmasıdır.
 - AK-2 Denemesi tükenen iş için yeni düzenek kurulmaz: iş başarısızlar listesinde durur, sayılır ve komutla yeniden sürülür; bağımlılık kesintisinde kuyruğu duraklatma ilk dış servise çıkan tüketiciye kalır. "Deneme saymadan ertele" TS-003'te reddedilmişti.
