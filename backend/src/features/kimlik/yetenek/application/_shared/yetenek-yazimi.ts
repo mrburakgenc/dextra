@@ -3,7 +3,7 @@
 // olgular toplanır ve ret bugünkü HTTP cevabına çevrilir.
 import { Inject, Injectable } from '@nestjs/common';
 import type { Islem } from '../../../../../shared/database/domain/islem.js';
-import { istekBaglami } from '../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { KodluHata } from '../../../../../shared/http/domain/kodlu-hata.js';
 import {
   KAYNAK_KATALOGU,
@@ -156,10 +156,6 @@ export class YetenekYazimi {
     if (typeof kaynak !== 'string' || typeof eylem !== 'string') {
       return undefined;
     }
-    const { oturum } = istekBaglami();
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
     const { derlenmeyenler, bozukYasaklar } = yetenekleriDerle(
       {
         yetenekler: [
@@ -178,7 +174,7 @@ export class YetenekYazimi {
         ],
         altGruplar: { [baglanti.grupId]: [baglanti.grupId] },
       },
-      oturum.kullaniciId,
+      isteyenKimligi(),
       this.katalog,
     );
     return {

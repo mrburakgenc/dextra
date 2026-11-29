@@ -61,6 +61,16 @@ interface Katilan {
   readonly yasakli: boolean;
 }
 
+// Aktör bağlamında, aktörün o kaynakta hiç okuma izni kuralı yoktur (TS-012 Yapı 2, AK-4): insanda
+// "görmeye yetkin yok" olağan bir sonuçtur, aktörde eksik tohumdur ve boş sonuç sayılmaz. Bir
+// yapılandırma hatasıdır; işi başarısız kılar.
+export class AktorunKuraliYokHatasi extends Error {
+  constructor(kaynak: string) {
+    super(`Sistem aktörünün ${kaynak} kaynağında okuma kuralı yok`);
+    this.name = 'AktorunKuraliYokHatasi';
+  }
+}
+
 // Hiçbir kayda uymayan koşul (Prisma 7.10.1: öğesiz mantık biçimleri koşulsuzdur, boş liste değil).
 const HICBIR_KAYIT: PrismaKosulu = { id: { in: [] } };
 
@@ -114,7 +124,7 @@ interface GenelOkumaYetkisi {
 // sayfadaki kimlikleri repository'nin verdiği yeniden okuma deyimiyle okur; sonuçlar kayıt kimliğinde
 // birleşir ve her kayıt yalnız onu gören kuralların kolonlarının birleşimini taşır. Kolon kümeleri
 // aynıysa ilk sorgu kolonları doğrudan seçer. Hiç kuralı olmayan kişide sorgu yine gider ve veritabanı
-// hiçbir satır döndürmez.
+// hiçbir satır döndürmez; aktör bağlamında ise kuralsız kaynak AktorunKuraliYokHatasi atar.
 //
 // Kayıt kimliği her okuma kuralında görünür (TS-002 AK-38): kolon listesinde olmasa da her cevapta
 // bulunur, kimliğe göre süzme ve sıralama her kuralda serbesttir. Bedeli: kimlik zaman sıralı (UUIDv7)
@@ -149,6 +159,14 @@ export class OkumaKapisi {
     const yetki = baglam.yetki;
     if (yetki === undefined) {
       throw new Error('İstek bağlamında derlenmiş yetki yok');
+    }
+    if (
+      baglam.isteyen?.tur === 'aktor' &&
+      !yetki.kurallar.some(
+        (k) => k.subject === kaynak && k.action === OKUMA_EYLEMI,
+      )
+    ) {
+      throw new AktorunKuraliYokHatasi(kaynak);
     }
     const yasaklari = uygulananYasaklar(yetki, kaynak, OKUMA_EYLEMI);
     const katilanlar: Katilan[] = yetki.kurallar

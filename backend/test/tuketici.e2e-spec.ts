@@ -44,6 +44,10 @@ import {
 import { baglantiSayisi, kalanBaglantiSayisi } from './baglanti-sayisi.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { createTestDatabase, type TestDatabase } from './test-database.js';
+import { kuralsizYetkiBellegi, ornekKayit } from './yardimci/ornek-aktor.js';
+
+// Tüketicilerin aktörünün yetkisi; bu dosyanın işleyicileri yetki okumaz (TS-012 Yapı 1).
+const bellek = kuralsizYetkiBellegi();
 
 const backendDir = fileURLToPath(new URL('..', import.meta.url));
 const gocKlasoru = `${backendDir}prisma/migrations`;
@@ -326,10 +330,16 @@ describe('b-h) tüketici davranışı', () => {
     const { uow, kuyruk, kapat } = await surecAc();
     const gelen: Zarf[] = [];
     try {
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'b-bir-kez', (z) => {
-        gelen.push(z);
-        return Promise.resolve();
-      });
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('b-bir-kez'),
+        (z) => {
+          gelen.push(z);
+          return Promise.resolve();
+        },
+      );
       const is = olay();
       await kuyruk.koy('b-bir-kez', is);
       await bekle(
@@ -364,7 +374,13 @@ describe('b-h) tüketici davranışı', () => {
     };
     try {
       const is = olay();
-      const ilk = await tuketiciBaslat(uow, kuyruk, 'c-yineleme', isleyici);
+      const ilk = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('c-yineleme'),
+        isleyici,
+      );
       await kuyruk.koy('c-yineleme', is);
       await bekle(
         'ilk iş tamamlanır',
@@ -384,7 +400,13 @@ describe('b-h) tüketici davranışı', () => {
       );
       expect(bekleyen.map((i) => i.id)).toEqual([is.kimlik]);
 
-      const ikinci = await tuketiciBaslat(uow, kuyruk, 'c-yineleme', isleyici);
+      const ikinci = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('c-yineleme'),
+        isleyici,
+      );
       // Tamamlanan iş hemen silinir: tablodan çıkması başarıyla bittiğini gösterir.
       await bekle(
         'ikinci iş biter',
@@ -409,12 +431,18 @@ describe('b-h) tüketici davranışı', () => {
     const cagriZamanlari: number[] = [];
     let ilkHatadanSonraSatirSilindi = false;
     try {
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'd-hata', () => {
-        cagriZamanlari.push(Date.now());
-        return cagriZamanlari.length === 1
-          ? Promise.reject(new Error('ilk deneme'))
-          : Promise.resolve();
-      });
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('d-hata'),
+        () => {
+          cagriZamanlari.push(Date.now());
+          return cagriZamanlari.length === 1
+            ? Promise.reject(new Error('ilk deneme'))
+            : Promise.resolve();
+        },
+      );
       const is = olay();
       await kuyruk.koy('d-hata', is);
       await bekle('ilk çağrı', 5_000, () => cagriZamanlari.length === 1);
@@ -458,10 +486,16 @@ describe('b-h) tüketici davranışı', () => {
       const is = olay();
       await sahiplenmeYaz('e-suren', is.kimlik, '1 hour');
       const once = await satirlar('e-suren');
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'e-suren', () => {
-        cagri += 1;
-        return Promise.resolve();
-      });
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('e-suren'),
+        () => {
+          cagri += 1;
+          return Promise.resolve();
+        },
+      );
       await kuyruk.koy('e-suren', is);
       await bekle(
         'iş hatayla bırakılır',
@@ -495,7 +529,13 @@ describe('b-h) tüketici davranışı', () => {
       await isleyici({ id: is.kimlik, ad: is.ad, surum: 1, govde: {} });
       await sahiplenmeYaz('f-dolmus', is.kimlik, '-1 second');
 
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'f-dolmus', isleyici);
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('f-dolmus'),
+        isleyici,
+      );
       await kuyruk.koy('f-dolmus', is);
       await bekle(
         'olay tamamlanır',
@@ -524,8 +564,20 @@ describe('b-h) tüketici davranışı', () => {
     };
     try {
       const tabanlar = [
-        await tuketiciBaslat(birinci.uow, birinci.kuyruk, 'g-yaris', isleyici),
-        await tuketiciBaslat(ikinci.uow, ikinci.kuyruk, 'g-yaris', isleyici),
+        await tuketiciBaslat(
+          birinci.uow,
+          birinci.kuyruk,
+          bellek,
+          ornekKayit('g-yaris'),
+          isleyici,
+        ),
+        await tuketiciBaslat(
+          ikinci.uow,
+          ikinci.kuyruk,
+          bellek,
+          ornekKayit('g-yaris'),
+          isleyici,
+        ),
       ];
       const olaylar = Array.from({ length: 20 }, () => olay());
       await Promise.all(olaylar.map((is) => birinci.kuyruk.koy('g-yaris', is)));
@@ -591,11 +643,11 @@ describe('b-h) tüketici davranışı', () => {
     const gelen = { a: 0, b: 0 };
     try {
       const tabanlar = [
-        await tuketiciBaslat(uow, kuyruk, 'h-a', () => {
+        await tuketiciBaslat(uow, kuyruk, bellek, ornekKayit('h-a'), () => {
           gelen.a += 1;
           return Promise.resolve();
         }),
-        await tuketiciBaslat(uow, kuyruk, 'h-b', () => {
+        await tuketiciBaslat(uow, kuyruk, bellek, ornekKayit('h-b'), () => {
           gelen.b += 1;
           return Promise.resolve();
         }),
@@ -667,10 +719,16 @@ describe('GV-021) sertleştirme', () => {
         is.kimlik,
         `${String(olenIsciSahiplenmeSn)} seconds`,
       );
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'b-olen-isci', () => {
-        cagri += 1;
-        return Promise.resolve();
-      });
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('b-olen-isci'),
+        () => {
+          cagri += 1;
+          return Promise.resolve();
+        },
+      );
       await kuyruk.koy('b-olen-isci', is);
       await bekle('olay tamamlanır', 60_000, async () => {
         const isler = await isSatirlari('b-olen-isci');
@@ -767,11 +825,17 @@ describe('GV-021) sertleştirme', () => {
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
     try {
-      await tuketiciBaslat(uow, sahteKuyruk, 'e-birakma', () => {
-        // İşleyiciden sonraki ilk Unit of Work çağrısı bırakma adımıdır; o hata verir.
-        runCasusu.mockRejectedValueOnce(new BirakmaHatasi('bırakma bozuk'));
-        return Promise.reject(ozgunHata);
-      });
+      await tuketiciBaslat(
+        uow,
+        sahteKuyruk,
+        bellek,
+        ornekKayit('e-birakma'),
+        () => {
+          // İşleyiciden sonraki ilk Unit of Work çağrısı bırakma adımıdır; o hata verir.
+          runCasusu.mockRejectedValueOnce(new BirakmaHatasi('bırakma bozuk'));
+          return Promise.reject(ozgunHata);
+        },
+      );
       const is: KuyrukIsi = {
         kimlik: randomUUIDv7(),
         ad: 'ornek.olustu',
@@ -805,8 +869,12 @@ describe('i) kapanış', () => {
     const { uow, kuyruk, kapat } = await surecAc();
     try {
       // Yalnız taban: Unit of Work ve kuyruk henüz bağlanmadı; bağlantıların hepsi dinleyicinindir.
-      const bos = await tuketiciBaslat(uow, kuyruk, 'i-bos', () =>
-        Promise.resolve(),
+      const bos = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('i-bos'),
+        () => Promise.resolve(),
       );
       await bekle(
         'dinleyici bağlanır',
@@ -823,8 +891,12 @@ describe('i) kapanış', () => {
       ).toBe(0);
 
       // Olay işlemiş taban: durdurulur, sonra uygulama kapanır.
-      const tuketici = await tuketiciBaslat(uow, kuyruk, 'i-isleyen', () =>
-        Promise.resolve(),
+      const tuketici = await tuketiciBaslat(
+        uow,
+        kuyruk,
+        bellek,
+        ornekKayit('i-isleyen'),
+        () => Promise.resolve(),
       );
       const is = olay();
       await kuyruk.koy('i-isleyen', is);

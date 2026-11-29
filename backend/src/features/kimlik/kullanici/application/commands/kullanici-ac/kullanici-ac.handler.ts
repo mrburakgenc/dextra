@@ -1,7 +1,7 @@
 // Kullanıcı aç işinin işleyicisi (TS-002 "İşlem sınırları"; KR-008 Seçim 31).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { ParolaBaglantisi } from '../../../../_shared/application/parola-baglantisi.js';
 import type { IzBilgisi } from '../../../../_shared/application/iz.js';
 import { KokUyelik } from '../../../../_shared/application/kok-uyelik.js';
@@ -32,19 +32,15 @@ export class KullaniciAcHandler {
   ) {}
 
   calistir(komut: KullaniciAcKomutu): Promise<KullaniciAcSonucu> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
-    const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
+    const isteyen = isteyenKimligi();
+    const iz: IzBilgisi = { yazanId: isteyen, isAdi: IS_ADI };
     const kullanici = kullaniciOlustur(komut.kullaniciAdi, komut.gorunenAd);
     return this.uow.run(async (islem) => {
       const id = await this.repo.olustur(islem, IS_ADI, kullanici);
       await this.kokUyelik.yaz(islem, id, iz);
       const parolaBaglantisiKodu = await this.baglanti.uret(
         islem,
-        { kullaniciId: id, olusturanId: oturum.kullaniciId },
+        { kullaniciId: id, olusturanId: isteyen },
         iz,
       );
       return { id, parolaBaglantisiKodu };

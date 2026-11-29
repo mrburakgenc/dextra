@@ -7,6 +7,10 @@ import {
   type IslenenOlayRepo,
 } from '../../domain/tuketici/i-islenen-olay.repository.js';
 
+// Tamamlanmış kaydın silinmeden önce durduğu süre (TS-012 AK-3): bir olayın yeniden teslim
+// edilebileceği sürenin (aktarılmış outbox notu 3 gün durur) belirgin üstündedir.
+export const TAMAMLANMIS_SAKLAMA_GUN = 30;
+
 // Prisma'nın model arayüzünde koşullu ON CONFLICT DO UPDATE yoktur; sorgular ham SQL'dir.
 // Zamanlar veritabanının saatiyle (clock_timestamp) yazılır ve karşılaştırılır.
 function islenenOlayRepo(istemci: RepoIstemcisi): IslenenOlayRepo {
@@ -45,6 +49,15 @@ function islenenOlayRepo(istemci: RepoIstemcisi): IslenenOlayRepo {
          where tuketici = ${tuketici} and olay_id = ${olayId}::uuid and durum = 'isleniyor'
            and sahip_id = ${sahipId}::uuid`;
     },
+    // Tamamlanma zamanında dizin yoktur: adım tabloyu tarar; tablo saklama süresiyle sınırlı kalır ve
+    // dolu olmayan adımdan sonra temizlik bir saat bekler.
+    eskileriSil: (enCok) =>
+      istemci.$executeRaw`delete from islenen_olay where (tuketici, olay_id) in (
+          select tuketici, olay_id from islenen_olay
+           where durum = 'tamamlandi'
+             and tamamlanma_zamani < clock_timestamp() - make_interval(days => ${TAMAMLANMIS_SAKLAMA_GUN})
+           limit ${enCok}
+             for update skip locked)`,
   };
 }
 
