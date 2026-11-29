@@ -31,14 +31,14 @@ export class RetKaydiYazici implements NestInterceptor {
   ): Observable<unknown> {
     return sonraki.handle().pipe(
       catchError(async (hata: unknown) => {
-        const { istekKimligi, oturum } = istekBaglami();
-        if (hata instanceof YasakReddi && oturum !== undefined) {
+        const { istekKimligi, isteyen } = istekBaglami();
+        if (hata instanceof YasakReddi && isteyen !== undefined) {
           try {
             await this.iz.retKaydi.create({
               data: {
                 id: yeniKimlik(),
                 istekId: istekKimligi,
-                kullaniciId: oturum.kullaniciId,
+                kullaniciId: isteyen.kullaniciId,
                 eylem: hata.eylem,
                 kaynak: hata.kaynak,
                 kayitId: hata.kayitId,

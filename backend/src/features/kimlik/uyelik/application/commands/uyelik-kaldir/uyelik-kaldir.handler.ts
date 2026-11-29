@@ -2,7 +2,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { yeniKimlik } from '../../../../../../shared/database/domain/kimlik.js';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
   type HataKodu,
   KodluHata,
@@ -57,11 +57,7 @@ export class UyelikKaldirHandler {
   ) {}
 
   calistir({ id: istenen }: UyelikKaldirKomutu): Promise<void> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
+    const isteyen = isteyenKimligi();
     return this.uow.run(async (islem) => {
       await this.genelSayac.kilitle(islem, { artir: false });
       // İsteyenin göremediği üyelik var olmayan üyelik gibi işlenir (TS-011 "Yapı" 8; değişmez:
@@ -87,7 +83,7 @@ export class UyelikKaldirHandler {
         rolSistemRoluMu: await this.butunluk.rolSistemRoluMu(islem, rolId),
         isteyenSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
-          oturum.kullaniciId,
+          isteyen,
         ),
         sonGirebilenSuperAdminMi:
           await this.butunluk.sonGirebilenKokSuperAdminMi(islem, kullaniciId),
@@ -100,7 +96,7 @@ export class UyelikKaldirHandler {
         throw new KodluHata(kod, ileti);
       }
       await this.kisininSayisi.artir(islem, kullaniciId, {
-        yazanId: oturum.kullaniciId,
+        yazanId: isteyen,
         isAdi: IS_ADI,
       });
     });

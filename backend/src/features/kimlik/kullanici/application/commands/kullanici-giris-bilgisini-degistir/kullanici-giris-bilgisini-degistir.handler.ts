@@ -2,7 +2,7 @@
 // değişmez 15, 16 ve 19; KR-008 Seçim 47).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import {
   type HataKodu,
   KodluHata,
@@ -66,12 +66,8 @@ export class KullaniciGirisBilgisiniDegistirHandler {
     id,
     kullaniciAdi,
   }: KullaniciGirisBilgisiniDegistirKomutu): Promise<void> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
-    const iz: IzBilgisi = { yazanId: oturum.kullaniciId, isAdi: IS_ADI };
+    const isteyen = isteyenKimligi();
+    const iz: IzBilgisi = { yazanId: isteyen, isAdi: IS_ADI };
     return this.uow.run(async (islem) => {
       await this.repo.girisBilgisiNiyeti(islem, IS_ADI, id);
       const karar = girisBilgisiDegistirmeKarari({
@@ -81,7 +77,7 @@ export class KullaniciGirisBilgisiniDegistirHandler {
         ),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
-          oturum.kullaniciId,
+          isteyen,
         ),
         sistemAktoruMu: await this.butunluk.kisiSistemAktoruMu(islem, id),
         unutulmusMu: await this.butunluk.kisiUnutulmusMu(islem, id),

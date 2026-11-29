@@ -19,6 +19,9 @@ export interface IslenenOlayRepo {
   tamamla(tuketici: string, olayId: string, sahipId: string): Promise<void>;
   // Yalnız 'isleniyor' satırı siler; devralan başka işçinin tamamladığı kayda dokunmaz.
   birak(tuketici: string, olayId: string, sahipId: string): Promise<void>;
+  // Tamamlanmasının üzerinden saklama süresi geçmiş en çok enCok kaydı siler, silinen sayıyı döner;
+  // tamamlanmamış kayda dokunmaz (TS-012 Yapı 5).
+  eskileriSil(enCok: number): Promise<number>;
 }
 
 // islenen_olay yalnız run içinde kullanılır; işlem dışı okuma görünümü boştur (unknown).

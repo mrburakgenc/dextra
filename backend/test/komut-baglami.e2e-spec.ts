@@ -32,6 +32,7 @@ import { kalanBaglantiSayisi } from './baglanti-sayisi.js';
 import { type Derleme, derle } from './derleme.js';
 import { localInfrastructure } from './local-infrastructure.js';
 import { type AppDatabases, createAppDatabases } from './test-database.js';
+import { kuralsizYetkiBellegi, ornekKayit } from './yardimci/ornek-aktor.js';
 
 const backendDir = fileURLToPath(new URL('..', import.meta.url));
 const kos = promisify(execFile);
@@ -49,10 +50,16 @@ class DinleyenKokModul implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    await tuketiciBaslat(this.uow, this.kuyruk, TUKETICI, (zarf) => {
-      islenen.push(zarf.id);
-      return Promise.resolve();
-    });
+    await tuketiciBaslat(
+      this.uow,
+      this.kuyruk,
+      kuralsizYetkiBellegi(),
+      ornekKayit(TUKETICI),
+      (zarf) => {
+        islenen.push(zarf.id);
+        return Promise.resolve();
+      },
+    );
   }
 }
 

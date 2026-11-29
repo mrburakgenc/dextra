@@ -1,7 +1,7 @@
 // Oturum kapat işinin işleyicisi (TS-002 "İşlem sınırları", AK-51).
 import { Inject, Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
-import { istekBaglami } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
+import { isteyenKimligi } from '../../../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import {
   type OturumKapatmaReddi,
@@ -40,11 +40,7 @@ export class OturumKapatHandler {
   ) {}
 
   calistir({ id }: OturumKapatKomutu): Promise<void> {
-    const { oturum } = istekBaglami();
-    // İzin işaretli uçta guard'lar oturumu bağlama yazmadan isteği geçirmez.
-    if (oturum === undefined) {
-      throw new Error('İstek bağlamında oturum yok');
-    }
+    const isteyen = isteyenKimligi();
     return this.uow.run(async (islem) => {
       await this.repo.kapatNiyeti(islem, IS_ADI, id);
       const kayit = await islem.repo(OTURUM_YONETIM_OKUMA_REPO).tek(id);
@@ -53,7 +49,7 @@ export class OturumKapatHandler {
           'kapatilmaZamani' in kayit ? kayit.kapatilmaZamani !== null : null,
         sahibiMi:
           'kullaniciId' in kayit
-            ? kayit.kullaniciId === oturum.kullaniciId
+            ? kayit.kullaniciId === isteyen
             : null,
       });
       if (karar.tur === 'ret') {

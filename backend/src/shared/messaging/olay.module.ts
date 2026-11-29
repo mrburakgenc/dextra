@@ -12,6 +12,7 @@ import { KOMUT_BAGLAMI } from './komut-baglami.module.js';
 import { IS_KUYRUGU, type IsKuyrugu } from './domain/kuyruk/is-kuyrugu.js';
 import { KuyrukModule } from './kuyruk.module.js';
 import { islenenOlayRepoKaydet } from './infrastructure/tuketici/islenen-olay.prisma-repository.js';
+import { IslenenOlayTemizligi } from './infrastructure/tuketici/islenen-olay-temizligi.js';
 import { AboneDefteri } from './application/olay/abone-defteri.js';
 import { OlayAktarici } from './infrastructure/olay/olay-aktarici.js';
 import { outboxOlayRepoKaydet } from './infrastructure/olay/outbox-olay.prisma-repository.js';
@@ -19,8 +20,9 @@ import { outboxOlayRepoKaydet } from './infrastructure/olay/outbox-olay.prisma-r
 // Olay yolu: abone defteri, olay aktarıcısı ve kuyruk kapısı. Dışa abone defteri ve kuyruk kapısı
 // verilir; tüketici tabanı (tuketiciBaslat) Unit of Work ile kuyruk kapısını bunlardan alır. Aktarıcı
 // yalnız ölçülerini okuyan ölçü ucu için dışa verilir (TS-011 "Yapı" A 2).
-// Aktarıcının döngüsü uygulama açılınca başlar (komut bağlamında başlamaz; komut-baglami.module.ts),
-// kapanırken veritabanı ve kuyruk bağlantıları kapanmadan (onApplicationShutdown) önce durur.
+// Aktarıcının ve işlenen olay temizliğinin döngüleri uygulama açılınca başlar (komut bağlamında
+// başlamaz; komut-baglami.module.ts), kapanırken veritabanı ve kuyruk bağlantıları kapanmadan
+// (onApplicationShutdown) önce durur.
 // Kuyruk göçü burada koşmaz.
 @Module({
   imports: [DatabaseModule, KuyrukModule],
@@ -35,6 +37,12 @@ import { outboxOlayRepoKaydet } from './infrastructure/olay/outbox-olay.prisma-r
       ): OlayAktarici => new OlayAktarici(uow, defter, kuyruk),
       inject: [UnitOfWork, AboneDefteri, IS_KUYRUGU],
     },
+    {
+      provide: IslenenOlayTemizligi,
+      useFactory: (uow: UnitOfWork): IslenenOlayTemizligi =>
+        new IslenenOlayTemizligi(uow),
+      inject: [UnitOfWork],
+    },
   ],
   exports: [AboneDefteri, KuyrukModule, OlayAktarici],
 })
@@ -44,6 +52,7 @@ export class OlayModule
   constructor(
     registrar: Registrar,
     private readonly aktarici: OlayAktarici,
+    private readonly temizlik: IslenenOlayTemizligi,
     @Optional()
     @Inject(KOMUT_BAGLAMI)
     private readonly komutBaglami: true | undefined,
@@ -55,10 +64,11 @@ export class OlayModule
   onApplicationBootstrap(): void {
     if (this.komutBaglami === undefined) {
       this.aktarici.baslat();
+      this.temizlik.baslat();
     }
   }
 
-  beforeApplicationShutdown(): Promise<void> {
-    return this.aktarici.durdur();
+  async beforeApplicationShutdown(): Promise<void> {
+    await Promise.all([this.aktarici.durdur(), this.temizlik.durdur()]);
   }
 }
