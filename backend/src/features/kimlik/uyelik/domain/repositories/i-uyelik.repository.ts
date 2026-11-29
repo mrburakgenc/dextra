@@ -32,6 +32,13 @@ export interface IUyelikOkumaRepo {
   liste(istek: UyelikListeIstegi): Promise<UyelikGorunumu[]>;
   // Görülemeyen ya da var olmayan kayıt için bulunamadi.
   tek(id: string): Promise<UyelikGorunumu>;
+  // Kayıt isteyenin okuma süzgecinden geçiyor mu (silinmiş kayıt da sayılır); yoksa hayır.
+  gorunurMu(id: string): Promise<boolean>;
+  // Verilecek üyeliğin kişisi, grubu ve rolü isteyenin okuma süzgecinden geçiyor mu (silinmiş kayıt
+  // da sayılır); var olmayan kayıt için hayır.
+  hedeflerGorunurMu(
+    uyelik: YeniUyelik,
+  ): Promise<Record<keyof YeniUyelik, boolean>>;
 }
 
 export const UYELIK_OKUMA_REPO = new RepoBelirteci<

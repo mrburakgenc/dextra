@@ -1,6 +1,7 @@
 // Grubu başka bir grubun altına taşı işinin işleyicisi (TS-002 "İşlem sınırları"; AK-39; KR-008
 // Seçim 22 ve 27).
 import { Inject, Injectable } from '@nestjs/common';
+import { yeniKimlik } from '../../../../../../shared/database/domain/kimlik.js';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
 import {
   type HataKodu,
@@ -13,6 +14,7 @@ import {
   grupTasimaKarari,
 } from '../../../domain/entities/grup.entity.js';
 import {
+  GRUP_OKUMA_REPO,
   GRUP_YAZMA_REPO,
   type IGrupYazmaRepo,
 } from '../../../domain/repositories/i-grup.repository.js';
@@ -49,9 +51,17 @@ export class GrupTasiHandler {
     @Inject(GRUP_YAZMA_REPO) private readonly yazma: IGrupYazmaRepo,
   ) {}
 
-  calistir({ id, ustGrupId }: GrupTasiKomutu): Promise<void> {
+  calistir(komut: GrupTasiKomutu): Promise<void> {
     return this.uow.run(async (islem) => {
       await this.genelSayac.kilitle(islem, { artir: true });
+      // İsteyenin göremediği grup (taşınan ya da hedef) var olmayan grup gibi işlenir (TS-011 "Yapı"
+      // 8): kimliği hiçbir kayda karşılık gelmeyen yeni bir kimlikle değişir, cevap var olmayan
+      // kayıttakiyle aynıdır.
+      const okuma = islem.repo(GRUP_OKUMA_REPO);
+      const id = (await okuma.gorunurMu(komut.id)) ? komut.id : yeniKimlik();
+      const ustGrupId = (await okuma.gorunurMu(komut.ustGrupId))
+        ? komut.ustGrupId
+        : yeniKimlik();
       const karar = grupTasimaKarari({
         canliMi: await this.butunluk.grupCanliMi(islem, id),
         kokMu: await this.butunluk.grupKokMu(islem, id),

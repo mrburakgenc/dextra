@@ -77,5 +77,52 @@ export function uyelikOkumaPrismaRepository(
       }
       return kayit;
     },
+    gorunurMu: async (id) => {
+      const yetki = kapi.yetki('Uyelik', { bakilan: [] });
+      const satirlar = await istemci.uyelik.findMany({
+        where: { AND: [{ id }, yetki.satirlar] },
+        select: yetki.kolonlar,
+      });
+      const kayitlar = await yetki.kayitlar(satirlar, (where, select) =>
+        istemci.uyelik.findMany({ where, select }),
+      );
+      return kayitlar.length > 0;
+    },
+    hedeflerGorunurMu: async ({ kullaniciId, grupId, rolId }) => {
+      const kisiYetkisi = kapi.yetki('Kullanici', { bakilan: [] });
+      const kisiler = await istemci.kullanici.findMany({
+        where: { AND: [{ id: kullaniciId }, kisiYetkisi.satirlar] },
+        select: kisiYetkisi.kolonlar,
+      });
+      const gorunenKisiler = await kisiYetkisi.kayitlar(
+        kisiler,
+        (where, select) => istemci.kullanici.findMany({ where, select }),
+      );
+
+      const grupYetkisi = kapi.yetki('Grup', { bakilan: [] });
+      const gruplar = await istemci.grup.findMany({
+        where: { AND: [{ id: grupId }, grupYetkisi.satirlar] },
+        select: grupYetkisi.kolonlar,
+      });
+      const gorunenGruplar = await grupYetkisi.kayitlar(
+        gruplar,
+        (where, select) => istemci.grup.findMany({ where, select }),
+      );
+
+      const rolYetkisi = kapi.yetki('Rol', { bakilan: [] });
+      const roller = await istemci.rol.findMany({
+        where: { AND: [{ id: rolId }, rolYetkisi.satirlar] },
+        select: rolYetkisi.kolonlar,
+      });
+      const gorunenRoller = await rolYetkisi.kayitlar(roller, (where, select) =>
+        istemci.rol.findMany({ where, select }),
+      );
+
+      return {
+        kullaniciId: gorunenKisiler.length > 0,
+        grupId: gorunenGruplar.length > 0,
+        rolId: gorunenRoller.length > 0,
+      };
+    },
   });
 }

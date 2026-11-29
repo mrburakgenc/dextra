@@ -331,6 +331,14 @@ describe('d) şartlı yetenek', () => {
     await sartliYetenek('guncelle', G_A, ROL_SARTLI, [
       { alan: 'id', islec: 'listede', deger: grubuVeAlti },
     ]);
+    // Kişi bütün grupları görür: oluşturmada üst grup okuma süzgecinden geçer (GV-194); bu test
+    // yalnız yazma şartını sınar.
+    await ortam.db.query(
+      `insert into yetenek (id, grup_id, rol_id, izin_id, butun_kayitlar, butun_kolonlar, koken)
+       select gen_random_uuid(), $1, $2, i.id, true, true, 'yonetici'
+         from izin i where i.kaynak = 'Grup' and i.eylem = 'oku'`,
+      [G_A, ROL_SARTLI],
+    );
 
     // Şartın tuttuğu yer.
     const acilan = await olustur(
