@@ -84,18 +84,20 @@ const gorunenAd = z
   .min(1, 'Görünen ad boş olamaz')
   .max(200, 'Görünen ad en çok 200 karakter olabilir');
 
-export const KullaniciAcSemasi = z.object({
-  kullaniciAdi: z
-    .string({ error: 'Kullanıcı adı boş olamaz' })
-    .toLowerCase()
-    .regex(
-      /^[a-z0-9._-]{3,64}$/,
-      'Kullanıcı adı 3-64 karakter olmalı; yalnız a-z harfleri, rakam, nokta, tire ve alt çizgi taşıyabilir',
-    ),
-  gorunenAd,
-});
+const kullaniciAdi = z
+  .string({ error: 'Kullanıcı adı boş olamaz' })
+  .toLowerCase()
+  .regex(
+    /^[a-z0-9._-]{3,64}$/,
+    'Kullanıcı adı 3-64 karakter olmalı; yalnız a-z harfleri, rakam, nokta, tire ve alt çizgi taşıyabilir',
+  );
+
+export const KullaniciAcSemasi = z.object({ kullaniciAdi, gorunenAd });
 
 export const GorunenAdSemasi = z.object({ gorunenAd });
+
+// Giriş bilgisini değiştir (TS-011 "Yapı" 9): gövde yalnız kullanıcı adıdır; kuralı açmadaki gibidir.
+export const KullaniciAdiSemasi = z.object({ kullaniciAdi });
 
 // Kullanıcının kimliği backend'de uuid'dir; backend yoluna girdiği için başka biçim reddedilir.
 export const KullaniciKimligi = z.uuid();

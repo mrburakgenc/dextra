@@ -9,6 +9,8 @@ import { Can } from '../../../shared/yetki/yetki-saglayici';
 import { BOS_KULLANICI_IS_DURUMU } from '../_shared/form-durumu';
 import {
   gorunenAdiDegistir,
+  kullaniciAdiniDegistir,
+  kullaniciyiUnut,
   parolaKoduUret,
   pasifeAl,
   yenidenAc,
@@ -39,6 +41,57 @@ function GorunenAdFormu({ id }: Readonly<{ id: string }>) {
       />
       <GonderDugmesi>Görünen adı değiştir</GonderDugmesi>
     </form>
+  );
+}
+
+function KullaniciAdiFormu({ id }: Readonly<{ id: string }>) {
+  const [durum, eylem] = useActionState(kullaniciAdiniDegistir, BOS_KULLANICI_IS_DURUMU);
+  return (
+    <form action={eylem} aria-label="Kullanıcı adını değiştir" className="flex flex-col gap-4">
+      <GenelHata ileti={durum.genelHata} />
+      <input type="hidden" name="id" value={id} />
+      <Alan
+        ad="kullaniciAdi"
+        etiket="Yeni kullanıcı adı"
+        tur="text"
+        otomatikTamamlama="off"
+        hata={durum.alanHatalari['kullaniciAdi']}
+      />
+      <p>Ad değişince kişinin bütün oturumları kapanır.</p>
+      <GonderDugmesi>Kullanıcı adını değiştir</GonderDugmesi>
+    </form>
+  );
+}
+
+// Geri alınamaz olduğu için iki adımlıdır: başlatıcı sayfa içindeki onay adımını açar (details
+// betiksiz de açılır), işi onay adımındaki form yapar. Hata dönen adım açık çizilir; betiksiz
+// gönderimde sayfa yeniden çizildiğinde hata kapalı adımda kalmaz.
+function UnutIsi({ id, gorunenAd }: Readonly<{ id: string; gorunenAd: string }>) {
+  const [durum, eylem] = useActionState(kullaniciyiUnut, BOS_KULLANICI_IS_DURUMU);
+  const hataVar = durum.genelHata !== null || Object.keys(durum.alanHatalari).length > 0;
+  return (
+    <details open={hataVar}>
+      <summary className={`${IKINCIL_DUGME} w-fit`}>Kullanıcıyı unut</summary>
+      <div className="mt-4 flex flex-col gap-4">
+        <GenelHata ileti={durum.genelHata} />
+        <form action={eylem} aria-label="Kullanıcıyı unut" className="flex flex-col gap-4">
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="kayitAdi" value={gorunenAd} />
+          <p>
+            Bu iş geri alınamaz: kişi giremez ve yeniden açılamaz; kullanıcı adı ve görünen adı
+            silinir.
+          </p>
+          <Alan
+            ad="onayAdi"
+            etiket={`Onaylamak için kişinin görünen adını yaz: ${gorunenAd}`}
+            tur="text"
+            otomatikTamamlama="off"
+            hata={durum.alanHatalari['onayAdi']}
+          />
+          <GonderDugmesi>Evet, unut</GonderDugmesi>
+        </form>
+      </div>
+    </details>
   );
 }
 
@@ -104,13 +157,25 @@ function KodUretIsi({ id }: Readonly<{ id: string }>) {
 }
 
 // Durumu görünmeyen kayıtta (pasifZamani gelmedi) ne pasife al ne yeniden aç gösterilir.
+// Unutulmuş kişide hiçbir iş gösterilmez. Kullanıcı adını değiştirme ve unutma yalnız sistem
+// aktörü olmadığı ve unutulmadığı görünen kayıtta gösterilir (TS-011 "Yapı" 9 ve 10); unutma,
+// onayda yazılacak görünen ad gelmediyse de gösterilmez.
 export function KullaniciIsleri({ kayit }: Readonly<{ kayit: KullaniciKaydi }>) {
+  if (typeof kayit.unutulmaZamani === 'string') {
+    return <p>Bu kullanıcı unutuldu; kaydında iş yapılamaz.</p>;
+  }
   const etiketli = kaydiEtiketle('Kullanici', kayit);
+  const siradanKisi = kayit.sistemAktoru === false && kayit.unutulmaZamani === null;
   return (
     <div className="flex flex-col gap-6">
       <Can I="guncelle" this={etiketli} field="gorunenAd">
         <GorunenAdFormu id={kayit.id} />
       </Can>
+      {siradanKisi && (
+        <Can I="giris_bilgisini_degistir" this={etiketli}>
+          <KullaniciAdiFormu id={kayit.id} />
+        </Can>
+      )}
       {kayit.pasifZamani === null && (
         <Can I="pasife_al" this={etiketli}>
           <PasifeAlIsi id={kayit.id} />
@@ -124,6 +189,11 @@ export function KullaniciIsleri({ kayit }: Readonly<{ kayit: KullaniciKaydi }>) 
       <Can I="parola_baglantisi_uret" this={etiketli}>
         <KodUretIsi id={kayit.id} />
       </Can>
+      {siradanKisi && typeof kayit.gorunenAd === 'string' && (
+        <Can I="unut" this={etiketli}>
+          <UnutIsi id={kayit.id} gorunenAd={kayit.gorunenAd} />
+        </Can>
+      )}
     </div>
   );
 }

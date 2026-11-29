@@ -17,7 +17,11 @@ Bu rapor PR #24'ten sonraki işi kapsar: TS-011'in kurulması (EP-020), olay yol
 5. **İki yeni uç kuruldu** (GV-195; Yapı 9 ve 10). `POST kimlik/kullanici/:id/giris-bilgisini-degistir` kullanıcı adını değiştirir, kişinin bütün oturumlarını kapatır ve yetki sürümünü artırır; değişmeyen adla gelen istek etkisizdir; telefon kabul edilmez. `POST kimlik/kullanici/:id/unut` kişisel alanları siler, oturumları ve üyelikleri kapatır, oturum satırlarındaki adres ile tarayıcı bilgisini ve oturum sırlarını temizler ve yalnız kimliği taşıyan `kullanici.unutuldu` olayını yazar. Uç sayısı 38'den 40'a çıktı.
 6. **İncelemeler bu epic'te altı gerçek kusur yakaladı ve hepsi giderildi:** ölçü ucu veritabanı asılı kalınca asılıyordu; saklama temizliği kabul edilmiş kararına aykırı olarak ret kayıtlarını da siliyordu (benim tasarım hatam); eski adla başlamış giriş, ad değiştikten sonra oturum açabiliyordu; değişmeyen adla gelen istek kişinin oturumlarını kapatıyordu; giriş bilgisi değişikliği ile eşzamanlı üyelik verme kilitlenme hatasına düşebiliyordu; unutma, TS-002'deki listenin bir kısmını (oturumdaki adres ve tarayıcı bilgisi) temizlemiyordu.
 7. **Kendi ölçümüm** (EP-020 alındıktan sonra, birleşmiş dalda): yapı denetimi 152 test (40 uç, 49 parametre); ön yüz test kümesi 45 dosya, 732 test; iki projede lint 0; arka yüz tip denetimi 0. Arka yüzün e2e dosyalarını yeniden koşturmadım: her görevde işçi ve inceleyici koşturdu, bütününü sunucu tarafı kapı koşturur.
-8. **Maliyet:** EP-020'nin dört görevi araç kayıtlarına göre 73,90 dolar tuttu (GV-195 tek başına 33,28: üç koşu ve üç inceleme). TS-010 ile birlikte bu hedefin toplamı 132 doları geçti; gerçek maliyeti sana sorup "Hepsini bitir" cevabını aldım (4. bölüm).
+8. **Maliyet:** EP-020'nin dört görevi araç kayıtlarına göre 73,90 dolar tuttu (GV-195 tek başına 33,28: üç koşu ve üç inceleme). TS-010 ile birlikte bu hedefin toplamı 132 doları geçti; gerçek maliyeti sana sorup "Hepsini bitir" cevabını aldım (4. bölüm). Sonrasında GV-199 6,70 ve GV-196 (alınmadı) 10,95 dolar tuttu; tablonun toplamı 91,55, TS-010 ile birlikte yaklaşık 150 dolardır.
+9. **Kullanıcı ayrıntı sayfasına iki iş eklendi** (GV-199; ilk incelemede geçti). Kullanıcı adını değiştirme formu (altında "Ad değişince kişinin bütün oturumları kapanır." uyarısı) ve iki adımlı unutma işlemi (onay adımı kişinin görünen adının yazılmasını ister; karşılaştırma sunucudaki eylemde yapılır). Unutulmuş kişinin sayfasında iş formları yerine "Bu kullanıcı unutuldu; kaydında iş yapılamaz." yazar. Yeni bağımlılık yok; arka yüz değişmedi.
+10. **Ekranı tarayıcıda kendim denedim** (yerel deneme, sıkı içerik güvenliği politikası altında): var olan adla istek "Kayıt başka bir kayıtla çakışıyor" gösterdi; kurala uymayan ad alanın yanında hata verdi; geçerli adla kayıt güncellendi; unutmada yanlış ad "Yazdığın ad kişinin görünen adıyla aynı değil" hatasını verdi, doğru adla kişi unutuldu ve sayfa "Unutulmuş kullanıcı" başlığıyla, boş kullanıcı adıyla ve üyeliksiz geldi. Konsolda politika ihlali yok (tek hata eksik site simgesi). Değişen üç test dosyası 119 test geçti; ön yüz lint ve tip denetimi 0.
+11. **PR #25'i sen birleştirdin** (`750a3f3`); `main`'deki kapı koşusu o commit'te yeşil. Ardından "bu görevlerden sonra frenle, geliştirmelere devam etme" dedin ve hedefi kapattın: yeni iş açılmadı.
+12. **Olay yolunun tabanı (EP-021) alınmadı.** GV-196 incelemede kaldı: aktör bağlamı yetki kapıları için çalışıyor, ama komutlar isteyeni hâlâ oturumdan okuyor (kartın "iki ayrı okuma yolu kurulmaz" kısıtı karşılanmadı). İş kendi ağacında duruyor; yeniden koşturma kararı sana soruldu (6. ve 9. bölüm). GV-197 hiç başlamadı; yetki derleme ölçümü bu yüzden yapılmadı ve Redis sorusu (TS-012 açık uç 1) açık kaldı.
 
 **Önce bakman gerekenler**
 
@@ -30,7 +34,7 @@ Bu rapor PR #24'ten sonraki işi kapsar: TS-011'in kurulması (EP-020), olay yol
 <!-- otomatik:basla -->
 Bu bölümü araç üretir (`python3 harness/h.py rapor uret <dosya>`); sayılar aracın kayıtlarından (`.harness/gorev/`) okunur, elle yazılmaz. Süre ve maliyet her görevin koşu geçmişindeki BÜTÜN işçi koşularının ve incelemelerinin toplamıdır; 'Koşu' kolonu işçi koşusu / inceleme sayısıdır. Koşu geçmişi olmayan eski görevde yalnız son işçi koşusu ve son inceleme sayılır, 'Koşu' kolonu boş kalır.
 
-Tabloda 4 görev var, 4 tanesi alındı. Koşuların ve incelemelerin toplamı: 260.7 dakika, 73.90 dolar.
+Tabloda 6 görev var, 5 tanesi alındı. Koşuların ve incelemelerin toplamı: 333.4 dakika, 91.55 dolar.
 
 | Görev | Plan | Başlık | Aşama | Koşu | İşçi (dk) | İnceleme (dk) | Dolar | Dosya | İncelemenin bulguları | Cevaplanan soru |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -38,6 +42,8 @@ Tabloda 4 görev var, 4 tanesi alındı. Koşuların ve incelemelerin toplamı: 
 | GV-193 | EP-020 2 | Bakım ve adres güveni: saklama süresi, altı dizin, güvenilen vekil ve dinlenen adres | alındı | 4 / 2 | 47.7 | 24.3 | 12.35 | 16 | 0 engel, 3 öneri | 0 |
 | GV-194 | EP-020 3 | Kapıdan önce süzgeçsiz okumaların kapatılması | alındı | 3 / 2 | 34.6 | 23.5 | 19.97 | 19 | 0 engel, 3 öneri | 0 |
 | GV-195 | EP-020 4 | Kimlik: giriş bilgisini değiştirme ve unutma uçları | alındı | 5 / 3 | 49.0 | 38.7 | 33.28 | 31 | 0 engel, 3 öneri | 0 |
+| GV-196 | EP-021 1 | Olay yolu: aktör bağlamı, kuralsız kaynak hatası ve işlenen olay temizliği | incelemede kaldı | 2 / 1 | 40.1 | 9.8 | 10.95 | 14 | 1 engel, 2 öneri | 0 |
+| GV-199 | EP-022 1 | Kullanıcı ayrıntı sayfası: kullanıcı adını değiştirme formu ve iki adımlı unutma işlemi | alındı | 1 / 1 | 16.1 | 6.7 | 6.70 | 6 | 0 engel, 2 öneri | 0 |
 <!-- otomatik:bitir -->
 
 ## 3. İncelemenin önerileri
@@ -55,6 +61,10 @@ Bu bölümü araç üretir (`python3 harness/h.py rapor uret <bu dosya>`): tablo
 - GV-195 · `backend/src/features/kimlik/_shared/domain/repositories/i-butunluk-cekirdek.repository.ts:28` — Çekirdek parçalara tasarımda adı geçmeyen iki ek yapıldı.
 - GV-195 · `.harness/gorev/GV-195/bitis.json:1` — Bitiş kaydı her turda yeniden yazılıyor.
 - GV-195 · `backend/src/features/kimlik/kullanici/infrastructure/repositories/kullanici-yazma.prisma-repository.ts:133` — Koku: ne yaptığını söylemeyen çağrı (ilk incelemenin önerisi, ana oturumun notu gereği yapılmadı; hâlâ geçerli).
+- GV-196 · `backend/src/shared/yetki/infrastructure/okuma-kapisi.ts:163` — Davranış doğru, kayıt yanlış.
+- GV-196 · `backend/src/shared/messaging/infrastructure/tuketici/islenen-olay-temizligi.ts:8` — Koku: tüketici tarafının temizliği, olay aktarıcısının dosyasından dört sabit içe aktarıyor (TEMIZLIK_ARALIGI_MS, TEMIZLIK_PARTI_BOYU, HATA_*).
+- GV-199 · `frontend/src/features/kimlik/kullanici/kullanici-isleri.tsx:91` — Hedef (b): 'ancak ad doğru yazılınca gönderilebilir (denetim sunucuda da yapılır ...)'.
+- GV-199 · `frontend/src/features/kimlik/kullanici/kullanici-isleri.tsx:53` — Yeni kullanıcı adı formu hata dönünce yazılanı korumuyor.
 <!-- oneriler:bitir -->
 
 ## 4. Kullanıcının verdiği kararlar
@@ -67,6 +77,7 @@ Hepsi 2026-11-29, soru penceresinden; kayıtları bu oturumun konuşması ile TS
 4. Yeni ekranlar: "Evet, kullanıcı ayrıntı sayfasına".
 5. Maliyet sorusu (gerçek sayılarla: sekiz görev 99 dolar, görev başına ortalama 12): "Hepsini bitir".
 6. Kabul edilmiş eski kararın bu dalda uygulanan hâli: ret kaydı "Süresiz, her ret ayrı satır" (TS-008 kapanan açık uç 31; 2026-11-26).
+7. Frenleme (2026-11-29, PR #25'i birleştirdikten sonra): "tamam bu görevlerden sonra frenle geliştirmelere devam etme /goal devre dışı"; ardından hedefi kapattın (`/goal clear`). Bundan sonra yeni iş açmadım ve birleştirmeyi sana bıraktım.
 
 ## 5. Ajanın verdiği kararlar
 
@@ -100,7 +111,10 @@ Dört görevin dördü de en az bir kez yeniden koştu; her seferinde neden ger�
 3. **GV-194:** incelemede kaldı (bitiş kaydında bir satırın önceki cevabı eksikti); yeniden koşuda inceleyicinin bulduğu üç okuma da kapatıldı.
 4. **GV-195:** iki kez incelemede kaldı. Birincide: giriş yarışı, telefon, eksik temizlik. İkincide: kırılgan bir test; ayrıca etkisiz istek ve kilit sırası düzeltildi. Üçüncü incelemeden geçti.
 5. **EP-021 yan yana başlatılamadı:** araç, dosya yolları kesişen iki görevi aynı anda koşturmuyor; bir şey başlamadan durdu ve EP-020'den sonra koşturuldu.
-6. Atılan görev yok.
+6. **GV-196 incelemede kaldı ve alınmadı.** İşçi istek bağlamına ikinci bir "isteyen" alanı ekledi ve onu yalnız yetki kapılarına okuttu; dokuz komut ile çekirdek değişiklik kaydı isteyeni hâlâ oturumdan okuyor. Sonuç: tüketici (aktör) bağlamında bu komutlar, aktörün yeteneği olsa bile "İstek bağlamında oturum yok" hatası verir. Komut dosyaları görevin yollarının dışındaydı; inceleyiciye göre doğru adım soruyla durmaktı. Ölçütün öbür maddeleri (aktörle yazılan iz notu, kuralsız kaynak hatası, işlenen olay temizliği) karşılandı. Yeniden koşturmadım: frenleme sözünden sonra her yeniden koşuyu sana soracağımı söylemiştim.
+7. **GV-197 başlamadı** (GV-196'ya bağlı).
+8. **GV-199** tek koşuda bitti ve ilk incelemede geçti.
+9. Atılan görev yok.
 
 ## 7. Hatalar
 
@@ -136,7 +150,9 @@ Dört görevin dördü de en az bir kez yeniden koştu; her seferinde neden ger�
 
 **Yapılmayanlar ve bilinen sınırlar**
 
-7. İncelemenin on önerisi uygulanmadı (3. bölüm). Dikkat edilecekler: süre sınırlı yarış iki yerde ayrı yazılı (GV-192); süzgeçli okuma bloğu sekiz kez yinelenmiş (GV-194); dinlenen adres testleri makinede IPv6 geri döngü adresinin açık olmasına dayanıyor (GV-193; sunucu tarafı kapıda kırılırsa düzeltilecek).
+7. İncelemenin önerileri uygulanmadı (3. bölüm). Dikkat edilecekler: süre sınırlı yarış iki yerde ayrı yazılı (GV-192); süzgeçli okuma bloğu sekiz kez yinelenmiş (GV-194); dinlenen adres testleri makinede IPv6 geri döngü adresinin açık olmasına dayanıyor (GV-193; sunucu tarafı kapıda geçti).
+7a. Yeni ekranda bilinen üç eksik (GV-199): hata dönünce yazılan ad alanda kalmıyor; "Evet, unut" düğmesi ad yazılmadan da basılabiliyor (denetim yalnız sunucuda); unutulmuş kişinin sayfasında "Üyelik ver" formu hâlâ görünüyor (kart istemedi; tarayıcıda gördüm). Ekran görüntüsü alınmadı: dar ekran, odak halkası ve karşıtlık gözle denetlenmedi.
+7b. **EP-021 için karar senin:** GV-196 yeniden koşturulsun mu (komutlar isteyeni tek alandan okuyacak biçimde, yolları genişleterek), sınır kabul edilip yalnız yorum ve kayıt mı düzeltilsin, yoksa epic başka bir oturuma mı kalsın? İş `.harness/agac/GV-196` ağacında duruyor; atılmadı.
 8. Gerçek bir Prometheus toplayıcısıyla kazıma denenmedi; biçim satır satır sınandı.
 9. Kilit sırasının öbür eşzamanlı çiftleri (üyelik verme ile pasife alma ya da parola değiştirme) ayrıca sınanmadı.
 10. Ölçü ucu imzasızdır: iç ağdaki herkes sayıları görebilir (kişisel veri taşımaz); TS-011'de kabul edilen bedel.
@@ -145,7 +161,8 @@ Dört görevin dördü de en az bir kez yeniden koştu; her seferinde neden ger�
 ## 10. PR'lar
 
 - PR #24 (TS-010, EP-019): birleştirildi (`c9cdb6d`); beş kontrol yeşildi; `main`'deki kapı koşusu yeşil.
-- Bu dal için PR: bu rapor commit edildikten sonra açılır; kalan görevler alındıkça aynı PR'a gönderilir ve hepsi bitip kontroller yeşil çıkınca, hedef iletindeki söze dayanarak, birleştirilir.
+- PR #25 (EP-020): sen birleştirdin (`750a3f3`); beş kontrol yeşildi; `main`'deki kapı koşusu yeşil.
+- İkinci PR (GV-199, TS-011'in kurulum notu ve bu raporun güncel hâli): yeni bir dal adıyla açılır. Hedef kapandığı için ben birleştirmem; kontrollerin sonucunu yazıp sana bırakırım.
 
 ## 11. Günlük
 
@@ -159,3 +176,7 @@ Dört görevin dördü de en az bir kez yeniden koştu; her seferinde neden ger�
 6. GV-195: iki kez incelemede kaldı; TS-011'e AK-9 ve AK-10 ile açık uç 3 yazıldı; üçüncü incelemeden geçti, alındı.
 7. Birleşmiş dalda yapı denetimi, ön yüz testleri, lint ve tip denetimi koşturuldu.
 8. EP-021 ve EP-022 yan yana başlatıldı; bu rapor yazıldı.
+9. PR #25 açıldı; beş kontrol yeşil çıktı; kullanıcı birleştirdi (`750a3f3`).
+10. Kullanıcı: "bu görevlerden sonra frenle geliştirmelere devam etme"; hedef kapatıldı.
+11. GV-199 alındı; ekran tarayıcıda denendi.
+12. GV-196 incelemede kaldı; EP-021 yürütmesi durdu; yeniden koşturma kararı kullanıcıya soruldu.
