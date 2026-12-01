@@ -201,6 +201,9 @@ model Izin {
   id     String @id(map: "izin_ba") @db.Uuid
   kaynak String
   eylem  String
+  // Hesap yönetimi izni mi (KR-020 AK-3, AK-4): böyle bir izne bağlı yeteneği taşıyan kişinin hesabına
+  // yönetim işini yalnız SuperAdmin yapar.
+  hesapYonetimi Boolean @default(false) @map("hesap_yonetimi")
 
   yetenekler Yetenek[]
 

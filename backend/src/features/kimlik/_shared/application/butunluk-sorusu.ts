@@ -22,6 +22,12 @@ export class ButunlukSorusu {
     return islem.repo(BUTUNLUK_CEKIRDEK_REPO).kokSuperAdminUyesiMi(kullaniciId);
   }
 
+  // Kişi korunan hesap mı (KR-020): (Kök, SuperAdmin) üyesi ya da canlı bir üyelikle hesap yönetimi
+  // izni taşıyan bir yeteneğe bağlı.
+  korunanHesapMi(islem: Islem, kullaniciId: string): Promise<boolean> {
+    return islem.repo(BUTUNLUK_CEKIRDEK_REPO).korunanHesapMi(kullaniciId);
+  }
+
   // Kişi girebilen son (Kök, SuperAdmin) üyesi mi: kendisi girebilir ve ondan başka girebilen yok.
   // Girebilen: pasif, unutulmuş ve sistem aktörü değil; kullanıcı adı ve parola sırrı var.
   sonGirebilenKokSuperAdminMi(

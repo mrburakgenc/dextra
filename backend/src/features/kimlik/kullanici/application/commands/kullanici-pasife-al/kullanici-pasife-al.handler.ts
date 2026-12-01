@@ -70,10 +70,7 @@ export class KullaniciPasifeAlHandler {
       await this.genelSayac.kilitle(islem, { artir: false });
       await this.repo.pasifeAlNiyeti(islem, IS_ADI, id);
       const karar = kullaniciPasifeAlmaKarari({
-        hedefKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
-          islem,
-          id,
-        ),
+        hedefKorunanHesapMi: await this.butunluk.korunanHesapMi(islem, id),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
           isteyen,

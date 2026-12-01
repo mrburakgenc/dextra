@@ -71,10 +71,7 @@ export class KullaniciGirisBilgisiniDegistirHandler {
     return this.uow.run(async (islem) => {
       await this.repo.girisBilgisiNiyeti(islem, IS_ADI, id);
       const karar = girisBilgisiDegistirmeKarari({
-        hedefKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
-          islem,
-          id,
-        ),
+        hedefKorunanHesapMi: await this.butunluk.korunanHesapMi(islem, id),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
           isteyen,

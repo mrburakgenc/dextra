@@ -36,6 +36,12 @@ export interface KurulumRepo {
   // Prisma'nın "kayıt yok" hatası atılır.
   kokYoneticiKumesi(): Promise<{ grupId: string; rolId: string }>;
   kimlikSistemAktoru(): Promise<string>;
+  // İzin kataloğunun bütün satırları, hesap yönetimi işaretiyle.
+  izinler(): Promise<
+    { id: string; kaynak: string; eylem: string; hesapYonetimi: boolean }[]
+  >;
+  // İzni hesap yönetimi izni diye işaretler (KR-020 AK-4).
+  hesapYonetimiIsaretle(izinId: string): Promise<void>;
 }
 
 // Okuma görünümü boştur: kurulum göçü işlem dışında okumaz.
