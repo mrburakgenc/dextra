@@ -901,7 +901,7 @@ def _surum_denetle(dz: Dizin) -> list:
         raise HarnessHata("Z12 ölçülemedi — taban dal '%s' ile karşılaştırılamıyor (%s)"
                           % (dz.ayar["taban_dal"], e))
     eski_yollar = {}
-    for yol in _git(dz.kok, "ls-tree", "-r", "--name-only", taban, "kb").split("\n"):
+    for yol in _git(dz.kok, "ls-tree", "-r", "--name-only", "-z", taban, "kb").split("\0"):
         m = DOSYA_ADI.match(yol.rsplit("/", 1)[-1])
         if m:
             eski_yollar[m.group(1)] = yol

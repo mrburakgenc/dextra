@@ -277,6 +277,20 @@ class Z12Surum(unittest.TestCase):
         h.uret(kok)
         self.assertNotIn("surumsuz-degisiklik", adlar(kok, taban=True))
 
+    def test_tirnaklanan_dosya_adinda_da_surumsuz_degisiklik_yakalanir(self):
+        # git '"' taşıyan yolu -z olmadan tırnaklayıp yazar; tabanın okuması düğümü bulamazsa Z12 sessizce geçerdi.
+        yol = 'kb/kural/KU-001-durum"tablodan.md'
+        kok = depo({"kb/kural/KU-001-durum-tablodan.md": None, yol: KURAL})
+        self._git(kok, "init", "-q", "-b", "main")
+        self._git(kok, "add", "-A")
+        self._git(kok, "commit", "-q", "-m", "ilk")
+        self._git(kok, "checkout", "-q", "-b", "is")
+        p = kok / yol
+        p.write_text(p.read_text(encoding="utf-8").replace("geçiş tablosundan geçer",
+                                                            "geçiş tablosunu kullanır"), encoding="utf-8")
+        h.uret(kok)
+        self.assertIn("surumsuz-degisiklik", adlar(kok, taban=True))
+
     def test_yalniz_neden_bolumu_degisince_surum_istenmez(self):
         kok = self._depo()
         p = kok / "kb/kural/KU-001-durum-tablodan.md"
