@@ -94,10 +94,7 @@ export class KullaniciUnutHandler {
       await this.genelSayac.kilitle(islem, { artir: false });
       await this.repo.unutNiyeti(islem, IS_ADI, id);
       const karar = kullaniciUnutmaKarari({
-        hedefKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
-          islem,
-          id,
-        ),
+        hedefKorunanHesapMi: await this.butunluk.korunanHesapMi(islem, id),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
           isteyen,

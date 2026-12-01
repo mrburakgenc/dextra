@@ -30,6 +30,10 @@ import { parolaBaglantisiRepo } from './infrastructure/repositories/parola-bagla
 import { uyelikCekirdekRepo } from './infrastructure/repositories/uyelik-cekirdek.prisma-repository.js';
 import { yetkiSurumuCekirdekRepo } from './infrastructure/repositories/yetki-surumu-cekirdek.prisma-repository.js';
 import {
+  KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU,
+  KimlikHesapYonetimiIzinleriGocu,
+} from './infrastructure/tohum/kimlik-hesap-yonetimi-izinleri.goc.js';
+import {
   KIMLIK_KURULUM_GOCU,
   KimlikKurulumGocu,
 } from './infrastructure/tohum/kimlik-kurulum.goc.js';
@@ -51,6 +55,7 @@ import {
     TohumYardimcisi,
     KimlikKurulumGocu,
     KimlikYasakIzinleriGocu,
+    KimlikHesapYonetimiIzinleriGocu,
     ParolaBaglantisi,
     ButunlukSorusu,
     ParolaSirri,
@@ -73,6 +78,7 @@ export class KimlikCekirdekModule {
     defter: TohumDefteri,
     kurulumGocu: KimlikKurulumGocu,
     yasakIzinleriGocu: KimlikYasakIzinleriGocu,
+    hesapYonetimiIzinleriGocu: KimlikHesapYonetimiIzinleriGocu,
   ) {
     registrar.register(YETKI_SURUMU_CEKIRDEK_REPO, yetkiSurumuCekirdekRepo);
     registrar.register(KULLANICI_CEKIRDEK_REPO, kullaniciCekirdekRepo);
@@ -84,6 +90,9 @@ export class KimlikCekirdekModule {
     );
     defter.bildir(KIMLIK_YASAK_IZINLERI_GOCU, (ad, islem) =>
       yasakIzinleriGocu.uygula(ad, islem),
+    );
+    defter.bildir(KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU, (ad, islem) =>
+      hesapYonetimiIzinleriGocu.uygula(ad, islem),
     );
     registrar.register(PAROLA_BAGLANTISI_REPO, parolaBaglantisiRepo);
     registrar.register(BUTUNLUK_CEKIRDEK_REPO, butunlukCekirdekRepo);

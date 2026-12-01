@@ -89,10 +89,15 @@ export function rolOkumaPrismaRepository(
         orderBy: [...siralama.map(izinSirasi), { id: 'asc' }],
         skip: sayfa.atla,
         take: sayfa.al,
-        select: yetki.kolonlar,
+        select: { ...yetki.kolonlar, hesapYonetimi: false },
       });
+      // Hesap yönetimi işareti yalnız korunan hesap okumasında kullanılır; izin listesinde
+      // görünmez (KR-020).
       return yetki.kayitlar(satirlar, (where, select) =>
-        istemci.izin.findMany({ where, select }),
+        istemci.izin.findMany({
+          where,
+          select: { ...select, hesapYonetimi: false },
+        }),
       );
     },
   };

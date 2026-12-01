@@ -33,7 +33,7 @@ function gAd(ham: string): GorunenAd {
 }
 
 const ENGELSIZ = {
-  hedefKokSuperAdminMi: false,
+  hedefKorunanHesapMi: false,
   isteyenKokSuperAdminMi: false,
   sistemAktoruMu: false,
   pasifMi: false,
@@ -70,13 +70,13 @@ describe('kullanıcı varlığı', () => {
   it.each([
     [{}, { tur: 'tamam' }],
     [
-      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { hedefKorunanHesapMi: true, isteyenKokSuperAdminMi: true },
       { tur: 'tamam' },
     ],
     [{ isteyenKokSuperAdminMi: true }, { tur: 'tamam' }],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         sistemAktoruMu: true,
         pasifMi: true,
         sonGirebilenKokSuperAdminMi: true,
@@ -97,7 +97,7 @@ describe('kullanıcı varlığı', () => {
     ],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         isteyenKokSuperAdminMi: true,
         sonGirebilenKokSuperAdminMi: true,
       },
@@ -138,7 +138,7 @@ describe('kullanıcı varlığı', () => {
   it.each([
     [{}, { tur: 'tamam', deger: 'degistir' }],
     [
-      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { hedefKorunanHesapMi: true, isteyenKokSuperAdminMi: true },
       { tur: 'tamam', deger: 'degistir' },
     ],
     // Pasif kişinin giriş bilgisi değişebilir.
@@ -147,7 +147,7 @@ describe('kullanıcı varlığı', () => {
     [{ adDegismiyorMu: true }, { tur: 'tamam', deger: 'etkisiz' }],
     // Etkisiz istek retlerden sonra gelir: korunan kişinin adı tahminle sınanamaz.
     [
-      { hedefKokSuperAdminMi: true, adDegismiyorMu: true },
+      { hedefKorunanHesapMi: true, adDegismiyorMu: true },
       { tur: 'ret', neden: 'superadmin_korumasi' },
     ],
     [
@@ -156,7 +156,7 @@ describe('kullanıcı varlığı', () => {
     ],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         sistemAktoruMu: true,
         unutulmusMu: true,
         kullaniciAdiKaliyorMu: false,
@@ -183,12 +183,12 @@ describe('kullanıcı varlığı', () => {
     [{}, { tur: 'tamam' }],
     [{ pasifMi: true }, { tur: 'tamam' }],
     [
-      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { hedefKorunanHesapMi: true, isteyenKokSuperAdminMi: true },
       { tur: 'tamam' },
     ],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         sistemAktoruMu: true,
         unutulmusMu: true,
         sonGirebilenKokSuperAdminMi: true,
@@ -209,7 +209,7 @@ describe('kullanıcı varlığı', () => {
     ],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         isteyenKokSuperAdminMi: true,
         sonGirebilenKokSuperAdminMi: true,
       },
@@ -240,12 +240,12 @@ describe('kullanıcı varlığı', () => {
   it.each([
     [{}, { tur: 'tamam' }],
     [
-      { hedefKokSuperAdminMi: true, isteyenKokSuperAdminMi: true },
+      { hedefKorunanHesapMi: true, isteyenKokSuperAdminMi: true },
       { tur: 'tamam' },
     ],
     [
       {
-        hedefKokSuperAdminMi: true,
+        hedefKorunanHesapMi: true,
         sistemAktoruMu: true,
         pasifMi: true,
         unutulmusMu: true,

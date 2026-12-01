@@ -66,10 +66,7 @@ export class ParolaBaglantisiUretHandler {
     return this.uow.run(async (islem) => {
       await this.repo.parolaBaglantisiNiyeti(islem, IS_ADI, id);
       const karar = parolaBaglantisiUretmeKarari({
-        hedefKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
-          islem,
-          id,
-        ),
+        hedefKorunanHesapMi: await this.butunluk.korunanHesapMi(islem, id),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
           isteyen,

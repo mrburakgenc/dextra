@@ -195,6 +195,7 @@ export const ALAN_TIPLERI = {
     id: 'kimlik',
     kaynak: 'metin',
     eylem: 'metin',
+    hesapYonetimi: 'mantiksal',
   },
   Uyelik: {
     id: 'kimlik',
@@ -333,6 +334,7 @@ export const BOS_OLABILIRLIK = {
     id: false,
     kaynak: false,
     eylem: false,
+    hesapYonetimi: false,
   },
   Uyelik: {
     id: false,

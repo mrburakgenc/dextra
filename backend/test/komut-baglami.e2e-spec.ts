@@ -254,6 +254,7 @@ describe('komut bağlamı', () => {
     expect(await tohumKomutu(DinleyenKokModul, true)).toEqual([
       '202611240000-kimlik-kurulum',
       '202611260000-kimlik-yasak-izinleri',
+      '202612010000-kimlik-hesap-yonetimi-izinleri',
     ]);
 
     await notlarDokunulmamis();
@@ -266,6 +267,7 @@ describe('komut bağlamı', () => {
     expect(await tohumKomutu(DinleyenKokModul, false)).toEqual([
       '202611240000-kimlik-kurulum',
       '202611260000-kimlik-yasak-izinleri',
+      '202612010000-kimlik-hesap-yonetimi-izinleri',
     ]);
 
     await notlarDokunulmamis();

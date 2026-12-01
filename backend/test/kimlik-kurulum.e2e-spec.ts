@@ -6,6 +6,7 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+import { KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU } from '../src/features/kimlik/_shared/infrastructure/tohum/kimlik-hesap-yonetimi-izinleri.goc.js';
 import { KIMLIK_KURULUM_GOCU } from '../src/features/kimlik/_shared/infrastructure/tohum/kimlik-kurulum.goc.js';
 import { KIMLIK_YASAK_IZINLERI_GOCU } from '../src/features/kimlik/_shared/infrastructure/tohum/kimlik-yasak-izinleri.goc.js';
 import { KIMLIK_KAYNAKLARI } from '../src/features/kimlik/_shared/application/yetki-verisi.js';
@@ -221,6 +222,7 @@ describe('k) kuru koşu', () => {
     expect(await kosucu.kuruKos()).toEqual([
       KIMLIK_KURULUM_GOCU,
       KIMLIK_YASAK_IZINLERI_GOCU,
+      KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU,
     ]);
 
     const sayilar = await satirSayilari();
@@ -246,12 +248,14 @@ describe('kurulum', () => {
     expect(uygulanan).toEqual([
       KIMLIK_KURULUM_GOCU,
       KIMLIK_YASAK_IZINLERI_GOCU,
+      KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU,
     ]);
     expect(KIMLIK_KURULUM_GOCU).toBe(GOC_ADI);
     expect(KIMLIK_YASAK_IZINLERI_GOCU).toBe(YENI_GOC_ADI);
     expect(await satirlar('select ad from tohum_gocu order by ad')).toEqual([
       { ad: GOC_ADI },
       { ad: YENI_GOC_ADI },
+      { ad: KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU },
     ]);
     expect(sureMs).toBeLessThan(5000);
   });
@@ -537,6 +541,12 @@ describe('kurulum', () => {
         }
       }
     }
+    // Hesap yönetimi izinleri göçü (GV-200) işaretlediği her izin için bir güncelleme notu bırakır.
+    for (const { id } of await satirlar<{ id: string }>(
+      'select id from izin where hesap_yonetimi',
+    )) {
+      beklenen.push(`Izin ${id} guncelleme`);
+    }
     const notlar = (
       await satirlar<{ govde: Record<string, unknown> }>(
         'select govde from outbox_iz',
@@ -553,9 +563,12 @@ describe('kurulum', () => {
     ).toEqual(beklenen.toSorted());
     for (const not of notlar) {
       expect(not).toMatchObject({
-        is_adi: yeniGocunSatirlari.has(String(not['kayit_id']))
-          ? YENI_IS_ADI
-          : IS_ADI,
+        is_adi:
+          not['kaynak'] === 'Izin' && not['eylem'] === 'guncelleme'
+            ? `tohum:${KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU}`
+            : yeniGocunSatirlari.has(String(not['kayit_id']))
+              ? YENI_IS_ADI
+              : IS_ADI,
         kullanici_id: aktor,
       });
     }
@@ -620,7 +633,10 @@ describe('m) ilk kurulumu uygulanmış veritabanında yasak izinleri göçü', (
     ).toEqual([{ izin: 27, yetenek: 29 }]);
 
     const kosucu2 = moduleRef2.get(TohumKosucusu);
-    expect(await kosucu2.kos()).toEqual([KIMLIK_YASAK_IZINLERI_GOCU]);
+    expect(await kosucu2.kos()).toEqual([
+      KIMLIK_YASAK_IZINLERI_GOCU,
+      KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU,
+    ]);
     expect(await dokum(gozlemci2)).toEqual(await dokum(gozlemci));
 
     const once = await satirSayilari(gozlemci2);

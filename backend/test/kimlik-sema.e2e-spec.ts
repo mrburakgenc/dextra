@@ -126,6 +126,7 @@ const tablolar: { ad: string; kolonlar: string[] }[] = [
       'id | uuid | NO | - | -',
       'kaynak | text | NO | - | -',
       'eylem | text | NO | - | -',
+      'hesap_yonetimi | boolean | NO | false | -',
     ],
   },
   {
