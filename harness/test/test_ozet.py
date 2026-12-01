@@ -144,6 +144,21 @@ class KapiDosyalari(unittest.TestCase):
             self.assertIn(tur, satir[0])
         self.assertNotIn("backend/src/a.ts", cikti)
 
+    def test_git_in_tirnakladigi_adlar_ozetten_dusmez(self):
+        # '"', '\\' ve denetim karakteri taşıyan yolu git core.quotePath=false iken de tırnaklar; tırnaklı yol
+        # "kb/" ile başlamaz ve kapı desenlerine uymaz. Böyle adla eklenen kabul düğümü ve kapı dosyası
+        # yine görünmelidir (açık: uçta kendi kendine kabul edilen kural ve yeni workflow özetten gizleniyordu).
+        kok = kur({'kb/kural/KU-902-gizli".md': dugum("KU-902", "kabul"),
+                   '.github/workflows/gizli".yml': "on: push\n",
+                   "harness/a\\b.py": "print(1)\n",
+                   "harness/sekme\tli.py": "print(2)\n"})
+        kod, cikti, _ = ozet(kok)
+        self.assertEqual(kod, 0)
+        self.assertIn("KU-902", bolum(cikti, 1), cikti)
+        ucuncu = bolum(cikti, 3)
+        for yol in ('.github/workflows/gizli".yml', "harness/a\\b.py", "harness/sekme\tli.py"):
+            self.assertEqual(len([s for s in ucuncu.split("\n") if yol in s]), 1, (yol, cikti))
+
     def test_silinen_kapi_dosyasi_silindi_diye_gecer(self):
         kok = kur({"harness/h.py": None})
         satir = [s for s in bolum(ozet(kok)[1], 3).split("\n") if "harness/h.py" in s]
