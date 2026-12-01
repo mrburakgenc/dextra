@@ -7,6 +7,9 @@ import { RepoBelirteci } from '../../../../../shared/database/domain/repo-belirt
 export interface IParolaOkumaRepo {
   // Kullanıcı adı verilen kişinin kimliği; yoksa null.
   kullaniciAdiylaBul(kullaniciAdi: string): Promise<string | null>;
+  // Kurulum komutunun adayları (KR-019): canlı (Kök, SuperAdmin) üyeliği olan, sistem aktörü olmayan
+  // ve unutulmamış kişilerin kimliği ve kullanıcı adı.
+  kurulumAdaylari(): Promise<KurulumAdayi[]>;
   // Çekirdek yolların notlarında yazan olarak geçen, kimlik feature'ının sistem aktörünün kimliği
   // (TS-002 AK-2); hiç ya da birden çok satır varsa hata atılır.
   kimlikSistemAktoru(): Promise<string>;
@@ -17,6 +20,11 @@ export interface IParolaOkumaRepo {
   kisininSirri(
     kullaniciId: string,
   ): Promise<Omit<GirisSirri, 'kullaniciId'> | null>;
+}
+
+export interface KurulumAdayi {
+  readonly kullaniciId: string;
+  readonly kullaniciAdi: string | null;
 }
 
 export interface GirisSirri {

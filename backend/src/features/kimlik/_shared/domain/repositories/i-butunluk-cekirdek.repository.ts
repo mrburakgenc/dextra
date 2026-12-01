@@ -8,8 +8,8 @@ import { RepoBelirteci } from '../../../../../shared/database/domain/repo-belirt
 export interface ButunlukCekirdekRepo {
   kokSuperAdminUyesiMi(kullaniciId: string): Promise<boolean>;
   // Korunan hesap mı (KR-020): canlı (Kök, SuperAdmin) üyeliği var ya da canlı bir üyeliğinin (grup,
-  // rol) kümesinde hesap yönetimi işaretli bir izne bağlı canlı bir yetenek var. Etki ve öncelik
-  // hesaba katılmaz (AK-5).
+  // rol) kümesinde hesap yönetimi işaretli bir izne bağlı canlı, izin etkili bir yetenek var. Yasak
+  // yeteneği sayılmaz; izin yeteneğinin yasakla kapatılmış olması ve öncelik hesaba katılmaz (AK-5).
   korunanHesapMi(kullaniciId: string): Promise<boolean>;
   // Girebilen canlı (Kök, SuperAdmin) üyelerinin kümesi tam olarak bu kişi mi.
   sonGirebilenKokSuperAdminMi(kullaniciId: string): Promise<boolean>;

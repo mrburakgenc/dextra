@@ -157,7 +157,7 @@ beforeAll(async () => {
     'select id as kok from grup where ust_grup_id is null and silinme_zamani is null',
   );
   kok = rows[0]?.kok ?? '';
-});
+}, 60_000);
 
 afterAll(async () => {
   const adlar = ortam.veritabanlari;
@@ -301,6 +301,25 @@ describe('lab senaryosu', () => {
 
     expect(ret).toEqual({ status: 403, body: YETKI_YOK });
     expect(await baglantiSayisi(operator5.id)).toBe(0);
+  });
+
+  // e)'nin düşürdüğü geçici kısıta dayanır: yasak satırı yine SQL ile yazılır.
+  it('e) hesap yönetimi izninde yalnız yasak yeteneği olan (izin etkili yeteneği olmayan) kişi korunmaz (KR-020 AK-5)', async () => {
+    const yalnizYasakli = await ortam.kullaniciAc('yalniz-yasakli');
+    const yasakRolu = await yonetici('/kimlik/rol', { ad: 'Yalnız yasak' });
+    await uyelikVer(yalnizYasakli.id, yasakRolu);
+    await ortam.db.query(
+      `insert into yetenek (id, grup_id, rol_id, izin_id, butun_kayitlar, butun_kolonlar, giremez,
+                            oncelik, koken)
+       values (gen_random_uuid(), $1, $2, $3, true, true, true, 100, 'yonetici')`,
+      [grup, yasakRolu, await izinId('Kullanici:parola_baglantisi_uret')],
+    );
+    await ortam.db.query('update yetki_surumu set sayac = sayac + 1');
+
+    const cevap = await is(operator1, yalnizYasakli.id, 'parola-baglantisi');
+
+    expect(cevap.status).toBe(201);
+    expect(await baglantiSayisi(yalnizYasakli.id)).toBe(1);
   });
 
   it('f) izin role yetenek satırıyla verildikten sonra koruma ilk istekte işler', async () => {
