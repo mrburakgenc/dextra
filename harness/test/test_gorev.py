@@ -986,5 +986,28 @@ class HookIleBirlikte(Ortam):
         self.assertIn("inceleme.json", c["reason"])
 
 
+class TirnakliYollar(unittest.TestCase):
+    """git'in -z olmadan tırnakladığı adlar ('"', '\\', sekme) yardımcılardan ham yol olarak döner; yoksa kapsam
+    denetimi yolu tanımaz, yeni dosyanın içeriği inceleyicinin farkına ve imzaya girmezdi."""
+    ADLAR = ['src/a"b.ts', 'src/a\\b.ts', 'src/sek\tme.ts']
+
+    def test_izlenmeyen_kirli_degisen_ham_yol_doner_ve_icerik_farka_girer(self):
+        kok = git_depo(depo())
+        taban = git(kok, "rev-parse", "HEAD").strip()
+        for ad in self.ADLAR:
+            (kok / ad).write_text("gizli-icerik-%d\n" % len(ad), encoding="utf-8")
+        self.assertEqual(sorted(gorev._izlenmeyen(kok)), sorted(self.ADLAR))
+        self.assertEqual(sorted(gorev._kirli(kok)), sorted(self.ADLAR))
+        self.assertEqual(gorev._degisen(kok, taban), sorted(self.ADLAR))
+        fark = gorev._fark(kok, taban)
+        for ad in self.ADLAR:
+            self.assertIn("gizli-icerik-%d" % len(ad), fark)
+
+    def test_kirli_yeniden_adlandirmada_yeni_yolu_verir(self):
+        kok = git_depo(depo())
+        git(kok, "mv", "src/siparis/iptal.ts", 'src/siparis/ip"tal.ts')
+        self.assertEqual(gorev._kirli(kok), ['src/siparis/ip"tal.ts'])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -750,22 +750,27 @@ def inceleme_dogrula(kok: pathlib.Path, kimlik: str, dizin: pathlib.Path | None 
 
 def _kirli(kok: pathlib.Path) -> list:
     """Commit edilmemiş değişikliği olan yollar (yerel durum klasörü hariç)."""
+    # -z: yollar tırnaklanmadan gelir ('"', '\\' ve denetim karakteri taşıyan yol da); yeniden adlandırmada
+    # yeni yol kayıtta, eski yol ondan sonraki alandadır.
     yollar = []
-    for satir in h._git(kok, "status", "--porcelain", "--untracked-files=all").split("\n"):
-        yol = satir[3:].split(" -> ")[-1].strip().strip('"')
+    alanlar = iter(h._git(kok, "status", "--porcelain", "-z", "--untracked-files=all").split("\0"))
+    for satir in alanlar:
+        if satir[:1] in ("R", "C"):
+            next(alanlar, None)
+        yol = satir[3:]
         if yol and not yol.startswith(".harness/"):
             yollar.append(yol)
     return yollar
 
 
 def _izlenmeyen(agac: pathlib.Path) -> list:
-    return [f for f in h._git(agac, "ls-files", "--others", "--exclude-standard").split("\n")
+    return [f for f in h._git(agac, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
             if f and not f.startswith(".harness/")]
 
 
 def _degisen(agac: pathlib.Path, taban: str) -> list:
     """Görevin tabanından bu yana değişen dosyalar: commit'li, commit'siz ve yeni dosyalar."""
-    izlenen = [f for f in h._git(agac, "diff", "--name-only", taban).split("\n")
+    izlenen = [f for f in h._git(agac, "diff", "--name-only", "-z", taban).split("\0")
                if f and not f.startswith(".harness/")]
     return sorted(set(izlenen) | set(_izlenmeyen(agac)))
 
