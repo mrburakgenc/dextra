@@ -6,8 +6,9 @@ import type { ButunlukCekirdekRepo } from '../../domain/repositories/i-butunluk-
 // SuperAdmin rolünün saklanan kodu (TS-002 AK-3).
 const SUPERADMIN_ROL_KODU = 'superadmin';
 
-// Canlı (Kök, SuperAdmin) üyeliği: kök grup üstü olmayan canlı tek gruptur (değişmez 1).
-const KOK_SUPERADMIN_UYELIGI = {
+// Canlı (Kök, SuperAdmin) üyeliği: kök grup üstü olmayan canlı tek gruptur (değişmez 1). Kurulum
+// komutunun deposu da kişiyi bununla bulur (KR-019).
+export const KOK_SUPERADMIN_UYELIGI = {
   silinmeZamani: null,
   grup: { ustGrupId: null, silinmeZamani: null },
   rol: { kod: SUPERADMIN_ROL_KODU },
@@ -33,9 +34,10 @@ export function butunlukCekirdekRepo(
         select: { id: true },
       })) !== null,
     // Tek sorgu: kişinin canlı (Kök, SuperAdmin) üyeliklerinin sayısı ve canlı üyelikleri, her birinin
-    // grubunda hesap yönetimi işaretli izne bağlı canlı yeteneklerin rolleriyle. Yeteneğin rolü
-    // üyeliğin rolüyle aynıysa yetenek o üyelikten gelir (yetki verisi de yeteneği (grup, rol) çiftiyle
-    // bağlar). Yasak ve öncelik bakılmaz (KR-020 AK-5).
+    // grubunda hesap yönetimi işaretli izne bağlı canlı izin etkili yeteneklerin rolleriyle. Yeteneğin
+    // rolü üyeliğin rolüyle aynıysa yetenek o üyelikten gelir (yetki verisi de yeteneği (grup, rol)
+    // çiftiyle bağlar). Yasak yeteneği saymaz; izin yeteneğinin yasakla kapatılmış olmasına ve önceliğe
+    // bakılmaz (KR-020 AK-5).
     korunanHesapMi: async (kullaniciId) => {
       const kisi = await istemci.kullanici.findUnique({
         where: { id: kullaniciId },
@@ -50,6 +52,7 @@ export function butunlukCekirdekRepo(
                   yetenekler: {
                     where: {
                       silinmeZamani: null,
+                      giremez: false,
                       izin: { hesapYonetimi: true },
                     },
                     select: { rolId: true },

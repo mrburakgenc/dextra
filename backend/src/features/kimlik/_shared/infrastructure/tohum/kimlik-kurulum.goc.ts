@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
 import { type IzBilgisi, notunOrtakAlanlari } from '../../application/iz.js';
 import { TohumYardimcisi } from '../../application/tohum-yardimcisi.js';
+import { kullaniciAdi } from '../../../kullanici/domain/value-objects/kullanici-adi.js';
 import {
   KURULUM_REPO,
   type YeniYetenek,
@@ -15,6 +16,9 @@ import {
 import { KIMLIK_SISTEM_AKTORU_ADI } from '../repositories/sistem-aktoru-cekirdek.prisma-repository.js';
 
 export const KIMLIK_KURULUM_GOCU = '202611240000-kimlik-kurulum';
+
+// İlk SuperAdmin'in kullanıcı adını taşıyan kurulum ortamı değişkeni (KR-019).
+export const ILK_YONETICI_ADI_DEGISKENI = 'ILK_YONETICI_ADI';
 
 // İzin kataloğu: TS-002 "Uçlar ve izinler"deki yönetim listesi. Kaynak model adıdır.
 const IZIN_KATALOGU: Readonly<Record<string, readonly string[]>> = {
@@ -57,7 +61,9 @@ type OlusturmaDegisenleri = Extract<
 
 // İlk kurulum göçü (TS-002 AK-2, AK-3). Yazdığı her satır, kimliğin sistem aktörünü yazan olarak
 // gösteren bir değişiklik kaydı notu bırakır; genel sayaç satırı not bırakmaz (AK-20). Kullanıcıları
-// ve üyelikleri tohum yardımcısı yazar. Parola yazılmaz.
+// ve üyelikleri tohum yardımcısı yazar. Parola yazılmaz. İlk SuperAdmin'in kullanıcı adı kurulum
+// ortamından gelir (KR-019); değişken yoksa, boşsa ya da kullanıcı adı kuralına uymuyorsa göç hiçbir
+// şey yazmadan durur.
 @Injectable()
 export class KimlikKurulumGocu {
   constructor(
@@ -66,6 +72,15 @@ export class KimlikKurulumGocu {
   ) {}
 
   async uygula(ad: string, islem: Islem): Promise<void> {
+    // Ad giriş ucunun normalleştirmesinden (küçük harf) ve kuralından geçer (TS-002 AK-39).
+    const ilkYoneticiAdi = kullaniciAdi(
+      process.env[ILK_YONETICI_ADI_DEGISKENI] ?? '',
+    );
+    if (ilkYoneticiAdi.tur === 'ret') {
+      throw new Error(
+        `İlk SuperAdmin'in kullanıcı adı için ${ILK_YONETICI_ADI_DEGISKENI} ortam değişkeni verilmeli ve kullanıcı adı kuralına (küçük harf, rakam, nokta, tire, alt çizgi; 3-64 karakter) uymalıdır`,
+      );
+    }
     const repo = islem.repo(KURULUM_REPO);
     // Tohum yardımcısı genel sayacı kilitlediği için satır ondan önce yazılır.
     await repo.genelSayacEkle();
@@ -145,7 +160,7 @@ export class KimlikKurulumGocu {
       islem,
       {
         id: yeniKimlik(),
-        kullaniciAdi: 'superadmin',
+        kullaniciAdi: ilkYoneticiAdi.deger,
         telefon: null,
         gorunenAd: 'Sistem Yöneticisi',
         sistemAktoru: false,
