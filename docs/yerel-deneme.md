@@ -20,6 +20,14 @@
 - **Hatalı kullanım:** bilinmeyen bayrak, tek başına `--kurulum` ya da iki veritabanı adresinden yalnız biri hiçbir şeye dokunmadan 1 ile çıkar.
 - **Neye dokunmaz:** geçici kipte `dextra` ve `dextra_iz` veritabanlarına yazmaz (yalnız veritabanı açıp silmek için bağlanır); anahtar ve sırrı diske ya da ekrana yazmaz; izlenen dosyaları değiştirmez (derleme çıktıları yok sayılan `dist/` ve `generated/` klasörlerine gider). Veritabanını boşaltmak bu betiğin işi değildir.
 
+## Giriş ve çıkışı denemek
+
+**Bilinen cihaz çerezi (KR-018):** başarılı girişte ön yüz üç oturum çerezine (`dextra_erisim`, `dextra_yenileme`, `dextra_cihaz`) ek olarak `dextra_bilinen_cihaz` çerezini yazar. Bu çerez oturumdan bağımsızdır: çıkışta ve `/oturum-bitti` yolunda **silinmez**, tarayıcıda kalır. Hesabın deneme eşiği başkalarınca doldurulmuşken (dört adresten 5'er yanlış giriş) çerezsiz doğru giriş "Çok fazla deneme yapıldı" iletisine düşer, aynı giriş bu çerezle geçer. Kanıt her girişte yenisiyle döndürülür (eski değerin kopyası artık tanınmaz); parola değişince kişinin bütün kanıtları geçersiz olur.
+
+**`/oturum-bitti` başka siteden gelen istekte çıkış yaptırmaz (KR-021, KR-022):** istek `Sec-Fetch-Site: cross-site` (ya da `same-site`) taşıyorsa yol önce erişim çereziyle arka yüze sorar. Oturum sunucuda açıksa çerezlere dokunmaz ve `/` adresine yönlendirir; oturum sunucuda kapanmışsa üç oturum çerezini siler ve `/giris`'e yönlendirir (bu yüzden başka siteden gelen bağlantı döngüye girmez). `same-origin`, `none` ya da başlıksız istekte arka yüze sormadan siler ve `/giris`'e yönlendirir.
+
+**curl ile denemek:** giriş formu bir Server Action'dır; `GET /giris` sayfasındaki formun gizli `$ACTION_…` alanları alınıp kullanıcı adı ve parolayla birlikte `multipart/form-data` olarak, `Origin: http://localhost:3100` başlığıyla aynı adrese POST edilir; başarıda 303 ve `Location: /` döner, hata iletisi sayfanın `role="alert"` öğesindedir. Çerezler `-b`/`-c` ile bir çerez dosyasında tutulur. Ön yüz istemci adresini `X-Forwarded-For` başlığından okur; farklı adresler bu başlıkla taklit edilir. Oturum açıldığı adrese bağlıdır: aynı çerezlerle başka adresten (ya da başlıksız) gelen istek oturumu sunucuda kapatır, bu yüzden bir oturumun bütün istekleri aynı başlıkla gönderilir. Örnek: `curl -s -D - -o /dev/null -b <çerez-dosyası> -H 'X-Forwarded-For: <adres>' -H 'Sec-Fetch-Site: cross-site' http://localhost:3100/oturum-bitti`.
+
 ## Sunucu tarafı kapı
 
 Geliştiricinin makinesindeki kapılar (git kancaları) atlatılabilir; aynı denetimler GitHub'da da koşar. İki iş akışı vardır (`.github/workflows/`). Bunların PR'ı birleştirmeyi engellemesi (main dalının koruma kuralı) ve ajanın GitHub'da hangi kimlikle çalıştığı kullanıcının GitHub ayarıdır; bu depodan kurulmaz.
