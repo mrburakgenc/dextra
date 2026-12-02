@@ -1,13 +1,16 @@
 import { GirisFormu } from '../../../features/kimlik/oturum/giris-formu';
+import { GenelHata } from '../../../shared/ui/hata-iletisi';
 
 // Parola değişince gelinen adres ?parola=degisti taşır (TS-004 "Parola değiştirme ve oturumlar
 // ekranları"); not yalnız bu tam değerle çıkar, sorgudaki hiçbir metin ekrana yazılmaz.
+// Çıkış sunucudaki oturumu kapatamayınca gelinen adres ?cikis=kapatilamadi taşır (KR-021); ileti
+// ön yüzün tek hata kalıbıyla (KR-014) ve yalnız bu tam değerle gösterilir.
 export default async function GirisSayfasi({
   searchParams,
 }: Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>) {
-  const { parola } = await searchParams;
+  const { parola, cikis } = await searchParams;
   return (
     <main
       id="ana-icerik"
@@ -19,6 +22,13 @@ export default async function GirisSayfasi({
           Parolan değişti; yeniden gir
         </p>
       )}
+      <GenelHata
+        ileti={
+          cikis === 'kapatilamadi'
+            ? 'Sunucudaki oturumun kapatılamadı; başka bir cihazdan Oturumlar sayfasında kapatabilirsin'
+            : null
+        }
+      />
       <GirisFormu />
     </main>
   );

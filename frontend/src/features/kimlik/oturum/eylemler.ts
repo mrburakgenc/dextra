@@ -2,8 +2,13 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { backendIstegi, ULASILAMIYOR } from '../../../shared/backend/istek';
 import {
+  backendIstegi,
+  type BackendSonucu,
+  ULASILAMIYOR,
+} from '../../../shared/backend/istek';
+import {
+  bilinenCihazKanitiniOku,
   oturumCerezleriniSil,
   oturumCerezleriniYaz,
 } from '../../../shared/oturum/cerezler';
@@ -20,6 +25,7 @@ const GirisCevabi = z.object({
   erisimBelirteci: z.string(),
   yenilemeBelirteci: z.string(),
   cihazSirri: z.string(),
+  bilinenCihaz: z.string().optional(),
 });
 
 function genelHata(ileti: string): FormDurumu {
@@ -38,10 +44,13 @@ export async function girisYap(
     return { genelHata: null, alanHatalari: semaAlanHatalari(girdi.error) };
   }
 
+  // Bilinen cihaz kanıtı (KR-018) yalnız çerezi varken gövdeye eklenir.
+  const bilinenCihaz = await bilinenCihazKanitiniOku();
   const sonuc = await backendIstegi({
     yol: '/kimlik/oturum/giris',
     yontem: 'POST',
-    govde: girdi.data,
+    govde:
+      bilinenCihaz === undefined ? girdi.data : { ...girdi.data, bilinenCihaz },
     oturumlu: false,
   });
   if (!sonuc.basarili) {
@@ -64,16 +73,22 @@ export async function girisYap(
   redirect('/');
 }
 
-// Backend'in cevabı ne olursa olsun çerezler silinir ve giriş ekranına dönülür.
+// Backend'in cevabı ne olursa olsun çerezler silinir ve giriş ekranına dönülür (KR-021 AK-4).
+// Oturum sunucuda kapatılamadıysa (kimlik_gerekli dışındaki hata: oturum zaten kapalı değildir)
+// giriş ekranı bunu kişiye söyler (KU-027).
 export async function cikisYap(): Promise<void> {
+  let sonuc: BackendSonucu;
   try {
-    await backendIstegi({
+    sonuc = await backendIstegi({
       yol: '/kimlik/oturum/cikis',
       yontem: 'POST',
       oturumlu: true,
     });
   } finally {
     await oturumCerezleriniSil();
+  }
+  if (!sonuc.basarili && sonuc.hata.kod !== 'kimlik_gerekli') {
+    redirect('/giris?cikis=kapatilamadi');
   }
   redirect('/giris');
 }
