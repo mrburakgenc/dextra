@@ -6,6 +6,7 @@ import {
   type HataKodu,
   KodluHata,
 } from '../../../../../../shared/http/domain/kodlu-hata.js';
+import { BilinenCihaz } from '../../../../_shared/application/bilinen-cihaz.js';
 import { ButunlukSorusu } from '../../../../_shared/application/butunluk-sorusu.js';
 import { GenelSayac } from '../../../../_shared/application/genel-sayac.js';
 import type { IzBilgisi } from '../../../../_shared/application/iz.js';
@@ -50,7 +51,7 @@ const RET_CEVABI: Record<
 // yazılınca kişi pasif ve girebilen değil göründüğü için yazmadan önce sorulurlar. Karar varlıktandır.
 // Kişinin bütün canlı üyelikleri "kök üyelik" parçasıyla, kapatılmamış bütün oturumları "kişi kilidi"
 // parçasıyla pasife_alma nedeniyle kapatılır; pasif zamanı aynı niyetle kapıdan yazılır; kişinin
-// sayısı artar. Olay yazılmaz (AK-39). Ret hata olarak atılır ve run bütün işi geri alır.
+// sayısı artar; bilinen cihaz kanıtları silinir (KR-018). Olay yazılmaz (AK-39). Ret hata olarak atılır ve run bütün işi geri alır.
 @Injectable()
 export class KullaniciPasifeAlHandler {
   constructor(
@@ -61,6 +62,7 @@ export class KullaniciPasifeAlHandler {
     private readonly kokUyelik: KokUyelik,
     private readonly kisiKilidi: KisiKilidi,
     private readonly kisininSayisi: KisininSayisi,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   calistir({ id }: KullaniciPasifeAlKomutu): Promise<void> {
@@ -88,6 +90,7 @@ export class KullaniciPasifeAlHandler {
       await this.kisiKilidi.kilitle(islem, id, { neden: 'pasife_alma', iz });
       await this.repo.pasifeAlNiyeti(islem, IS_ADI, id, new Date());
       await this.kisininSayisi.artir(islem, id, iz);
+      await this.bilinenCihazlar.sil(islem, id, iz);
     });
   }
 }

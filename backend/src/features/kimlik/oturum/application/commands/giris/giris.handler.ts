@@ -6,6 +6,7 @@ import { UnitOfWork } from '../../../../../../shared/database/infrastructure/uni
 import { BelirtecServisi } from '../../../../../../shared/guvenlik/application/belirtec.js';
 import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import { OutboxYazici } from '../../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
+import { BilinenCihaz } from '../../../../_shared/application/bilinen-cihaz.js';
 import { type IzBilgisi, notunOrtakAlanlari } from '../../../../_shared/application/iz.js';
 import { KisiKilidi } from '../../../../_shared/application/kisi-kilidi.js';
 import {
@@ -38,6 +39,7 @@ export function girisBasarisiz(): KodluHata {
 //    kesinleştirir. Ret işlemi geri alır; o ana kadar yazma yoktur.
 // 3. Açık oturumlar sayılır; sınır dolmuşsa en eskisi oturum_siniri nedeniyle kapatılır.
 // 4. Oturum ve sır satırı yazılır (nesil 1; son döndürme zamanı başlangıç zamanıdır).
+// 5. Bilinen cihaz kanıtı verilir: sunulan kanıt döndürülür, yoksa yenisi yazılır (KR-018).
 // Notların yazanı giriş yapan kişidir; sır satırının notu değer taşımaz (TS-002 "Çekirdek yolların izi").
 @Injectable()
 export class GirisHandler {
@@ -46,6 +48,7 @@ export class GirisHandler {
     private readonly kisiKilidi: KisiKilidi,
     private readonly belirtecler: BelirtecServisi,
     private readonly yazici: OutboxYazici,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   async calistir<TGirdi>({
@@ -53,6 +56,7 @@ export class GirisHandler {
     girdi,
     ipAdresi,
     tarayiciBilgisi,
+    bilinenCihazId,
   }: GirisKomutu<TGirdi>): Promise<GirisSonucu> {
     const dogrulama = await yontem.dogrula(girdi);
     if (dogrulama.sonuc !== 'tamam') {
@@ -71,7 +75,7 @@ export class GirisHandler {
     ]);
     const iz: IzBilgisi = { yazanId: kullaniciId, isAdi: IS_ADI };
 
-    await this.uow.run(async (islem) => {
+    const bilinenCihaz = await this.uow.run(async (islem) => {
       await this.kisiKilidi.kilitle(islem, kullaniciId);
       const repo = islem.repo(OTURUM_REPO);
       const karar = oturumAcmaKarari(await repo.kisininDurumu(kullaniciId));
@@ -127,8 +131,15 @@ export class GirisHandler {
         eylem: 'olusturma',
         degisen: { oturum_id: { yeni: oturumId } },
       });
+      return this.bilinenCihazlar.ver(islem, kullaniciId, bilinenCihazId, iz);
     });
 
-    return { erisimBelirteci, yenilemeBelirteci, cihazSirri, oturumId };
+    return {
+      erisimBelirteci,
+      yenilemeBelirteci,
+      cihazSirri,
+      oturumId,
+      bilinenCihaz,
+    };
   }
 }

@@ -70,7 +70,8 @@ model TohumGocu {
 }
 
 // Deneme sınırının sayacı (TS-010 "Yapı" A 2–5): sır sınayan uçta ayrılan hakları sabit pencereyle
-// sayar. Anahtar türü 'cift' (hesap, adres) ya da 'hesap'tır (yalnız hesap; adres boş). Hesap,
+// sayar. Anahtar türü 'cift' (hesap, adres), 'hesap' (yalnız hesap; adres boş) ya da 'kanit'tır
+// (hesap, bilinen cihaz kanıtının kimliği; kimlik adres kolonunda durur; KR-018). Hesap,
 // denenen kullanıcı adıdır; var olmayan hesap da sayılır. Penceresi geçmiş satırlar dönemsel silinir.
 // Anahtar türü ile adresin uyumu göç dosyasının sonunda elle yazılıdır.
 model DenemeSayaci {
@@ -102,6 +103,7 @@ model Kullanici {
 
   sirri                         KullaniciSirri?
   oturumlar                     Oturum[]
+  bilinenCihazlar               BilinenCihaz[]
   parolaBaglantilari            ParolaBaglantisi[] @relation("ParolaBaglantisiKullanici")
   olusturduguParolaBaglantilari ParolaBaglantisi[] @relation("ParolaBaglantisiOlusturan")
   uyelikler                     Uyelik[]
@@ -149,6 +151,23 @@ model OturumSirri {
   oturum Oturum @relation(fields: [oturumId], references: [id], onDelete: Restrict, map: "oturum_sirri_oturum_id_ya")
 
   @@map("oturum_sirri")
+}
+
+// Bilinen cihaz kanıtı (KR-018 Seçenek B, AK-4): başarılı girişte tarayıcıya verilen, oturumdan
+// bağımsız sır. Tabloda yalnız SHA-256 özeti durur. Verilme zamanı satırın ilk verildiği andır ve
+// kanıt o andan 90 gün geçerlidir; son kullanım zamanı sırrın son döndürüldüğü (kanıtla başarılı
+// girildiği) andır.
+model BilinenCihaz {
+  id                String   @id(map: "bilinen_cihaz_ba") @db.Uuid
+  kullaniciId       String   @map("kullanici_id") @db.Uuid
+  sirOzeti          String   @unique(map: "bilinen_cihaz_sir_ozeti_tekil") @map("sir_ozeti")
+  verilmeZamani     DateTime @map("verilme_zamani") @db.Timestamptz
+  sonKullanimZamani DateTime @map("son_kullanim_zamani") @db.Timestamptz
+
+  kullanici Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Restrict, map: "bilinen_cihaz_kullanici_id_ya")
+
+  @@index([kullaniciId], map: "bilinen_cihaz_kullanici_id_dizin")
+  @@map("bilinen_cihaz")
 }
 
 model ParolaBaglantisi {

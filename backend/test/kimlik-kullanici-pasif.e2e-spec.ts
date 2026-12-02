@@ -365,12 +365,22 @@ describe('a) ve b) pasife alınan kişi, sonra yeniden açılan kişi', () => {
       ['Oturum', ['kapatilma_nedeni', 'kapatilma_zamani']],
       ['Kullanici', ['pasif_zamani']],
       ['Kullanici', ['yetki_surumu']],
+      ['BilinenCihaz', ['kullanici_id']],
+      ['BilinenCihaz', ['kullanici_id']],
     ]);
-    for (const not of hepsi) {
+    for (const not of hepsi.slice(0, 7)) {
       expect(not).toMatchObject({
         is_adi: PASIFE_AL,
         kullanici_id: ortam.superadmin.id,
         eylem: 'guncelleme',
+      });
+    }
+    // Bilinen cihaz kanıtlarının silme notları (KR-018): iki girişin iki kanıtı.
+    for (const not of hepsi.slice(7)) {
+      expect(not).toMatchObject({
+        is_adi: PASIFE_AL,
+        kullanici_id: ortam.superadmin.id,
+        eylem: 'silme',
       });
     }
     expect(hepsi[5]).toMatchObject({

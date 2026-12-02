@@ -10,6 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import type { z } from 'zod';
 import {
   DenemeSinirli,
   HerkeseAcik,
@@ -17,16 +18,16 @@ import {
   YalnizKendisi,
 } from '../../../../shared/guvenlik/application/isaretler.js';
 import { DenemeSiniri } from '../../../../shared/guvenlik/application/deneme-siniri.js';
+import type { DenemeAnahtari } from '../../../../shared/guvenlik/domain/deneme-siniri.js';
 import { IstemciAdresiDogrulayici } from '../../../../shared/guvenlik/application/istemci-adresi-imzasi.js';
 import { istekBaglami } from '../../../../shared/observability/istek-baglami/istek-baglami.js';
 import { ekranKurallari } from '../../../../shared/yetki/application/ekran-kurallari.js';
 import type { YetenekKurali } from '../../../../shared/yetki/application/yetenek-derleyici.js';
-import {
-  type ParolaGirisGovdesi,
-  parolaGirisSemasi,
-} from '../../parola/application/commands/parola-giris/parola-giris.command.js';
+import { BilinenCihaz } from '../../_shared/application/bilinen-cihaz.js';
+import { parolaGirisSemasi } from '../../parola/application/commands/parola-giris/parola-giris.command.js';
 import { ParolaGirisYontemi } from '../../parola/application/commands/parola-giris/parola-giris.handler.js';
 import { CikisHandler } from '../application/commands/cikis/cikis.handler.js';
+import { bilinenCihazAlani } from '../application/commands/giris/giris.command.js';
 import {
   GirisHandler,
   girisBasarisiz,
@@ -56,6 +57,10 @@ import { OturumOkuHandler } from '../application/queries/oturum-oku/oturum-oku.h
 import { oturumOkuIdSemasi } from '../application/queries/oturum-oku/oturum-oku.query.js';
 import type { OturumOkuSonucu } from '../application/queries/oturum-oku/oturum-oku.result.js';
 
+// Parola ile girişin gövdesi: yöntemin girdisi ve isteğe bağlı bilinen cihaz kanıtı (KR-018).
+const parolaGirisGovdesiSemasi = parolaGirisSemasi.extend(bilinenCihazAlani);
+type ParolaGirisGovdesi = z.infer<typeof parolaGirisGovdesiSemasi>;
+
 // Oturum uçları (TS-002 "Uçlar ve izinler"; AK-7). Giriş ve yenileme oturumsuzdur (herkese açık) ve
 // deneme sınırı altındadır (TS-010). Belirteçler cevap gövdesinde verilir.
 @Controller('kimlik/oturum')
@@ -70,35 +75,45 @@ export class OturumController {
     private readonly listeleHandler: OturumListeleHandler,
     private readonly okuHandler: OturumOkuHandler,
     private readonly kapatHandler: OturumKapatHandler,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   // Parola ile giriş. Guard herkese açık uçta adrese bakmadığı için imza burada doğrulanır; imzası
   // doğrulanmayan istek, öbür başarısızlıklarla aynı cevabı alır ve yöntem çağrılmaz. Sonra deneme
   // sınırından hak ayrılır (TS-010 "Yapı" A): sınır doluysa ya da sayaca ulaşılamıyorsa parola
   // sınanmaz. Hesap, yöntemin aradığı gibi küçük harfe çevrilmiş kullanıcı adıdır; böylece yazımı
-  // değiştirmek yeni bir hesap sayacı açmaz.
+  // değiştirmek yeni bir hesap sayacı açmaz. Bilinen cihaz kanıtı bu hesabın kişisine ait ve süresi
+  // dolmamışsa deneme hesap ve çift sayaçlarına değil yalnız kanıtın kendi sayacına yazılır; geçersiz
+  // kanıt verilmemiş sayılır (KR-018; KU-023).
   @Post('giris')
   @HerkeseAcik()
   @DenemeSinirli()
   @HttpCode(HttpStatus.OK)
   async giris(
-    @Body({ schema: parolaGirisSemasi }) govde: ParolaGirisGovdesi,
+    @Body({ schema: parolaGirisGovdesiSemasi })
+    { bilinenCihaz, ...girdi }: ParolaGirisGovdesi,
     @Headers() basliklar: IncomingHttpHeaders,
   ): Promise<GirisSonucu> {
     const adres = this.adresler.dogrula(basliklar);
     if (!adres.gecerli) {
       throw girisBasarisiz();
     }
-    const anahtar = {
-      hesap: govde.kullaniciAdi.toLowerCase(),
-      adres: adres.istemci.adres,
-    };
+    const hesap = girdi.kullaniciAdi.toLowerCase();
+    const bilinenCihazId =
+      bilinenCihaz === undefined
+        ? null
+        : await this.bilinenCihazlar.tani(bilinenCihaz, hesap);
+    const anahtar: DenemeAnahtari =
+      bilinenCihazId === null
+        ? { hesap, adres: adres.istemci.adres }
+        : { hesap, kanit: bilinenCihazId };
     await this.denemeSiniri.hakAyir(anahtar);
     const sonuc = await this.girisHandler.calistir({
       yontem: this.parolaYontemi,
-      girdi: govde,
+      girdi,
       ipAdresi: adres.istemci.adres,
       tarayiciBilgisi: adres.istemci.tarayici,
+      bilinenCihazId,
     });
     await this.denemeSiniri.basarili(anahtar);
     return sonuc;

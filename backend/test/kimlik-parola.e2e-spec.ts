@@ -46,7 +46,7 @@ const GECERSIZ_BAGLANTI = {
 
 const BASLANGIC = `
   truncate outbox_iz, outbox_olay, oturum_sirri, oturum, uyelik, yetenek, parola_baglantisi,
-           kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
+           bilinen_cihaz, kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
   insert into kullanici (id, kullanici_adi, gorunen_ad, sistem_aktoru)
   values ('${AYSE}', 'ayse', 'Ayşe', false),
          ('${SUPERADMIN}', 'superadmin', 'Sistem Yöneticisi', false),

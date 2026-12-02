@@ -169,6 +169,13 @@ export const ALAN_TIPLERI = {
     oncekiYenilemeOzeti: 'metin',
     cihazSirriOzeti: 'metin',
   },
+  BilinenCihaz: {
+    id: 'kimlik',
+    kullaniciId: 'kimlik',
+    sirOzeti: 'metin',
+    verilmeZamani: 'zaman',
+    sonKullanimZamani: 'zaman',
+  },
   ParolaBaglantisi: {
     id: 'kimlik',
     kullaniciId: 'kimlik',
@@ -307,6 +314,13 @@ export const BOS_OLABILIRLIK = {
     gecerliYenilemeOzeti: false,
     oncekiYenilemeOzeti: true,
     cihazSirriOzeti: false,
+  },
+  BilinenCihaz: {
+    id: false,
+    kullaniciId: false,
+    sirOzeti: false,
+    verilmeZamani: false,
+    sonKullanimZamani: false,
   },
   ParolaBaglantisi: {
     id: false,

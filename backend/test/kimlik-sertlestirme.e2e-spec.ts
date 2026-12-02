@@ -357,7 +357,7 @@ describe('a) notlarda istek kimliği (AK-27)', () => {
     const kimlik = istekKimligi(cevap);
     const giris = await notlar('kimlik:giris');
     expect(new Set(giris.map((n) => n.kaynak))).toEqual(
-      new Set(['Oturum', 'OturumSirri']),
+      new Set(['Oturum', 'OturumSirri', 'BilinenCihaz']),
     );
     expect(new Set(giris.map((n) => n.istek_id))).toEqual(new Set([kimlik]));
   });
