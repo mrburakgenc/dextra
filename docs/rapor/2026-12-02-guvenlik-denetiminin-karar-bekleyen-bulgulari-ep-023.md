@@ -119,19 +119,21 @@ Yok; bu dalda `harness/` değişmedi. Görülen araç eksikleri (öneri, yapılm
 
 ## 9. Kullanıcıdan beklenenler ve açık işler
 
+Son düzenlemeler (kullanıcı, 2026-12-02: "son düzenlemeleri yap bitir dallanıp budaklanma"): KR-018 AU-1'e kayan ömür ve tek çerez bedeli ek olarak yazıldı; `schema.prisma` yorumu, `docs/yerel-deneme.md` ve taslak TS-002'nin unutma listesi güncellendi. Aşağıda yapılanlar "yapıldı" diye işaretli.
+
 Karar bekleyenler:
 
-1. Tarayıcı başına tek bilinen cihaz çerezi var; aynı tarayıcıdan ikinci bir hesapla giriş, ilk hesabın kanıtını siler, yani KR-018'in koruması yalnız o tarayıcıdan en son giren hesapta kalır. Bu bedel KR-018'e mi yazılsın, yoksa hesap başına kanıt taşıyan bir biçim mi seçilsin?
-2. KR-018'in kapanan ucu (AU-1) hâlâ "90 gün, en eski silinir" diyor; kullanıcının 2026-12-02 kararı (son kullanımdan 90 gün, en uzun süredir kullanılmayan silinir) karara yazılmadı. Kabul edilmiş karar olduğu için sürüm artırılarak güncellenmesi kullanıcının onayını ister.
+1. Yapıldı — tek bilinen cihaz çerezi sınırı, hesap başına kanıt yazılmadan KR-018'e bedel olarak eklendi (AU-1 eki).
+2. Yapıldı — kayan ömür ve "son kullanımı en eski olan silinir" kuralı KR-018 AU-1'e eklendi; sürüm artırılmadı (KR-018 ana dalda yok, Z12 etkilenmiyor; eklenen satırlar kapanan ucun kaydıdır).
 3. Yerel test koşma kuralının Dextra'da da geçerli olduğu kararı yalnız bu raporda ve görev notlarında duruyor; bilgi tabanına kural taslağı ya da hafızaya yazılması kullanıcının seçimidir (hafızadaki "BADI kuralları Dextra'da uygulanmaz" notu bununla karışabilir).
 4. Dalın gönderilmesi ve PR açılması kullanıcının onayını bekliyor.
 
 Yapılmayan işler (incelemenin önerilerinden ve görevlerin "denenmedi" alanlarından):
 
-5. `backend/prisma/schema.prisma:157` — `bilinen_cihaz` modelinin yorumu ömrü hâlâ verilme zamanından sayıyor; kod son kullanımdan sayıyor. Yorum yanlış, düzeltilmeli.
+5. Yapıldı — `backend/prisma/schema.prisma` `bilinen_cihaz` yorumu son kullanımdan sayılan ömrü anlatıyor (`prisma validate` geçerli).
 6. `oturum.controller.ts:105` — veritabanına ulaşılamazken kanıtsız giriş 503, kanıtlı giriş 500 alıyor; güvenlik etkisi yok, tutarsız.
-7. Taslak TS-002'nin "unutmada silinecek tablolar" listesine `bilinen_cihaz` eklenmedi (kodda var).
-8. `scripts/yerel-deneme.mjs` ilk yöneticinin adını ortamdan okumuyor; `docs/yerel-deneme.md` KR-022'nin iki dalını (erişim çerezi yok, arka yüz ulaşılamadı) anlatmıyor.
+7. Yapıldı — taslak TS-002'nin unutma listesine `bilinen_cihaz` eklendi.
+8. `scripts/yerel-deneme.mjs` ilk yöneticinin adını ortamdan okumuyor (yapılmadı). `docs/yerel-deneme.md` KR-022'nin iki dalını artık anlatıyor (yapıldı).
 9. Testlerde küçük iyileştirmeler: `kimlik-ilk-yonetici.e2e-spec.ts:295` ve `:133`, `oturum-bitti/route.test.ts:51`.
 10. Ölçülmeyenler: KR-022'nin "başka sitede başlayan zincirde her adım cross-site" varsayımı gerçek tarayıcıda ölçülmedi (curl'de başlık elle verildi); korunan hesap okumasının SQL deyim sayısı; kanıt yolunda süre eşitliği; derleme ve birim test paketleri birleşmiş dalda koşulmadı (sunucu tarafı kapı PR'da koşacak).
 11. Taslak KR-008 Seçim 47 ve taslak KR-014 AK-2, KR-020, KR-021 ve KR-022 ile kısmen ezildi; taslaklara "ezildi, bkz." notu düşülmedi.

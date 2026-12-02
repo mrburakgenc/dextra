@@ -154,9 +154,10 @@ model OturumSirri {
 }
 
 // Bilinen cihaz kanıtı (KR-018 Seçenek B, AK-4): başarılı girişte tarayıcıya verilen, oturumdan
-// bağımsız sır. Tabloda yalnız SHA-256 özeti durur. Verilme zamanı satırın ilk verildiği andır ve
-// kanıt o andan 90 gün geçerlidir; son kullanım zamanı sırrın son döndürüldüğü (kanıtla başarılı
-// girildiği) andır.
+// bağımsız sır. Tabloda yalnız SHA-256 özeti durur. Son kullanım zamanı sırrın son döndürüldüğü
+// (kanıtla başarılı girildiği) andır; kanıt o andan 90 gün geçerlidir ve kişi başına 10 sınırı
+// aşılınca son kullanımı en eski olan silinir (kullanıcı, 2026-12-02). Verilme zamanı yalnız ilk
+// verilişi gösterir, hiçbir karara girmez.
 model BilinenCihaz {
   id                String   @id(map: "bilinen_cihaz_ba") @db.Uuid
   kullaniciId       String   @map("kullanici_id") @db.Uuid

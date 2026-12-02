@@ -68,3 +68,5 @@ Bilinen cihazı da olmayan sahip saldırı sürerken giremez; o durumda yol bug�
 
 ## Kapanan uçlar
 - AU-1 (2026-12-01): Bilinen cihaz kanıtının ömrü ne olsun (örneğin 90 gün) ve kişi başına en çok kaç bilinen cihaz tutulsun? — karar: 90 gün; kişi başına en çok 10 bilinen cihaz, fazlası olunca en eski silinir (kullanıcı, 2026-12-01)
+  - Ek (kullanıcı, 2026-12-02; GV-202 incelemesi): 90 gün son başarılı kullanımdan sayılır, her başarılı girişteki döndürme ömrü yeniden başlatır; "en eski", son kullanımı en eski olan kanıttır. Başarısız deneme ömrü uzatmaz.
+  - Ek (GV-203 incelemesi; kullanıcının 2026-12-02 "son düzenlemeleri yap bitir dallanıp budaklanma" talimatıyla hesap başına kanıt yerine bedel olarak yazıldı): tarayıcı başına tek bilinen cihaz çerezi tutulur; aynı tarayıcıdan başka bir hesapla başarılı giriş önceki hesabın kanıtını çerezden siler, koruma o tarayıcıdan en son giren hesapta kalır.
