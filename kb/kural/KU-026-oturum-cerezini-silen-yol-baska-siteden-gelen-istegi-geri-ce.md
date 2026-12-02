@@ -1,8 +1,9 @@
 ---
 kimlik: KU-026
 tur: kural
-durum: kabul
+durum: ezildi
 surum: 1
+yerine: KU-027
 baslik: Oturum çerezini silen yol başka siteden gelen isteği geri çevirir ve sunucu hatasını gizlemez
 dayanak: [KR-021@1]
 kapsam: [frontend/src/app/oturum-bitti/**, frontend/src/features/kimlik/oturum/**, frontend/src/shared/oturum/**]
