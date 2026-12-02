@@ -14,11 +14,18 @@ export const OTURUM_CEREZLERI = {
 export const ERISIM_CEREZI_SURESI_SN = 14 * 60;
 export const UZUN_CEREZ_SURESI_SN = 7 * 24 * 60 * 60;
 
+// Bilinen cihaz kanıtı (KR-018): oturumdan bağımsızdır; OTURUM_CEREZLERI'nde durmadığı için
+// çıkışta ve oturum bitti yolunda silinmez. Kanıt son kullanımdan 90 gün geçerlidir; her girişte
+// yenisi aynı ömürle yazılır.
+const BILINEN_CIHAZ_CEREZI = 'dextra_bilinen_cihaz';
+const BILINEN_CIHAZ_SURESI_SN = 90 * 24 * 60 * 60;
+
 // Giriş cevabının çerezlere yazılan kısmı.
 export interface GirisBelirtecleri {
   readonly erisimBelirteci: string;
   readonly yenilemeBelirteci: string;
   readonly cihazSirri: string;
+  readonly bilinenCihaz?: string | undefined;
 }
 
 // Ara katman yenilenen çerezleri aynı özniteliklerle yazar.
@@ -52,6 +59,18 @@ export async function oturumCerezleriniYaz(
     giris.cihazSirri,
     secenekler(UZUN_CEREZ_SURESI_SN),
   );
+  if (giris.bilinenCihaz !== undefined) {
+    depo.set(
+      BILINEN_CIHAZ_CEREZI,
+      giris.bilinenCihaz,
+      secenekler(BILINEN_CIHAZ_SURESI_SN),
+    );
+  }
+}
+
+export async function bilinenCihazKanitiniOku(): Promise<string | undefined> {
+  const depo = await cookies();
+  return depo.get(BILINEN_CIHAZ_CEREZI)?.value;
 }
 
 export async function erisimBelirteciniOku(): Promise<string | undefined> {

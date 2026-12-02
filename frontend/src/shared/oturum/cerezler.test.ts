@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  bilinenCihazKanitiniOku,
   erisimBelirteciniOku,
   OTURUM_CEREZLERI,
   oturumCerezleriniSil,
@@ -93,6 +94,48 @@ describe('oturum çerezleri', () => {
       adlar.includes(ad) ? { name: ad, value: 'deger' } : undefined,
     );
     await expect(yenilemeCerezleriVar()).resolves.toBe(beklenen);
+  });
+
+  it('giriş cevabında bilinen cihaz kanıtı varsa onu 90 gün yaşayan ayrı çereze öbürleriyle aynı özniteliklerle yazar (KR-018)', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    await oturumCerezleriniYaz({ ...GIRIS, bilinenCihaz: 'kanit-degeri' });
+
+    expect(depo.set).toHaveBeenCalledWith('dextra_bilinen_cihaz', 'kanit-degeri', {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      secure: true,
+      maxAge: 90 * 24 * 60 * 60,
+    });
+  });
+
+  it('giriş cevabında bilinen cihaz kanıtı yoksa o çereze dokunmaz', async () => {
+    await oturumCerezleriniYaz(GIRIS);
+
+    expect(depo.set).not.toHaveBeenCalledWith(
+      'dextra_bilinen_cihaz',
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('bilinen cihaz kanıtını kendi çerezinden okur; çerez yoksa kanıt yoktur', async () => {
+    depo.get.mockImplementation((ad: string) =>
+      ad === 'dextra_bilinen_cihaz' ? { name: ad, value: 'kanit-degeri' } : undefined,
+    );
+    await expect(bilinenCihazKanitiniOku()).resolves.toBe('kanit-degeri');
+
+    depo.get.mockReturnValue(undefined);
+    await expect(bilinenCihazKanitiniOku()).resolves.toBeUndefined();
+  });
+
+  it('silme bilinen cihaz çerezine dokunmaz (KR-018)', async () => {
+    await oturumCerezleriniSil();
+
+    expect(depo.delete).not.toHaveBeenCalledWith('dextra_bilinen_cihaz');
+    expect(depo.delete).toHaveBeenCalledWith('dextra_erisim');
+    expect(depo.delete).toHaveBeenCalledWith('dextra_yenileme');
+    expect(depo.delete).toHaveBeenCalledWith('dextra_cihaz');
   });
 
   it('silme üç çerezi de siler', async () => {

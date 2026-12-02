@@ -39,3 +39,32 @@ describe('GirisSayfasi parola notu', () => {
     expect(document.body.textContent).not.toContain('sahte ileti');
   });
 });
+
+const CIKIS_ILETISI =
+  'Sunucudaki oturumun kapatılamadı; başka bir cihazdan Oturumlar sayfasında kapatabilirsin';
+
+describe('GirisSayfasi çıkış iletisi (KR-021)', () => {
+  it('?cikis=kapatilamadi ile ileti hata olarak duyurulur ve form yanında durur', async () => {
+    await sayfa({ cikis: 'kapatilamadi' });
+
+    expect(screen.getByRole('alert').textContent).toBe(CIKIS_ILETISI);
+    expect(screen.getByLabelText('Kullanıcı adı')).toBeDefined();
+  });
+
+  it.each([
+    ['sorgu yok', {}],
+    ['başka değer', { cikis: 'baska' }],
+    ['birden çok değer', { cikis: ['kapatilamadi', 'kapatilamadi'] }],
+  ])('%s iken ileti görünmez', async (_ad, arama) => {
+    await sayfa(arama);
+
+    expect(screen.queryByText(CIKIS_ILETISI)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('çıkış sorgusundaki metin ekrana yazılmaz', async () => {
+    await sayfa({ cikis: '<b>sahte ileti</b>' });
+
+    expect(document.body.textContent).not.toContain('sahte ileti');
+  });
+});

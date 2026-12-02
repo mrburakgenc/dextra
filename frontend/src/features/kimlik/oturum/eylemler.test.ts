@@ -54,6 +54,60 @@ describe('girisYap', () => {
     });
   });
 
+  it('bilinen cihaz çerezi varken kanıtı giriş isteğinin gövdesinde gönderir (KR-018)', async () => {
+    depo.get.mockImplementationOnce((ad: string) =>
+      ad === 'dextra_bilinen_cihaz' ? { name: ad, value: 'eski-kanit' } : undefined,
+    );
+    vi.mocked(backendIstegi).mockResolvedValue(hata('kimlik_gerekli', 401));
+
+    await girisYap(BOS_FORM_DURUMU, form(GECERLI));
+
+    expect(backendIstegi).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        govde: { kullaniciAdi: 'ali', parola: 'gizli-parola', bilinenCihaz: 'eski-kanit' },
+      }),
+    );
+  });
+
+  it('bilinen cihaz çerezi yokken gövdede kanıt alanı gitmez', async () => {
+    depo.get.mockReturnValue(undefined);
+    vi.mocked(backendIstegi).mockResolvedValue(hata('kimlik_gerekli', 401));
+
+    await girisYap(BOS_FORM_DURUMU, form(GECERLI));
+
+    expect(vi.mocked(backendIstegi).mock.calls[0]?.[0].govde).not.toHaveProperty(
+      'bilinenCihaz',
+    );
+  });
+
+  it('cevaptaki yeni kanıtı bilinen cihaz çerezine 90 gün ömür, httpOnly ve SameSite=Lax ile yazar', async () => {
+    vi.mocked(backendIstegi).mockResolvedValue({
+      basarili: true,
+      durum: 200,
+      govde: {
+        erisimBelirteci: 'erisim',
+        yenilemeBelirteci: 'yenileme',
+        cihazSirri: 'cihaz',
+        oturumId: 'oturum-1',
+        bilinenCihaz: 'yeni-kanit',
+      },
+    });
+
+    await expect(girisYap(BOS_FORM_DURUMU, form(GECERLI))).rejects.toThrow(
+      'yonlendirildi:/',
+    );
+
+    expect(depo.set).toHaveBeenCalledWith(
+      'dextra_bilinen_cihaz',
+      'yeni-kanit',
+      expect.objectContaining({
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 90 * 24 * 60 * 60,
+      }),
+    );
+  });
+
   it('başarıda üç çerezi yazar ve / adresine yönlendirir', async () => {
     vi.mocked(backendIstegi).mockResolvedValue({
       basarili: true,
@@ -176,10 +230,9 @@ describe('cikisYap', () => {
     ]);
   });
 
+  // 401: oturum sunucuda zaten kapalıdır (KR-021); kişiye söylenecek bir şey yoktur.
   it.each([
     ['401', hata('kimlik_gerekli', 401)],
-    ['500', hata('beklenmeyen_hata', 500)],
-    ['ulaşılamadı', ULASILAMADI],
   ])('backend hata dönse de (%s) çerezleri siler ve /giris adresine yönlendirir', async (_ad, sonuc) => {
     vi.mocked(backendIstegi).mockResolvedValue(sonuc);
 
@@ -187,5 +240,27 @@ describe('cikisYap', () => {
 
     expect(depo.delete).toHaveBeenCalledTimes(3);
     expect(redirect).toHaveBeenCalledExactlyOnceWith('/giris');
+  });
+
+  // KR-021 bu iki durumun beklentisini değiştirdi: çerezler yine silinir (AK-4), ama sunucudaki
+  // oturumun kapatılamadığı kişiye giriş ekranında söylenir.
+  it.each([
+    ['500', hata('beklenmeyen_hata', 500)],
+    ['503', hata('beklenmeyen_hata', 503)],
+    ['ulaşılamadı', ULASILAMADI],
+    // Gövdesi JSON olmayan 401 (örnek: önde duran vekilin sayfası) oturumun kapalı olduğunu
+    // söylemez; ayrım durumla değil kimlik_gerekli koduyla yapılır.
+    ['JSON olmayan 401', hata('ulasilamadi', 401)],
+  ])('backend oturumu kapatamayınca (%s) çerezleri siler ve /giris adresine ileti parametresiyle yönlendirir', async (_ad, sonuc) => {
+    vi.mocked(backendIstegi).mockResolvedValue(sonuc);
+
+    await expect(cikisYap()).rejects.toThrow('yonlendirildi:/giris?cikis=kapatilamadi');
+
+    expect(depo.delete.mock.calls).toEqual([
+      ['dextra_erisim'],
+      ['dextra_yenileme'],
+      ['dextra_cihaz'],
+    ]);
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/giris?cikis=kapatilamadi');
   });
 });
