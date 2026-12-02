@@ -129,3 +129,7 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-12-01] kabul | KU-024@1 Kimlik kodu kişiyi koddaki sabit bir kullanıcı adıyla aramaz
 ## [2026-12-01] kabul | KU-025@1 Korunan hesaba yönetim işini yalnız SuperAdmin yapar
 ## [2026-12-01] kabul | KU-026@1 Oturum çerezini silen yol başka siteden gelen isteği geri çevirir ve sunucu hatasını gizlemez
+## [2026-12-02] taslak | KR-022 Oturum bitti yolu başka siteden gelen istekte önce oturumun sunucuda açık olup olmadığına bakar
+## [2026-12-02] taslak | KU-027 Oturum çerezini silen yol açık oturumu başka siteye kapattırmaz ve sunucu hatasını gizlemez
+## [2026-12-02] kabul | KR-022@1 Oturum bitti yolu başka siteden gelen istekte önce oturumun sunucuda açık olup olmadığına bakar
+## [2026-12-02] kabul | KU-027@1 Oturum çerezini silen yol açık oturumu başka siteye kapattırmaz ve sunucu hatasını gizlemez
