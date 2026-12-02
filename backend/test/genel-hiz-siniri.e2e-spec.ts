@@ -56,7 +56,7 @@ const TARAYICI = 'Mozilla/5.0 hiz deneme';
 
 const BASLANGIC = `
   truncate outbox_iz, outbox_olay, oturum_sirri, oturum, uyelik, yetenek, parola_baglantisi,
-           kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
+           bilinen_cihaz, kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
   insert into yetki_surumu (id, sayac) values (1, 1);
   insert into kullanici (id, kullanici_adi, gorunen_ad, sistem_aktoru, yetki_surumu, pasif_zamani)
   values ('${AYSE}', 'ayse', 'Ayşe', false, 0, null),

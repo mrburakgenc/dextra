@@ -253,7 +253,17 @@ describe('a) başarı', () => {
     expect((await giris(kisi.kullaniciAdi, ESKI)).status).toBe(401);
     expect((await giris(kisi.kullaniciAdi, YENI)).status).toBe(200);
 
-    const notlar = await bununNotlari();
+    const butunNotlar = await bununNotlari();
+    expect(butunNotlar).toHaveLength(5);
+    // İki girişin iki bilinen cihaz kanıtı silinir; silme notları değer taşımaz (KR-018).
+    const kanitNotlari = butunNotlar.filter((n) => n.kaynak === 'BilinenCihaz');
+    expect(kanitNotlari).toHaveLength(2);
+    for (const not of kanitNotlari) {
+      expect(not.kullanici_id).toBe(kisi.id);
+      expect(not.veri_sahibi_kullanici_id).toBe(kisi.id);
+      expect(not.eylem).toBe('silme');
+    }
+    const notlar = butunNotlar.filter((n) => n.kaynak !== 'BilinenCihaz');
     expect(notlar).toHaveLength(3);
     for (const not of notlar) {
       expect(not.kullanici_id).toBe(kisi.id);
