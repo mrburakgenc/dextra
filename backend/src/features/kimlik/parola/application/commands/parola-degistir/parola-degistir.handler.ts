@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { UnitOfWork } from '../../../../../../shared/database/infrastructure/unit-of-work.js';
 import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import { OutboxYazici } from '../../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
+import { BilinenCihaz } from '../../../../_shared/application/bilinen-cihaz.js';
 import { type IzBilgisi, notunOrtakAlanlari } from '../../../../_shared/application/iz.js';
 import { KisiKilidi } from '../../../../_shared/application/kisi-kilidi.js';
 import {
@@ -41,7 +42,8 @@ const RET_HATASI: Record<
 // 3. Tek işlemde kişi kilitlenir; kilit altında sırrın güncelleme zamanı ve isteği yapan oturumun
 //    açıklığı okunur, varlık önce sırrın değişip değişmediğine, sonra oturuma bakar. Tutmazsa hata
 //    işlemi geri alır; o ana kadar işlemde yazma yoktur.
-// 4. Sır yazılır; kişinin bütün oturumları, isteği yapan dahil, parola_degisimi nedeniyle kapatılır.
+// 4. Sır yazılır; kişinin bütün oturumları, isteği yapan dahil, parola_degisimi nedeniyle kapatılır;
+//    bilinen cihaz kanıtları silinir (KR-018).
 // Notların yazanı parolasını değiştiren kişidir (TS-002 AK-35); notlar sırrın değerini taşımaz.
 @Injectable()
 export class ParolaDegistirHandler {
@@ -50,6 +52,7 @@ export class ParolaDegistirHandler {
     private readonly ozetleyici: ParolaOzetleyici,
     private readonly kisiKilidi: KisiKilidi,
     private readonly yazici: OutboxYazici,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   async calistir({
@@ -103,6 +106,7 @@ export class ParolaDegistirHandler {
         neden: 'parola_degisimi',
         iz,
       });
+      await this.bilinenCihazlar.sil(islem, kullaniciId, iz);
     });
   }
 }

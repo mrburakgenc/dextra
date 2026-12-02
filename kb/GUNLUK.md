@@ -113,3 +113,23 @@ Yalnız eklenir; satırları araç yazar (`h.py yeni`, `h.py kabul`). Son kayıt
 ## [2026-11-29] taslak | KU-029 Ön yüze kitaplık kullanıcıya sorulmadan kurulmaz
 ## [2026-11-29] taslak | KU-030 Doğrulama iki tarafta Zod ile ayrı dosyalarda yazılır; ortak çalışan paket yoktur
 ## [2026-11-29] taslak | TS-013 Yetki önbelleğinin Redis katmanı: süreç belleği, Redis ve veritabanı sırası
+## [2026-12-01] taslak | KR-018 Hesap sayacı bilinen cihazı saymaz: kullanıcı adını bilen biri hesabı kilitleyemez
+## [2026-12-01] taslak | KR-019 İlk yöneticinin kullanıcı adı kurulumda verilir; kurulum komutu kişiyi addan değil üyelikten bulur
+## [2026-12-01] taslak | KR-020 Yönetim yeteneği taşıyan kişinin hesabına yönetim işini yalnız SuperAdmin yapar
+## [2026-12-01] taslak | KR-021 Oturum bitti yolu başka siteden gelen istekte çıkış yaptırmaz; çıkış sunucuda kapanamazsa kişiye söylenir
+## [2026-12-01] taslak | KU-023 Hesap geneli deneme sayacı bilinen cihaz kanıtı taşıyan denemeyi saymaz
+## [2026-12-01] taslak | KU-024 Kimlik kodu kişiyi koddaki sabit bir kullanıcı adıyla aramaz
+## [2026-12-01] taslak | KU-025 Korunan hesaba yönetim işini yalnız SuperAdmin yapar
+## [2026-12-01] taslak | KU-026 Oturum çerezini silen yol başka siteden gelen isteği geri çevirir ve sunucu hatasını gizlemez
+## [2026-12-01] kabul | KR-018@1 Hesap sayacı bilinen cihazı saymaz: kullanıcı adını bilen biri hesabı kilitleyemez
+## [2026-12-01] kabul | KR-019@1 İlk yöneticinin kullanıcı adı kurulumda verilir; kurulum komutu kişiyi addan değil üyelikten bulur
+## [2026-12-01] kabul | KR-020@1 Yönetim yeteneği taşıyan kişinin hesabına yönetim işini yalnız SuperAdmin yapar
+## [2026-12-01] kabul | KR-021@1 Oturum bitti yolu başka siteden gelen istekte çıkış yaptırmaz; çıkış sunucuda kapanamazsa kişiye söylenir
+## [2026-12-01] kabul | KU-023@1 Hesap geneli deneme sayacı bilinen cihaz kanıtı taşıyan denemeyi saymaz
+## [2026-12-01] kabul | KU-024@1 Kimlik kodu kişiyi koddaki sabit bir kullanıcı adıyla aramaz
+## [2026-12-01] kabul | KU-025@1 Korunan hesaba yönetim işini yalnız SuperAdmin yapar
+## [2026-12-01] kabul | KU-026@1 Oturum çerezini silen yol başka siteden gelen isteği geri çevirir ve sunucu hatasını gizlemez
+## [2026-12-02] taslak | KR-022 Oturum bitti yolu başka siteden gelen istekte önce oturumun sunucuda açık olup olmadığına bakar
+## [2026-12-02] taslak | KU-027 Oturum çerezini silen yol açık oturumu başka siteye kapattırmaz ve sunucu hatasını gizlemez
+## [2026-12-02] kabul | KR-022@1 Oturum bitti yolu başka siteden gelen istekte önce oturumun sunucuda açık olup olmadığına bakar
+## [2026-12-02] kabul | KU-027@1 Oturum çerezini silen yol açık oturumu başka siteye kapattırmaz ve sunucu hatasını gizlemez

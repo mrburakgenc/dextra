@@ -25,8 +25,9 @@ const BACKEND_KAPISI = process.env.YEREL_BACKEND_KAPISI ?? '3001';
 const ONYUZ_KAPISI = process.env.YEREL_ONYUZ_KAPISI ?? '3100';
 const BACKEND_ADRESI = `http://localhost:${BACKEND_KAPISI}`;
 const ONYUZ_ADRESI = `http://localhost:${ONYUZ_KAPISI}`;
-// İlk yöneticinin kullanıcı adı kimlik kurulum göçünde tanımlıdır
-// (backend/src/features/kimlik/_shared/tohum/kimlik-kurulum.goc.ts).
+// İlk yöneticinin kullanıcı adı: tohum komutuna ILK_YONETICI_ADI ortam değişkeniyle verilir; kimlik
+// kurulum göçü onu boş veritabanına yazar (KR-019; backend/src/features/kimlik/_shared/infrastructure/
+// tohum/kimlik-kurulum.goc.ts). Var olan veritabanında göç yeniden koşmaz; ad orada değişmez.
 const ILK_YONETICI = 'superadmin';
 
 // Kullanım hataları hiçbir sürece ve veritabanına dokunmadan önce yakalanır.
@@ -280,6 +281,7 @@ async function ac() {
     DATABASE_URL: asilAdresi,
     IZ_DATABASE_URL: izAdresi,
     PORT: BACKEND_KAPISI,
+    ILK_YONETICI_ADI: ILK_YONETICI,
   };
 
   await adim('4a. Backend derlendi (Prisma istemcisi dahil)', async () => {

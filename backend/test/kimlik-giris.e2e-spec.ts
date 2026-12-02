@@ -62,6 +62,7 @@ interface GirisGovdesi {
   yenilemeBelirteci: string;
   cihazSirri: string;
   oturumId: string;
+  bilinenCihaz: string;
 }
 
 interface OturumSatiri {
@@ -238,6 +239,7 @@ async function baslangicKur(): Promise<void> {
   expect(await al(TohumKosucusu).kos()).toEqual([
     '202611240000-kimlik-kurulum',
     '202611260000-kimlik-yasak-izinleri',
+    '202612010000-kimlik-hesap-yonetimi-izinleri',
   ]);
   const kod = await al(KurulumBaglantisiHandler).calistir();
   expect((await bagla(kod, PAROLA)).status).toBe(204);
@@ -340,6 +342,7 @@ describe('a) doğru kullanıcı adı ve parolayla giriş', () => {
     expect(cevap.status).toBe(200);
     const govde = cevap.body as GirisGovdesi;
     expect(Object.keys(govde).sort()).toEqual([
+      'bilinenCihaz',
       'cihazSirri',
       'erisimBelirteci',
       'oturumId',
@@ -620,9 +623,18 @@ describe('i) adres imzası', () => {
 
 describe('j) değişiklik kaydı notları', () => {
   it('giriş ve çıkışın notları işin adını taşır, yazanı giriş yapan kişidir; gövdelerde parola, belirteç ya da özet yoktur', async () => {
-    const { erisimBelirteci, yenilemeBelirteci, cihazSirri, oturumId } =
-      await girisYap();
+    const {
+      erisimBelirteci,
+      yenilemeBelirteci,
+      cihazSirri,
+      oturumId,
+      bilinenCihaz,
+    } = await girisYap();
     expect((await cikis(erisimBelirteci)).status).toBe(204);
+    const [kanit] = await satirlar<{ id: string }>(
+      'select id from bilinen_cihaz where sir_ozeti = $1',
+      [ozeti(bilinenCihaz)],
+    );
 
     const butun = await notlar();
     expect(
@@ -630,6 +642,7 @@ describe('j) değişiklik kaydı notları', () => {
     ).toEqual([
       `Oturum:olusturma:kimlik:giris:${oturumId}`,
       `OturumSirri:olusturma:kimlik:giris:${oturumId}`,
+      `BilinenCihaz:olusturma:kimlik:giris:${kanit?.id ?? ''}`,
       `Oturum:guncelleme:kimlik:cikis:${oturumId}`,
     ]);
     expect(new Set(butun.map((n) => n.kullanici_id))).toEqual(
@@ -656,7 +669,7 @@ describe('j) değişiklik kaydı notları', () => {
         'select govde::text as metin from outbox_iz',
       )
     ).map((s) => s.metin);
-    expect(metinler).toHaveLength(3);
+    expect(metinler).toHaveLength(4);
     for (const sir of sirlar) {
       expect(sir.length).toBeGreaterThan(0);
       expect(metinler.filter((m) => m.includes(sir))).toEqual([]);

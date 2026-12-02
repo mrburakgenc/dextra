@@ -5,6 +5,7 @@ import { KodluHata } from '../../../../../../shared/http/domain/kodlu-hata.js';
 import { OutboxYazici } from '../../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
 import { baglantiKodununOzeti } from '../../../../_shared/application/parola-baglantisi.js';
 import { PAROLA_BAGLANTISI_REPO } from '../../../../_shared/domain/repositories/i-parola-baglantisi.repository.js';
+import { BilinenCihaz } from '../../../../_shared/application/bilinen-cihaz.js';
 import { type IzBilgisi, notunOrtakAlanlari } from '../../../../_shared/application/iz.js';
 import { KisiKilidi } from '../../../../_shared/application/kisi-kilidi.js';
 import { parolaBelirlemeKarari } from '../../../domain/entities/kullanici-sirri.entity.js';
@@ -27,7 +28,8 @@ export function gecersizBaglanti(): KodluHata {
 //    özetlenmez (geçersiz bağlantıyla özetleme yükü bindirilemez).
 // 2. Parola işlemin dışında özetlenir.
 // 3. Tek işlemde kişi, ardından bağlantı satırı kilitlenir; bağlantı kullanıldı diye işaretlenir,
-//    sır yazılır ve kişinin bütün oturumları parola_degisimi nedeniyle kapatılır.
+//    sır yazılır ve kişinin bütün oturumları parola_degisimi nedeniyle kapatılır; bilinen cihaz
+//    kanıtları silinir (KR-018).
 // Notların yazanı parolasını belirleyen kişidir (TS-002 AK-35). Notlar sırrın ve kodun değerini
 // taşımaz (TS-003 değişmez 6).
 @Injectable()
@@ -37,6 +39,7 @@ export class ParolaBelirleHandler {
     private readonly ozetleyici: ParolaOzetleyici,
     private readonly kisiKilidi: KisiKilidi,
     private readonly yazici: OutboxYazici,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   async calistir({ kod, parola }: ParolaBelirleKomutu): Promise<void> {
@@ -111,6 +114,7 @@ export class ParolaBelirleHandler {
         neden: 'parola_degisimi',
         iz,
       });
+      await this.bilinenCihazlar.sil(islem, kullaniciId, iz);
     });
   }
 }

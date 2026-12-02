@@ -6,8 +6,9 @@ import type { ButunlukCekirdekRepo } from '../../domain/repositories/i-butunluk-
 // SuperAdmin rolünün saklanan kodu (TS-002 AK-3).
 const SUPERADMIN_ROL_KODU = 'superadmin';
 
-// Canlı (Kök, SuperAdmin) üyeliği: kök grup üstü olmayan canlı tek gruptur (değişmez 1).
-const KOK_SUPERADMIN_UYELIGI = {
+// Canlı (Kök, SuperAdmin) üyeliği: kök grup üstü olmayan canlı tek gruptur (değişmez 1). Kurulum
+// komutunun deposu da kişiyi bununla bulur (KR-019).
+export const KOK_SUPERADMIN_UYELIGI = {
   silinmeZamani: null,
   grup: { ustGrupId: null, silinmeZamani: null },
   rol: { kod: SUPERADMIN_ROL_KODU },
@@ -32,6 +33,44 @@ export function butunlukCekirdekRepo(
         where: { kullaniciId, ...KOK_SUPERADMIN_UYELIGI },
         select: { id: true },
       })) !== null,
+    // Tek sorgu: kişinin canlı (Kök, SuperAdmin) üyeliklerinin sayısı ve canlı üyelikleri, her birinin
+    // grubunda hesap yönetimi işaretli izne bağlı canlı izin etkili yeteneklerin rolleriyle. Yeteneğin
+    // rolü üyeliğin rolüyle aynıysa yetenek o üyelikten gelir (yetki verisi de yeteneği (grup, rol)
+    // çiftiyle bağlar). Yasak yeteneği saymaz; izin yeteneğinin yasakla kapatılmış olmasına ve önceliğe
+    // bakılmaz (KR-020 AK-5).
+    korunanHesapMi: async (kullaniciId) => {
+      const kisi = await istemci.kullanici.findUnique({
+        where: { id: kullaniciId },
+        select: {
+          _count: { select: { uyelikler: { where: KOK_SUPERADMIN_UYELIGI } } },
+          uyelikler: {
+            where: { silinmeZamani: null },
+            select: {
+              rolId: true,
+              grup: {
+                select: {
+                  yetenekler: {
+                    where: {
+                      silinmeZamani: null,
+                      giremez: false,
+                      izin: { hesapYonetimi: true },
+                    },
+                    select: { rolId: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      return (
+        kisi !== null &&
+        (kisi._count.uyelikler > 0 ||
+          kisi.uyelikler.some(({ rolId, grup }) =>
+            grup.yetenekler.some((yetenek) => yetenek.rolId === rolId),
+          ))
+      );
+    },
     // Kişide canlı (Kök, SuperAdmin) üyeliği en çok birdir (canlı üçlünün tekil kısıtı); iki satır
     // okumak "başka girebilen var mı"yı cevaplamaya yeter.
     sonGirebilenKokSuperAdminMi: async (kullaniciId) => {

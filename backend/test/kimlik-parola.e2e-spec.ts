@@ -29,6 +29,10 @@ const AYSE = '30000000-0000-4000-8000-000000000001';
 const SUPERADMIN = '30000000-0000-4000-8000-000000000002';
 // Kimliğin sistem aktörü (AK-2): çekirdek yolların notlarında yazan odur.
 const SISTEM_AKTORU = '30000000-0000-4000-8000-000000000003';
+// Kurulum komutu kişiyi canlı (Kök, SuperAdmin) üyeliğinden bulur (KR-019).
+const KOK_GRUP = '30000000-0000-4000-8000-000000000004';
+const SUPERADMIN_ROLU = '30000000-0000-4000-8000-000000000005';
+const SUPERADMIN_UYELIGI = '30000000-0000-4000-8000-000000000006';
 
 const backendDir = fileURLToPath(new URL('..', import.meta.url));
 const IZ: IzBilgisi = { yazanId: SISTEM_AKTORU, isAdi: 'test:kimlik-parola' };
@@ -42,11 +46,15 @@ const GECERSIZ_BAGLANTI = {
 
 const BASLANGIC = `
   truncate outbox_iz, outbox_olay, oturum_sirri, oturum, uyelik, yetenek, parola_baglantisi,
-           kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
+           bilinen_cihaz, kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
   insert into kullanici (id, kullanici_adi, gorunen_ad, sistem_aktoru)
   values ('${AYSE}', 'ayse', 'Ayşe', false),
          ('${SUPERADMIN}', 'superadmin', 'Sistem Yöneticisi', false),
          ('${SISTEM_AKTORU}', null, 'kimlik', true);
+  insert into grup (id, ust_grup_id, ad) values ('${KOK_GRUP}', null, 'Kök');
+  insert into rol (id, kod, ad) values ('${SUPERADMIN_ROLU}', 'superadmin', 'SuperAdmin');
+  insert into uyelik (id, kullanici_id, grup_id, rol_id)
+  values ('${SUPERADMIN_UYELIGI}', '${SUPERADMIN}', '${KOK_GRUP}', '${SUPERADMIN_ROLU}');
 `;
 
 interface BaglantiSatiri {
@@ -385,11 +393,12 @@ describe('g) kurulum komutunun işi', () => {
     ).resolves.toBe(true);
   });
 
-  it('kullanıcı adı superadmin olan kullanıcı yokken anlaşılır hata verir ve bağlantı yazmaz', async () => {
+  it('canlı (Kök, SuperAdmin) üyeliği olan kullanıcı yokken anlaşılır hata verir ve bağlantı yazmaz', async () => {
+    await gozlemci.query(`delete from uyelik where kullanici_id = '${SUPERADMIN}'`);
     await gozlemci.query(`delete from kullanici where id = '${SUPERADMIN}'`);
 
     await expect(al(KurulumBaglantisiHandler).calistir()).rejects.toThrow(
-      'Kullanıcı adı "superadmin" olan kullanıcı yok',
+      'Canlı (Kök, SuperAdmin) üyeliği olan kullanıcı yok',
     );
     expect(await baglantilar()).toEqual([]);
   });
@@ -405,11 +414,12 @@ describe('g) kurulum komutunun işi', () => {
         { cwd: backendDir },
       );
 
+    await gozlemci.query(`delete from uyelik where kullanici_id = '${SUPERADMIN}'`);
     await gozlemci.query(`delete from kullanici where id = '${SUPERADMIN}'`);
     await expect(kos()).rejects.toMatchObject({
       code: 1,
       stderr: expect.stringContaining(
-        'Kullanıcı adı "superadmin" olan kullanıcı yok',
+        'Canlı (Kök, SuperAdmin) üyeliği olan kullanıcı yok',
       ) as string,
     });
     await gozlemci.query(BASLANGIC);

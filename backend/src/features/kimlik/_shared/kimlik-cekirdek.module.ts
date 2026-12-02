@@ -4,6 +4,7 @@ import { Registrar } from '../../../shared/database/infrastructure/registrar.js'
 import { MessagingModule } from '../../../shared/messaging/messaging.module.js';
 import { TohumDefteri } from '../../../shared/tohum/application/tohum-defteri.js';
 import { TohumModule } from '../../../shared/tohum/tohum.module.js';
+import { BilinenCihaz } from './application/bilinen-cihaz.js';
 import { ButunlukSorusu } from './application/butunluk-sorusu.js';
 import { GenelSayac } from './application/genel-sayac.js';
 import { KisiKilidi } from './application/kisi-kilidi.js';
@@ -13,6 +14,7 @@ import { OturumKisiselVerisi } from './application/oturum-kisisel-verisi.js';
 import { ParolaBaglantisi } from './application/parola-baglantisi.js';
 import { ParolaSirri } from './application/parola-sirri.js';
 import { TohumYardimcisi } from './application/tohum-yardimcisi.js';
+import { BILINEN_CIHAZ_REPO } from './domain/repositories/i-bilinen-cihaz-cekirdek.repository.js';
 import { BUTUNLUK_CEKIRDEK_REPO } from './domain/repositories/i-butunluk-cekirdek.repository.js';
 import { KULLANICI_CEKIRDEK_REPO } from './domain/repositories/i-kullanici-cekirdek.repository.js';
 import { KULLANICI_SIRRI_CEKIRDEK_REPO } from './domain/repositories/i-kullanici-sirri-cekirdek.repository.js';
@@ -21,6 +23,7 @@ import { OTURUM_CEKIRDEK_REPO } from './domain/repositories/i-oturum-cekirdek.re
 import { PAROLA_BAGLANTISI_REPO } from './domain/repositories/i-parola-baglantisi.repository.js';
 import { UYELIK_CEKIRDEK_REPO } from './domain/repositories/i-uyelik-cekirdek.repository.js';
 import { YETKI_SURUMU_CEKIRDEK_REPO } from './domain/repositories/i-yetki-surumu-cekirdek.repository.js';
+import { bilinenCihazRepo } from './infrastructure/repositories/bilinen-cihaz-cekirdek.prisma-repository.js';
 import { butunlukCekirdekRepo } from './infrastructure/repositories/butunluk-cekirdek.prisma-repository.js';
 import { kullaniciCekirdekRepo } from './infrastructure/repositories/kullanici-cekirdek.prisma-repository.js';
 import { kullaniciSirriCekirdekRepo } from './infrastructure/repositories/kullanici-sirri-cekirdek.prisma-repository.js';
@@ -29,6 +32,10 @@ import { oturumCekirdekRepo } from './infrastructure/repositories/oturum-cekirde
 import { parolaBaglantisiRepo } from './infrastructure/repositories/parola-baglantisi.prisma-repository.js';
 import { uyelikCekirdekRepo } from './infrastructure/repositories/uyelik-cekirdek.prisma-repository.js';
 import { yetkiSurumuCekirdekRepo } from './infrastructure/repositories/yetki-surumu-cekirdek.prisma-repository.js';
+import {
+  KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU,
+  KimlikHesapYonetimiIzinleriGocu,
+} from './infrastructure/tohum/kimlik-hesap-yonetimi-izinleri.goc.js';
 import {
   KIMLIK_KURULUM_GOCU,
   KimlikKurulumGocu,
@@ -51,10 +58,12 @@ import {
     TohumYardimcisi,
     KimlikKurulumGocu,
     KimlikYasakIzinleriGocu,
+    KimlikHesapYonetimiIzinleriGocu,
     ParolaBaglantisi,
     ButunlukSorusu,
     ParolaSirri,
     OturumKisiselVerisi,
+    BilinenCihaz,
   ],
   exports: [
     GenelSayac,
@@ -65,6 +74,7 @@ import {
     ButunlukSorusu,
     ParolaSirri,
     OturumKisiselVerisi,
+    BilinenCihaz,
   ],
 })
 export class KimlikCekirdekModule {
@@ -73,6 +83,7 @@ export class KimlikCekirdekModule {
     defter: TohumDefteri,
     kurulumGocu: KimlikKurulumGocu,
     yasakIzinleriGocu: KimlikYasakIzinleriGocu,
+    hesapYonetimiIzinleriGocu: KimlikHesapYonetimiIzinleriGocu,
   ) {
     registrar.register(YETKI_SURUMU_CEKIRDEK_REPO, yetkiSurumuCekirdekRepo);
     registrar.register(KULLANICI_CEKIRDEK_REPO, kullaniciCekirdekRepo);
@@ -85,7 +96,11 @@ export class KimlikCekirdekModule {
     defter.bildir(KIMLIK_YASAK_IZINLERI_GOCU, (ad, islem) =>
       yasakIzinleriGocu.uygula(ad, islem),
     );
+    defter.bildir(KIMLIK_HESAP_YONETIMI_IZINLERI_GOCU, (ad, islem) =>
+      hesapYonetimiIzinleriGocu.uygula(ad, islem),
+    );
     registrar.register(PAROLA_BAGLANTISI_REPO, parolaBaglantisiRepo);
+    registrar.register(BILINEN_CIHAZ_REPO, bilinenCihazRepo);
     registrar.register(BUTUNLUK_CEKIRDEK_REPO, butunlukCekirdekRepo);
     registrar.register(
       KULLANICI_SIRRI_CEKIRDEK_REPO,

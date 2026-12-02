@@ -34,7 +34,7 @@ const IZ: IzBilgisi = { yazanId: SISTEM_AKTORU, isAdi: 'test:kimlik-cekirdek' };
 // Genel sayaç 5'ten, Ayşe'nin sayısı 3'ten başlar.
 const BASLANGIC = `
   truncate outbox_iz, outbox_olay, oturum_sirri, oturum, uyelik, yetenek, parola_baglantisi,
-           kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
+           bilinen_cihaz, kullanici_sirri, kullanici, grup, rol, izin, yetki_surumu;
   insert into yetki_surumu (id, sayac) values (1, 5);
   insert into grup (id, ust_grup_id, ad) values ('${KOK_GRUP}', null, 'Kök'),
                                                 ('${ALT_GRUP}', '${KOK_GRUP}', 'Alt');

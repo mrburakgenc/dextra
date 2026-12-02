@@ -49,5 +49,17 @@ export function kurulumRepo(istemci: RepoIstemcisi): KurulumRepo {
       return { grupId: grup.id, rolId: rol.id };
     },
     kimlikSistemAktoru: () => kimlikSistemAktoru(istemci),
+    izinler: () =>
+      istemci.izin.findMany({
+        select: { id: true, kaynak: true, eylem: true, hesapYonetimi: true },
+        orderBy: { id: 'asc' },
+      }),
+    hesapYonetimiIsaretle: async (izinId) => {
+      await istemci.izin.update({
+        where: { id: izinId },
+        data: { hesapYonetimi: true },
+        select: { id: true },
+      });
+    },
   };
 }

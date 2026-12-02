@@ -1,7 +1,8 @@
 // Kurulum komutu (TS-002 AK-15; KR-009 Seçim 9): `pnpm -C backend kurulum` ilk SuperAdmin için parola
 // bağlantısı üretir ve kodu yalnız standart çıktıya bir kez yazar; kod günlüğe ve veritabanına düz
 // hâliyle yazılmaz. Komut yeniden koşarsa yeni bağlantı eskisini geçersiz kılar. Başarıda 0, hatada 1
-// ile çıkar.
+// ile çıkar. Birden çok SuperAdmin varsa bağlantının kimin için üretileceği tek argümanla verilir:
+// `pnpm -C backend kurulum <kullanıcı-adı>` (KR-019).
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
@@ -29,7 +30,9 @@ try {
     secenekler,
   );
   try {
-    const kod = await baglam.get(KurulumBaglantisiHandler).calistir();
+    const kod = await baglam
+      .get(KurulumBaglantisiHandler)
+      .calistir({ kullaniciAdi: process.argv[2] });
     process.stdout.write(
       `İlk SuperAdmin için parola bağlantısı kodu (${String(BAGLANTI_OMRU_MS / SAAT_MS)} saat geçerli; yeniden gösterilmez):\n${kod}\n`,
     );

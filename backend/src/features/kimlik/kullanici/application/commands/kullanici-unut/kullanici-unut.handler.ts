@@ -16,6 +16,7 @@ import {
   type KullaniciUnutulduV1,
 } from '../../../../../../shared/kimlik/olaylar/kullanici-unutuldu.v1.js';
 import { OutboxYazici } from '../../../../../../shared/messaging/infrastructure/outbox/outbox-yazici.js';
+import { BilinenCihaz } from '../../../../_shared/application/bilinen-cihaz.js';
 import { ButunlukSorusu } from '../../../../_shared/application/butunluk-sorusu.js';
 import { GenelSayac } from '../../../../_shared/application/genel-sayac.js';
 import type { IzBilgisi } from '../../../../_shared/application/iz.js';
@@ -64,7 +65,8 @@ const RET_CEVABI: Record<
 // bütünlük sorusuyla sorulur; karar varlıktandır. Sonra kilit sırasıyla: kişinin bütün canlı
 // üyelikleri kapanır, kullanılmamış parola bağlantısı ve parola sırrı silinir (kullanılmış bağlantı
 // satırı kalır), kapatılmamış bütün oturumları unutma nedeniyle kapanır, bütün oturum satırlarında
-// adres ve tarayıcı bilgisi sabit değer olur ve oturum sırları silinir (TS-011 AK-9); kişinin satırına unutulmuş hâl aynı niyetle kapıdan yazılır
+// adres ve tarayıcı bilgisi sabit değer olur ve oturum sırları silinir (TS-011 AK-9); bilinen cihaz
+// kanıtları silinir (KR-018); kişinin satırına unutulmuş hâl aynı niyetle kapıdan yazılır
 // (kullanıcı adı ve telefon boşalır, görünen ad sabit değer olur, unutulma ve gerekiyorsa pasif zamanı
 // dolar; not eski kişisel değerleri taşımaz); kişinin sayısı artar. Aynı işlemde kullanici.unutuldu
 // olayı outbox'a yazılır: verisi yalnız kişinin kimliğidir, korelasyon kimliği isteğin kimliğidir,
@@ -84,6 +86,7 @@ export class KullaniciUnutHandler {
     private readonly oturumVerisi: OturumKisiselVerisi,
     private readonly kisininSayisi: KisininSayisi,
     private readonly yazici: OutboxYazici,
+    private readonly bilinenCihazlar: BilinenCihaz,
   ) {}
 
   calistir({ id }: KullaniciUnutKomutu): Promise<void> {
@@ -94,10 +97,7 @@ export class KullaniciUnutHandler {
       await this.genelSayac.kilitle(islem, { artir: false });
       await this.repo.unutNiyeti(islem, IS_ADI, id);
       const karar = kullaniciUnutmaKarari({
-        hedefKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
-          islem,
-          id,
-        ),
+        hedefKorunanHesapMi: await this.butunluk.korunanHesapMi(islem, id),
         isteyenKokSuperAdminMi: await this.butunluk.kokSuperAdminUyesiMi(
           islem,
           isteyen,
@@ -117,6 +117,7 @@ export class KullaniciUnutHandler {
       await this.parolaSirri.sil(islem, id, iz);
       await this.kisiKilidi.kilitle(islem, id, { neden: 'unutma', iz });
       await this.oturumVerisi.sil(islem, id, iz);
+      await this.bilinenCihazlar.sil(islem, id, iz);
       await this.repo.unutNiyeti(
         islem,
         IS_ADI,

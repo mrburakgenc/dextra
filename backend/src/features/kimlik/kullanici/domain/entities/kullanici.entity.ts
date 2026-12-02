@@ -20,17 +20,18 @@ export function kullaniciOlustur(
 }
 
 export interface SuperAdminKorumasiOlgulari {
-  // Hedef kişi canlı bir (Kök, SuperAdmin) üyeliği taşıyor mu.
-  readonly hedefKokSuperAdminMi: boolean;
+  // Hedef kişi korunan hesap mı: canlı bir (Kök, SuperAdmin) üyeliği ya da canlı bir üyelikle hesap
+  // yönetimi izni taşıyan bir yeteneği var mı (KR-020).
+  readonly hedefKorunanHesapMi: boolean;
   // İsteyen kişi canlı bir (Kök, SuperAdmin) üyeliği taşıyor mu.
   readonly isteyenKokSuperAdminMi: boolean;
 }
 
-// SuperAdmin koruması (KR-008 Seçim 47): SuperAdmin hedefine yalnız SuperAdmin dokunur.
+// SuperAdmin koruması (KR-008 Seçim 47; KR-020): korunan hesaba yalnız SuperAdmin dokunur.
 function superAdminKorumasinaTakilirMi(
   olgular: SuperAdminKorumasiOlgulari,
 ): boolean {
-  return olgular.hedefKokSuperAdminMi && !olgular.isteyenKokSuperAdminMi;
+  return olgular.hedefKorunanHesapMi && !olgular.isteyenKokSuperAdminMi;
 }
 
 export interface KullaniciGuncellemeOlgulari {

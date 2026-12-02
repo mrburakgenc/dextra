@@ -126,6 +126,7 @@ const tablolar: { ad: string; kolonlar: string[] }[] = [
       'id | uuid | NO | - | -',
       'kaynak | text | NO | - | -',
       'eylem | text | NO | - | -',
+      'hesap_yonetimi | boolean | NO | false | -',
     ],
   },
   {
@@ -168,6 +169,16 @@ const tablolar: { ad: string; kolonlar: string[] }[] = [
       'sayac | integer | NO | 0 | -',
     ],
   },
+  {
+    ad: 'bilinen_cihaz',
+    kolonlar: [
+      'id | uuid | NO | - | -',
+      'kullanici_id | uuid | NO | - | -',
+      'sir_ozeti | text | NO | - | -',
+      `verilme_zamani | ${zaman} | NO | - | 6`,
+      `son_kullanim_zamani | ${zaman} | NO | - | 6`,
+    ],
+  },
 ];
 
 const tabloAdlari = tablolar.map((tablo) => tablo.ad);
@@ -178,6 +189,8 @@ const ya = (kolon: string, hedef: string) =>
 
 // On bir tablonun bütün kısıtları ("boş olamaz" dışında), tanımlarıyla: "tablo | ad | tanım".
 const beklenenKisitlar = [
+  'bilinen_cihaz | bilinen_cihaz_ba | PRIMARY KEY (id)',
+  `bilinen_cihaz | bilinen_cihaz_kullanici_id_ya | ${ya('kullanici_id', 'kullanici')}`,
   'grup | grup_ba | PRIMARY KEY (id)',
   `grup | grup_ust_grup_id_ya | ${ya('ust_grup_id', 'grup')}`,
   'izin | izin_ba | PRIMARY KEY (id)',
@@ -214,6 +227,14 @@ const dizin = (tablo: string, ad: string, govde: string, tekil = true) =>
 
 // On bir tablonun bütün dizinleri: "ad | tanım".
 const beklenenDizinler = [
+  dizin('bilinen_cihaz', 'bilinen_cihaz_ba', '(id)'),
+  dizin(
+    'bilinen_cihaz',
+    'bilinen_cihaz_kullanici_id_dizin',
+    '(kullanici_id)',
+    false,
+  ),
+  dizin('bilinen_cihaz', 'bilinen_cihaz_sir_ozeti_tekil', '(sir_ozeti)'),
   dizin('grup', 'grup_ba', '(id)'),
   dizin(
     'grup',
@@ -896,7 +917,7 @@ describe('m) deneme_sayaci tablosu (TS-010)', () => {
       `pencere_baslangici | ${zaman} | NO | - | 6`,
     ]);
     expect(kisitlar.map((row) => row.kisit)).toEqual([
-      "deneme_sayaci_anahtar_denetim | CHECK ((((tur = 'cift'::text) AND (adres <> ''::text)) OR ((tur = 'hesap'::text) AND (adres = ''::text))))",
+      "deneme_sayaci_anahtar_denetim | CHECK ((((tur = 'cift'::text) AND (adres <> ''::text)) OR ((tur = 'hesap'::text) AND (adres = ''::text)) OR ((tur = 'kanit'::text) AND (adres <> ''::text))))",
       'deneme_sayaci_ba | PRIMARY KEY (tur, hesap, adres)',
     ]);
     expect(dizinler.map((row) => row.dizin)).toEqual([
@@ -919,6 +940,17 @@ describe('m) deneme_sayaci tablosu (TS-010)', () => {
       }
       await calistir(ekleSql, ['cift', '192.0.2.1']);
       await calistir(ekleSql, ['hesap', '']);
+    });
+  });
+
+  it('m) adressiz kanıt satırı reddedilir; adresi (kanıtın kimliği) dolu kanıt satırı kabul edilir (KR-018)', async () => {
+    const ekleSql = `insert into deneme_sayaci (tur, hesap, adres, sayi, pencere_baslangici)
+      values ($1, 'deneme', $2, 0, clock_timestamp())`;
+    await islemde(async (calistir) => {
+      await expect(calistir(ekleSql, ['kanit', ''])).rejects.toMatchObject(
+        reddi('23514', 'deneme_sayaci_anahtar_denetim'),
+      );
+      await calistir(ekleSql, ['kanit', randomUUID()]);
     });
   });
 });
